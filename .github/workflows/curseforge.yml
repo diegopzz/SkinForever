@@ -1,0 +1,89 @@
+# Uploads a new build to CurseForge whenever the "## Version:" line of the .toc changes on main.
+# Pushes that do not change the version are checked but not uploaded.
+# "Run workflow" on the Actions tab uploads the current version on demand.
+# Needs the repository secret CF_API_TOKEN (a CurseForge API token).
+name: CurseForge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'authoring/SkinForever/**'
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: 'Release type'
+        type: choice
+        options: [release, beta, alpha]
+        default: release
+
+permissions:
+  contents: write
+
+concurrency:
+  group: curseforge
+  cancel-in-progress: false
+
+env:
+  ADDON: authoring/SkinForever
+  CF_PROJECT_ID: '1874220'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(sed -n 's/^## Version:[[:space:]]*//p' "$ADDON/SkinForever.toc" | tr -d '\r' | head -n1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          before=""
+          if [ "${{ github.event_name }}" = "push" ] && git cat-file -e "${{ github.event.before }}" 2>/dev/null; then
+            before=$(git show "${{ github.event.before }}:$ADDON/SkinForever.toc" 2>/dev/null | sed -n 's/^## Version:[[:space:]]*//p' | tr -d '\r' | head -n1)
+          fi
+          upload=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            upload=true
+          elif [ "$version" != "$before" ] && ! git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            upload=true
+          fi
+          echo "upload=$upload" >> "$GITHUB_OUTPUT"
+          echo "Version $version (before: ${before:-none}); upload: $upload"
+
+      - name: Check
+        run: |
+          python -m pip install --target tools/_vendor lupa==2.8
+          python -I tools/lint_lua.py "$ADDON"
+          python -I tools/run_tests.py "$ADDON"
+
+      - name: Package
+        run: python -I tools/package.py "$ADDON" "dist/SkinForever-${{ steps.version.outputs.version }}.zip"
+
+      - name: Upload to CurseForge
+        if: steps.version.outputs.upload == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_RELEASE_TYPE: ${{ inputs.release_type || 'release' }}
+        run: python -I tools/upload_curseforge.py "$ADDON" "dist/SkinForever-${{ steps.version.outputs.version }}.zip"
+
+      - name: Tag the version
+        if: steps.version.outputs.upload == 'true'
+        run: |
+          tag="v${{ steps.version.outputs.version }}"
+          if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            git tag "$tag"
+            git push origin "$tag"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SkinForever-${{ steps.version.outputs.version }}
+          path: dist/
