@@ -451,7 +451,33 @@ TEST("the add-on's round button stands in the map's column of them, and the sett
 	-- begins 389 pixels under the column's top. The settings end above it, key and all.
 	CHECK(-dy + panel:GetHeight() <= 389, "the key clears what the map keeps along its bottom edge")
 	EQUAL(panel:GetParent(), WorldMapFrame, "on the map")
-	EQUAL(panel:GetHeight(), 338, "as tall as their switches and the key together")
+	EQUAL(panel:GetHeight(), 368, "as tall as their switches, the find box and the key together, and no taller")
+	-- The find box and its button share a row over the key, and fill its width with the margins
+	-- the rest of the settings keep.
+	local _, boxIn, _, boxX, boxY = panel.find:GetPoint(1)
+	EQUAL(boxIn, panel, "the find box inside the settings")
+	EQUAL(boxX, 11, "at the settings' left margin")
+	CHECK(boxY <= -216 and boxY - panel.find:GetHeight() >= -276, "in a row between the last switch and the key's heading")
+	EQUAL(panel.find:GetWidth() + panel.findButton:GetWidth() + 11 + 4 + 10, panel:GetWidth(), "the box and its button fill the row")
+	EQUAL(panel.find:GetHeight(), panel.findButton:GetHeight(), "and are of a height")
+	EQUAL(select(1, panel.findButton:GetPoint(1)), "TOPRIGHT", "the button at the right end of the row")
+	EQUAL(select(5, panel.findButton:GetPoint(1)), boxY, "level with the box")
+	-- A slider's name stands left of its slider, and its value right of it: neither over it.
+	for _, pair in ipairs({ { panel.sizeSlider, ns.L.panel.iconSize, panel.sizeValue }, { panel.opacitySlider, ns.L.panel.opacity, panel.opacityValue } }) do
+		local slider, name, value = pair[1], pair[2], pair[3]
+		local _, _, _, sliderX, sliderY = slider:GetPoint(1)
+		CHECK(sliderX >= 84 and sliderX + slider:GetWidth() <= 216, "the slider keeps to the middle of its row")
+		EQUAL(select(5, value:GetPoint(1)), sliderY - 1, "its value level with it, at the right")
+		local label = nil
+		for _, region in ipairs(panel.regions) do
+			if region.GetText and region:GetText() == name then
+				label = region
+			end
+		end
+		CHECK(label ~= nil, "the slider's name is written: " .. name)
+		CHECK(label and select(5, label:GetPoint(1)) == sliderY - 1, "level with it, at the left")
+		CHECK(label and 11 + label:GetStringWidth() + 4 <= sliderX, "and clear of it: " .. name)
+	end
 	CHECK(panel.keyTitle:GetText():find(ns.L.panel.key, 1, true), "the key has its heading")
 	local entries = 0
 	for tier, colour in pairs(ns.TIER_COLORS) do

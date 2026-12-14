@@ -74,6 +74,15 @@ TEST("the original add-on's discoveries are carried over, and new ones are saved
 	end
 	CHECK(begun, "one line says where to begin")
 	CHECK(ns.freshInstall == true, "and the add-on knows it is the first time")
+	local said = ns.C.accent .. ns.L.title .. ":|r "
+	local updated = false
+	for _, line in ipairs(WOW_STUB.chat) do
+		if line == said .. ns.L.updated:format(ns.version) then
+			updated = true
+		end
+	end
+	CHECK(not updated, "and nothing of an update: it is the first time")
+	EQUAL(SkinForeverDB.seenVersion, ns.version, "the version is remembered from now on, to know the next time")
 
 	-- Skinning something new saves it next to the carried-over find.
 	W.player.skill = 100
@@ -88,4 +97,34 @@ TEST("the original add-on's discoveries are carried over, and new ones are saved
 		saved = saved + 1
 	end
 	EQUAL(saved, 2, "two discoveries are saved")
+end)
+
+TEST("a character that last played an earlier version is told once what is new, and when a trainer has a rank to teach", function()
+	-- As the client saved it under 2.7.0: with that version remembered, and a character that can
+	-- learn Journeyman Skinning.
+	SkinForeverDB.seenVersion = "2.7.0"
+	W.player.skill, W.spells, ns.toldTraining = 50, { [8615] = true }, nil
+	local said = ns.C.accent .. ns.L.title .. ":|r "
+	-- What the login says, among the lines after `before`: the two counted.
+	local before = #WOW_STUB.chat
+	local function counted()
+		local updated, canTrain = 0, 0
+		for index = before + 1, #WOW_STUB.chat do
+			if WOW_STUB.chat[index] == said .. ns.L.updated:format(ns.version) then
+				updated = updated + 1
+			elseif WOW_STUB.chat[index] == said .. ns.L.chat.canTrain:format(ns.L.rank[8619]) then
+				canTrain = canTrain + 1
+			end
+		end
+		return updated, canTrain
+	end
+	WOW_STUB.Fire("PLAYER_LOGIN")
+	local updated, canTrain = counted()
+	EQUAL(updated, 1, "one line says the version, and what is new in it")
+	EQUAL(canTrain, 1, "and one that a trainer teaches Journeyman Skinning now")
+	EQUAL(SkinForeverDB.seenVersion, ns.version, "and this version is remembered")
+	before = #WOW_STUB.chat
+	WOW_STUB.Fire("PLAYER_LOGIN")
+	updated, canTrain = counted()
+	EQUAL(updated + canTrain, 0, "and neither again at the next login")
 end)

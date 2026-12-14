@@ -185,7 +185,7 @@ TEST("where skill names the zones whose beasts teach the most, and the one that 
 	for index = 1, shown do
 		local zone = found[index]
 		local levels = zone.low < zone.high and L.levelRange:format(zone.low, zone.high) or tostring(zone.high)
-		local line = L.find.skillLine:format(index, ns.ZoneLink(zone.mapID, zone.name), levels, zone.areas)
+		local line = L.find.skillLine:format(index, ns.ZoneLink(zone.mapID, zone.name), levels, ns.Areas(zone.areas))
 		if zone.some > 0 then
 			line = line .. L.find.skillSome:format(zone.best)
 		end
@@ -468,4 +468,387 @@ end)
 TEST("not the first time: no line says where to begin", function()
 	EQUAL(ns.freshInstall, nil, "settings were saved before this session")
 	CHECK(not table.concat(WOW_STUB.chat, "\n"):find(L.firstRun, 1, true), "and the first-time line was not printed")
+end)
+
+TEST("/skinf on its own opens the map and the settings, and prints nothing", function()
+	WorldMapFrame:Hide()
+	local before = #WOW_STUB.chat
+	WOW_STUB.Slash("")
+	CHECK(WorldMapFrame:IsShown(), "the map opens")
+	CHECK(PANEL():IsShown(), "and the settings with it")
+	EQUAL(#WOW_STUB.chat, before, "and nothing is printed")
+	CHECK(ns.L.loaded:find("/skinf", 1, true), "as the line on loading says it does")
+	WOW_STUB.Run(PANEL().toggle, "OnClick")
+	CHECK(not PANEL():IsShown(), "the button closes them again")
+	WorldMapFrame:Hide()
+	before = #WOW_STUB.chat
+	WOW_STUB.Slash("help")
+	EQUAL(#WOW_STUB.chat - before, #ns.L.help, "the list is still had for the asking")
+	CHECK(plain(ns.L.help[1]):find("alone opens the map and the settings", 1, true), "and its first line says what /skinf alone does")
+	CHECK(plain(ns.L.unknownCommand):find("/skinf help", 1, true), "as an unknown command is told where the list is")
+	CHECK(table.concat(ns.L.help, "\n"):find("boar", 1, true), "and the list says a beast can be looked up")
+end)
+
+TEST("in combat nothing tries to open the map, and the chat says why", function()
+	WorldMapFrame:Hide()
+	local before = #WOW_STUB.chat
+	W.inCombat = true
+	EQUAL(ns.OpenSettings(), "combat", "the settings are left closed")
+	CHECK(not WorldMapFrame:IsShown(), "and the map with them")
+	EQUAL(ns.OpenZone(ns.zoneIDs[1]), false, "a zone's map too, as from a link in chat")
+	CHECK(not WorldMapFrame:IsShown(), "and nothing was opened")
+	EQUAL(said(before)[1], SAID .. L.chat.inCombat, "and the chat says why")
+	local from = #WOW_STUB.chat
+	WOW_STUB.Slash("")
+	CHECK(not WorldMapFrame:IsShown(), "nor does /skinf on its own")
+	EQUAL(said(from)[1], SAID .. L.chat.inCombat, "and it says the same instead of the list")
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("where light")
+	local answered = said(from)
+	CHECK(#answered >= 3, "a lookup still answers")
+	EQUAL(answered[#answered], SAID .. L.chat.inCombat, "and ends by saying that the map stays closed")
+	CHECK(not WorldMapFrame:IsShown(), "and nothing was opened")
+	W.inCombat = false
+	EQUAL(ns.OpenSettings(), true, "out of combat they open again")
+	CHECK(WorldMapFrame:IsShown(), "with the map")
+	WOW_STUB.Run(PANEL().toggle, "OnClick")
+	WorldMapFrame:Hide()
+end)
+
+-- The levels of a zone as a line of the lookup writes them.
+local function levelsOf(zone)
+	if zone.low and zone.high then
+		return zone.low < zone.high and L.levelRange:format(zone.low, zone.high) or tostring(zone.high)
+	end
+	return L.levelUnknown
+end
+
+TEST("a beast can be looked up: the zones that hold it, the most areas first, and the best one's map", function()
+	local before = skill(300)
+	WorldMapFrame:Hide()
+	local from = #WOW_STUB.chat
+	WOW_STUB.Slash("where tiger")
+	local lines = said(from)
+	-- What is found is counted again here, from the data, by hand.
+	local beasts, folded = {}, {}
+	for _, creature in pairs(ns.creatures) do
+		folded[creature.id] = ns.Fold(ns.CreatureName(creature)) .. " " .. ns.Fold(creature.name)
+		if folded[creature.id]:find("tiger", 1, true) then
+			beasts[creature.id] = true
+		end
+	end
+	local count = 0
+	for _ in pairs(beasts) do
+		count = count + 1
+	end
+	CHECK(count >= 3, "several beasts are called some sort of tiger")
+	EQUAL(lines[1], SAID .. L.find.beasts:format(count, "tiger"), "a heading says how many beasts, and by what word")
+	CHECK(lines[2]:find("Tiger", 1, true), "and their names follow")
+	local zones = {}
+	for _, mapID in ipairs(ns.zoneIDs) do
+		local holds, within, low, high = 0, 0, nil, nil
+		for _, spot in ipairs(ns.zones[mapID].spots) do
+			local here, can = false, false
+			for _, row in ipairs(spot.rows or {}) do
+				if beasts[row.creature.id] then
+					here, can = true, can or row.status == "ok"
+					low = low and math.min(low, row.creature.low) or row.creature.low
+					high = high and math.max(high, row.creature.high) or row.creature.high
+				end
+			end
+			if here then
+				holds = holds + 1
+				if can then
+					within = within + 1
+				end
+			end
+		end
+		if holds > 0 then
+			zones[#zones + 1] = { mapID = mapID, name = ns.ZoneDisplayName(mapID), areas = holds, within = within, low = low, high = high }
+		end
+	end
+	table.sort(zones, function(a, b)
+		if a.areas ~= b.areas then
+			return a.areas > b.areas
+		end
+		return a.name < b.name
+	end)
+	CHECK(#zones >= 2, "and they live in more zones than one")
+	local shown = math.min(#zones, 8)
+	EQUAL(#lines, 2 + shown + (#zones > 8 and 1 or 0) + 1, "a heading, the names, a line a zone, and the map that was opened")
+	for index = 1, shown do
+		EQUAL(lines[2 + index], SAID .. L.find.placeLine:format(index, ns.ZoneLink(zones[index].mapID, zones[index].name), levelsOf(zones[index]), ns.Areas(zones[index].areas), zones[index].within), "zone " .. index .. ": the most areas first, its areas and how many are within the skill")
+		CHECK(#lines[2 + index] < 255, "zone " .. index .. ": its line fits in a line of chat")
+	end
+	local found = ns.FindBeasts("tiger")
+	EQUAL(#found, #zones, "the lookup lists every zone that holds them")
+	for index = 1, shown do
+		EQUAL(found[index].mapID, zones[index].mapID, "zone " .. index .. " in the same order")
+		EQUAL(found[index].areas, zones[index].areas, "zone " .. index .. ": its areas counted the same")
+		EQUAL(found[index].within, zones[index].within, "zone " .. index .. ": and how many are within the skill")
+	end
+	EQUAL(lines[#lines], SAID .. L.find.showing:format(zones[1].name), "and the map of the first is opened")
+	CHECK(WorldMapFrame:IsShown() and WorldMapFrame:GetMapID() == zones[1].mapID, "on that zone")
+	skill(before)
+end)
+
+TEST("one beast is named by its name, and a plural is looked up without its ending", function()
+	local before = skill(300)
+	local named, folded = nil, {}
+	for _, creature in pairs(ns.creatures) do
+		folded[creature.id] = ns.Fold(ns.CreatureName(creature)) .. " " .. ns.Fold(creature.name)
+	end
+	for id, text in pairs(folded) do
+		local creature = ns.creatures[id]
+		local word = ns.Fold(ns.CreatureName(creature))
+		local others = 0
+		for other, otherText in pairs(folded) do
+			if other ~= id and otherText:find(word, 1, true) then
+				others = others + 1
+			end
+		end
+		local zones = others == 0 and ns.FindBeasts(creature) or nil
+		if zones and #zones >= 2 then
+			named = ns.CreatureName(creature)
+			break
+		end
+	end
+	CHECK(named ~= nil, "a beast is found whose name is its own alone, and that lives in several zones")
+	WorldMapFrame:Hide()
+	local from = #WOW_STUB.chat
+	WOW_STUB.Slash("where " .. named)
+	local lines = said(from)
+	EQUAL(lines[1], SAID .. L.find.oneBeast:format(named), "the heading names it, and counts nothing")
+	CHECK(lines[2]:find("1. ", 1, true), "and the zones follow at once")
+	local expected = ns.FindBeasts(named)
+	EQUAL(#lines, 1 + math.min(#expected, 8) + 1, "a line a zone, and the map that was opened")
+	EQUAL(lines[#lines], SAID .. L.find.showing:format(expected[1].name), "the zone with the most of it is opened")
+	CHECK(WorldMapFrame:IsShown() and WorldMapFrame:GetMapID() == expected[1].mapID, "on that zone")
+
+	local count = 0
+	for id, text in pairs(folded) do
+		if text:find("crocolisk", 1, true) then
+			count = count + 1
+		end
+	end
+	CHECK(count >= 2, "several crocolisks")
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("where crocolisks")
+	lines = said(from)
+	EQUAL(lines[1], SAID .. L.find.beasts:format(count, "crocolisk"), "a plural is looked up by what it names")
+	EQUAL(ns.FindBeasts("crocolisks"), nil, "and not as it is typed")
+	skill(before)
+end)
+
+TEST("a zone can be looked up by its name, with its marks or without", function()
+	local before = skill(300)
+	local durotar = nil
+	for _, mapID in ipairs(ns.zoneIDs) do
+		if ns.ZoneDisplayName(mapID) == "Durotar" then
+			durotar = mapID
+		end
+	end
+	CHECK(durotar ~= nil, "Durotar is a zone of the data")
+	local zone = ns.zones[durotar]
+	local areas, within, low, high = 0, 0, nil, nil
+	for _, spot in ipairs(zone.spots) do
+		areas = areas + 1
+		if spot.skinnable > 0 then
+			within = within + 1
+		end
+		for _, row in ipairs(spot.rows or {}) do
+			low = low and math.min(low, row.creature.low) or row.creature.low
+			high = high and math.max(high, row.creature.high) or row.creature.high
+		end
+	end
+	WorldMapFrame:Hide()
+	local from = #WOW_STUB.chat
+	WOW_STUB.Slash("where durotar")
+	local lines = said(from)
+	EQUAL(lines[1], SAID .. L.find.zoneHeading:format("durotar"), "a heading says what was looked for")
+	EQUAL(lines[2], SAID .. L.find.placeLine:format(1, ns.ZoneLink(durotar, "Durotar"), levelsOf({ low = low, high = high }), ns.Areas(areas), within), "its areas, how many are within the skill, and its levels")
+	CHECK(WorldMapFrame:IsShown() and WorldMapFrame:GetMapID() == durotar, "and its map is opened")
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("where ungoro")
+	lines = said(from)
+	EQUAL(lines[1], SAID .. L.find.zoneHeading:format("ungoro"), "a zone with a mark in its name is looked up without it")
+	CHECK(lines[2]:find("Un'Goro", 1, true), "and named as the client shows it")
+	skill(before)
+end)
+
+TEST("in an area's window, a click on a beast says where it lives, and the window gives way to the map", function()
+	local before = skill(300)
+	local zone, chosen = nil, nil
+	for _, mapID in ipairs(ns.zoneIDs) do
+		for _, spot in ipairs(ns.zones[mapID].spots) do
+			if spot.shown and #spot.rows >= 3 then
+				zone, chosen = mapID, spot
+			end
+		end
+		if chosen then
+			break
+		end
+	end
+	OPEN_MAP(zone)
+	local icon = nil
+	for _, candidate in ipairs(WOW_STUB.MapIcons()) do
+		if candidate.spot == chosen then
+			icon = candidate
+		end
+	end
+	WOW_STUB.Run(icon, "OnClick", "LeftButton")
+	local window = _G.SkinForeverDetails
+	CHECK(window:IsShown(), "the window opens")
+	EQUAL(window.clickHint:GetText(), L.clickBeast, "and says that a beast can be clicked")
+	local creature = chosen.rows[1].creature
+	local from = #WOW_STUB.chat
+	WOW_STUB.Run(window.rows[1], "OnClick")
+	CHECK(not window:IsShown(), "the window closes before the map changes")
+	local lines = said(from)
+	local expected = ns.FindBeasts(creature)
+	EQUAL(lines[1], SAID .. L.find.oneBeast:format(ns.CreatureName(creature)), "the chat names the beast")
+	EQUAL(lines[#lines], SAID .. L.find.showing:format(expected[1].name), "and says which zone's map is opened")
+	CHECK(WorldMapFrame:GetMapID() == expected[1].mapID, "the zone with the most of it")
+	skill(before)
+end)
+
+TEST("in the settings, a right click on Route or on Leather steps back, and a left click steps on", function()
+	OPEN_MAP(ns.zoneIDs[1])
+	local panel = PANEL()
+	ns.SetRouteMode("off")
+	WOW_STUB.Run(panel.routeButton, "OnClick", "RightButton")
+	EQUAL(ns.db.routeMode, "leather", "back from Off is the last of them")
+	EQUAL(panel.routeButton:GetText(), L.panel.routeLeather, "and the button says so")
+	WOW_STUB.Run(panel.routeButton, "OnClick", "LeftButton")
+	EQUAL(ns.db.routeMode, "off", "and on again, round the end")
+	ns.SetRouteMode("off")
+	ns.SetLeather("auto")
+	WOW_STUB.Run(panel.leatherButton, "OnClick", "RightButton")
+	EQUAL(ns.db.routeLeather, "rugged", "back from the first leather is the last")
+	EQUAL(panel.leatherButton:GetText(), L.leather.rugged, "and the button says so")
+	WOW_STUB.Run(panel.leatherButton, "OnClick", "LeftButton")
+	EQUAL(ns.db.routeLeather, "auto", "and on again")
+	local order = { "auto", "light", "medium", "heavy", "thick", "rugged" }
+	for step = 1, 6 do
+		WOW_STUB.Run(panel.leatherButton, "OnClick", "LeftButton")
+		EQUAL(ns.db.routeLeather, order[step % 6 + 1], "a left click takes the next one, step " .. step)
+	end
+	ns.SetLeather("auto")
+	CHECK(L.panel.hints.route:find("right-click", 1, true), "and the explanation of the route says so")
+	CHECK(L.panel.hints.leather:find("right-click", 1, true), "and the leather's")
+end)
+
+TEST("with Control held, a click on the map's button points the way to the nearest area", function()
+	local zone = ns.zoneIDs[1]
+	local before = skill(100)
+	OPEN_MAP(zone)
+	local panel = PANEL()
+	if panel:IsShown() then
+		WOW_STUB.Run(panel.toggle, "OnClick")
+	end
+	WOW_STUB.Zone(zone, 0.43, 0.57)
+	W.waypoint = nil
+	W.controlDown = true
+	local from = #WOW_STUB.chat
+	WOW_STUB.Run(panel.toggle, "OnClick", "LeftButton")
+	W.controlDown = false
+	CHECK(W.waypoint ~= nil and W.waypoint.mapID == zone, "a waypoint is set in this zone")
+	CHECK(not panel:IsShown(), "and the settings stay closed")
+	CHECK(said(from)[1]:find(L.waypointSet:match("^%S+"), 1, true), "and said in chat")
+	WOW_STUB.Run(panel.toggle, "OnEnter")
+	CHECK(hasLine(L.panel.controlClick), "and the button's tooltip says so")
+	WOW_STUB.Run(panel.toggle, "OnLeave")
+	skill(before)
+end)
+
+TEST("the icon size setting reaches the minimap's icons", function()
+	local before = skill(300)
+	WOW_STUB.Zone(ns.zoneIDs[1], 0.5, 0.5)
+	local pins = {}
+	for _, frame in ipairs(WOW_STUB.frames) do
+		if frame.ring and frame.icon and frame:GetParent() == Minimap and frame.spot then
+			pins[#pins + 1] = frame
+		end
+	end
+	CHECK(#pins > 0, "the minimap carries icons")
+	local scale, alpha = ns.db.iconScale, ns.db.iconAlpha
+	for _, pin in ipairs(pins) do
+		EQUAL(pin:GetWidth(), 14, "the marker, as on the map")
+	end
+	ns.db.iconScale = 2
+	ns.RefreshPinAppearance()
+	for _, pin in ipairs(pins) do
+		EQUAL(pin:GetWidth(), 28, "twice as wide at 200%")
+		local _, _, _, left = pin.ring:GetPoint(1)
+		local _, _, _, right = pin.ring:GetPoint(2)
+		EQUAL(right - left, 6, "in a ring still six pixels larger")
+	end
+	CHECK(ns.L.panel.hints.iconSize:find("minimap", 1, true), "and its explanation says so")
+	ns.db.iconScale, ns.db.iconAlpha = scale, alpha
+	ns.RefreshPinAppearance()
+	for _, pin in ipairs(pins) do
+		EQUAL(pin:GetWidth(), 14, "and back to the marker's size")
+	end
+	skill(before)
+end)
+
+TEST("a count of one is said in the singular: one creature in an area's tooltip, one area in a lookup", function()
+	local before = skill(300)
+	local zone, alone = nil, nil
+	for _, mapID in ipairs(ns.zoneIDs) do
+		for _, spot in ipairs(ns.zones[mapID].spots) do
+			if spot.shown and #spot.rows == 1 then
+				zone, alone = mapID, spot
+			end
+		end
+	end
+	CHECK(alone ~= nil, "some areas hold one creature")
+	OPEN_MAP(zone)
+	local icon
+	for _, candidate in ipairs(WOW_STUB.MapIcons()) do
+		if candidate.spot == alone then icon = candidate end
+	end
+	CHECK(icon ~= nil, "the area has an icon")
+	WOW_STUB.Run(icon, "OnEnter")
+	local text = {}
+	for _, line in ipairs(GameTooltip.lines) do text[#text + 1] = line[1] end
+	text = table.concat(text, "\n")
+	CHECK(text:find(L.creature .. "   ", 1, true), "the tooltip says one creature")
+	CHECK(not text:find(L.creatures:format(1), 1, true), "and not one creatures")
+	WOW_STUB.Run(icon, "OnLeave")
+
+	local one = nil
+	for _, creature in pairs(ns.creatures) do
+		local found = ns.FindBeasts(creature)
+		if found and found[1].areas == 1 then
+			one = creature
+		end
+	end
+	CHECK(one ~= nil, "some beast lives in one area of a zone")
+	WorldMapFrame:Hide()
+	local from = #WOW_STUB.chat
+	ns.WhereIs(one)
+	local lines = said(from)
+	local found = ns.FindBeasts(one)
+	CHECK(#lines >= 3, "a heading, the zone, and the map")
+	EQUAL(lines[2], SAID .. L.find.placeLine:format(1, ns.ZoneLink(found[1].mapID, found[1].name), levelsOf(found[1]), L.find.areaOne, found[1].within),
+		"the zone with one area of it, in the singular")
+	CHECK(not table.concat(lines, "\n"):find(L.find.areas:format(1), 1, true), "and no line says one areas")
+	EQUAL(ns.Areas(1), L.find.areaOne, "the count of one has its own line")
+	EQUAL(ns.Areas(2), L.find.areas:format(2), "and the others have theirs")
+	-- Every line a lookup prints takes the noun in the count's place, with the arguments the add-on passes.
+	local function written(format, count)
+		if format == L.find.line then
+			return format:format(1, "zone", 50, "5-9", ns.Areas(count))
+		end
+		if format == L.find.skillLine then
+			return format:format(1, "zone", "5-9", ns.Areas(count))
+		end
+		return format:format(1, "zone", "5-9", ns.Areas(count), count)
+	end
+	for _, format in ipairs({ L.find.line, L.find.skillLine, L.find.placeLine }) do
+		CHECK(written(format, 1):find(L.find.areaOne, 1, true) ~= nil, "one area, in the singular")
+		CHECK(written(format, 2):find(L.find.areas:format(2), 1, true) ~= nil, "and more than one in the plural")
+	end
+	skill(before)
 end)

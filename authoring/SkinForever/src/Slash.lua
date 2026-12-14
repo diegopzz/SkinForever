@@ -20,23 +20,15 @@ local function Help()
 	end
 end
 
--- The next setting in `cycle` after `current`.
-local function Next(cycle, current)
-	for index = 1, #cycle do
-		if cycle[index] == current then
-			return cycle[index % #cycle + 1]
-		end
-	end
-	return cycle[1]
-end
-
 local function SetFilter(filter)
 	ns.db.filter = filter
 	ns.ApplySettings()
 	ns.Print(filter == "skinnable" and L.chat.filterSkinnable or L.chat.filterAll)
 end
 
-local function SetLeather(leather)
+-- The leather the settings and the commands choose: a By leather route follows it, and Where?
+-- looks it up.
+function ns.SetLeather(leather)
 	ns.db.routeLeather = leather
 	ns.UpdateRoute()
 	ns.UpdatePanel()
@@ -63,6 +55,11 @@ local function Levels(zone)
 		return zone.low < zone.high and L.levelRange:format(zone.low, zone.high) or tostring(zone.high)
 	end
 	return L.levelUnknown
+end
+
+-- How many areas a line names: "12 areas", or "1 area".
+function ns.Areas(count)
+	return (count == 1 and L.find.areaOne or L.find.areas):format(count)
 end
 
 -- Lists zones, the best first: eight at most, and how many more there are.
@@ -93,7 +90,7 @@ local function WhereSkill()
 	end
 	ns.Print(L.find.skillHeading:format(ns.skill))
 	List(found, function(index, zone)
-		local line = L.find.skillLine:format(index, ns.ZoneLink(zone.mapID, zone.name), Levels(zone), zone.areas)
+		local line = L.find.skillLine:format(index, ns.ZoneLink(zone.mapID, zone.name), Levels(zone), ns.Areas(zone.areas))
 		if zone.some > 0 then
 			line = line .. L.find.skillSome:format(zone.best)
 		end
@@ -109,9 +106,75 @@ local function WhereSkill()
 	end
 end
 
--- Lists where a leather, or anything a skin gives, comes from: the best zones first. Then shows
--- the map of the best of them. "skill" asks where to raise the skill instead.
-local function Find(query)
+-- One zone of a list of beasts, or of zones: its levels, its areas, and how many are within
+-- the character's skill.
+local function Placed(index, zone)
+	return L.find.placeLine:format(index, ns.ZoneLink(zone.mapID, zone.name), Levels(zone), ns.Areas(zone.areas), zone.within)
+end
+
+-- What a word names, tried in the order a word is taken in: a leather, or anything a skin gives
+-- where any does, first, as it always was. Then a zone, and only then a beast: a place is asked
+-- for by its name before the beasts that are named after it, "durotar" being Durotar and not the
+-- Durotar Tiger. A thing that no skin on any map gives is not an answer where a zone or a beast is
+-- called by the word: "tiger" is asked for tigers, not for the Primal Tiger Leather that is nowhere
+-- skinned; it is said to be nowhere only where nothing else is called so. Returns "skins" with the
+-- zones that give it, what was looked for and a line to print where other beasts than the ordinary
+-- had to be counted; "zones" with the zones; "beasts" with the zones that hold them and the beasts
+-- themselves. Nothing names nothing.
+local function Named(query)
+	local skins, what, note = ns.FindSkins(query)
+	local skinned = what ~= nil and #skins > 0
+	local zones = not skinned and ns.FindZones(query) or nil
+	local beasts = nil
+	if not (skinned or zones) then
+		zones, beasts = ns.FindBeasts(query)
+	end
+	if skinned then
+		return "skins", skins, what, note
+	elseif zones and not beasts then
+		return "zones", zones
+	elseif zones then
+		return "beasts", zones, beasts
+	elseif what then
+		return "skins", skins, what, note
+	end
+	return nil
+end
+
+-- Says what to call the beasts found: one by its name, more by how many and by the word that
+-- found them, and then their names, the first four.
+local function NameBeasts(beasts, word)
+	local names = {}
+	for _, creature in pairs(beasts) do
+		names[#names + 1] = ns.CreatureName(creature)
+	end
+	table.sort(names)
+	if #names == 1 then
+		ns.Print(L.find.oneBeast:format(names[1]))
+		return
+	end
+	ns.Print(L.find.beasts:format(#names, word))
+	local shown = math.min(#names, 4)
+	if #names > shown then
+		names[shown] = L.find.andMore:format(#names - shown + 1)
+	end
+	ns.Print(table.concat(names, ", ", 1, shown))
+end
+
+-- Lists where what `query` names is, the best zones first, and shows the map of the best of them:
+-- where a leather or anything a skin gives comes from, where a beast lives, or the areas of a
+-- zone. "skill" asks where to raise the skill instead. A plural that names nothing is tried as a
+-- singular, "boars" as "boar". `query` may be a creature itself, from the window of an area.
+function ns.WhereIs(query)
+	if type(query) == "table" then
+		local zones, beasts = ns.FindBeasts(query)
+		if zones then
+			NameBeasts(beasts, ns.CreatureName(query))
+			List(zones, Placed)
+			Show(zones[1])
+		end
+		return
+	end
 	if query == "" then
 		ns.Print(L.find.ask)
 		return
@@ -120,22 +183,47 @@ local function Find(query)
 		WhereSkill()
 		return
 	end
-	local found, what, note = ns.FindSkins(query)
-	if not what then
+	-- "trainer", on its own or with a zone after it.
+	local first, rest = query:match("^(%S+)%s*(.-)$")
+	if ns.AsksForTrainer(ns.Fold(first or "")) then
+		ns.WhereToTrain(rest or "")
+		return
+	end
+	local kind, found, third, note = Named(query)
+	local tried = query
+	if not kind then
+		tried = ns.Singular(query)
+		if tried ~= query then
+			kind, found, third, note = Named(tried)
+		end
+	end
+	if not kind then
+		if SKILL_WORDS[ns.Fold(tried)] then
+			WhereSkill()
+			return
+		end
 		ns.Print(L.find.none:format(query))
 		return
 	end
-	ns.Print(L.find.heading:format(what))
-	if #found == 0 then
-		ns.Print(L.find.nowhere:format(what))
-		return
+	if kind == "skins" then
+		ns.Print(L.find.heading:format(third))
+		if #found == 0 then
+			ns.Print(L.find.nowhere:format(third))
+			return
+		end
+		if note then
+			ns.Print(note)
+		end
+		List(found, function(index, zone)
+			return L.find.line:format(index, ns.ZoneLink(zone.mapID, zone.name), math.floor(zone.percent + 0.5), Levels(zone), ns.Areas(zone.areas))
+		end)
+	elseif kind == "beasts" then
+		NameBeasts(third, tried)
+		List(found, Placed)
+	else
+		ns.Print(L.find.zoneHeading:format(tried))
+		List(found, Placed)
 	end
-	if note then
-		ns.Print(note)
-	end
-	List(found, function(index, zone)
-		return L.find.line:format(index, ns.ZoneLink(zone.mapID, zone.name), math.floor(zone.percent + 0.5), Levels(zone), zone.areas)
-	end)
 	Show(found[1])
 end
 
@@ -145,7 +233,7 @@ function ns.FindLeather(key)
 	if key == "auto" or not key then
 		WhereSkill()
 	else
-		Find(key)
+		ns.WhereIs(key)
 	end
 end
 
@@ -258,11 +346,19 @@ end
 SLASH_SKINFOREVER1 = "/skinf"
 SLASH_SKINFOREVER2 = "/skinforever"
 SlashCmdList.SKINFOREVER = ns.Guard("command", function(message)
-	local word, argument = ns.Lower(message or ""):match("^%s*(%S*)%s*(.-)%s*$")
-	-- The word without its accent, as it may have been typed: "dónde" is "donde".
-	local command = ns.Fold and ns.Fold(word) or word
-	if command == "" or command == "help" or command == "ayuda" then
+	-- The words as typed, and the command's word without its accent, as it may have been typed:
+	-- "dónde" is "donde". A name is then said again as it was written, "Durotar" and not "durotar".
+	local word, typed = (message or ""):match("^%s*(%S*)%s*(.-)%s*$")
+	local argument = ns.Lower(typed)
+	local command = ns.Fold and ns.Fold(word) or ns.Lower(word)
+	if command == "help" or command == "ayuda" then
 		Help()
+	elseif command == "" then
+		-- As the line on loading says it does: /skinf on its own opens the map and the settings.
+		local opened = ns.OpenSettings()
+		if opened == false then
+			Help()
+		end
 	elseif command == "show" or command == "mostrar" then
 		ns.db.enabled = true
 		ns.ApplySettings()
@@ -278,11 +374,11 @@ SlashCmdList.SKINFOREVER = ns.Guard("command", function(message)
 		ns.ApplySettings()
 		ns.Print(ns.db.minimap and L.chat.minimapOn or L.chat.minimapOff)
 	elseif command == "filter" or command == "filtro" then
-		SetFilter(FILTERS[argument] or Next({ "skinnable", "all" }, ns.db.filter))
+		SetFilter(FILTERS[argument] or ns.Step({ "skinnable", "all" }, ns.db.filter))
 	elseif command == "route" or command == "ruta" then
-		ns.SetRouteMode(ROUTES[argument] or Next(ROUTE_CYCLE, ns.db.routeMode))
+		ns.SetRouteMode(ROUTES[argument] or ns.Step(ROUTE_CYCLE, ns.db.routeMode))
 	elseif command == "leather" or command == "cuero" then
-		SetLeather(LEATHERS[argument] or Next(LEATHER_CYCLE, ns.db.routeLeather))
+		ns.SetLeather(LEATHERS[argument] or ns.Step(LEATHER_CYCLE, ns.db.routeLeather))
 	elseif command == "waypoint" or command == "marcador" then
 		if not ns.WaypointToNearest() then
 			ns.Print(L.noSpot)
@@ -290,7 +386,9 @@ SlashCmdList.SKINFOREVER = ns.Guard("command", function(message)
 	elseif command == "discover" or command == "descubrir" then
 		ns.DiscoverFromTarget()
 	elseif command == "find" or command == "buscar" or command == "where" or command == "donde" then
-		Find(argument)
+		ns.WhereIs(typed)
+	elseif ns.AsksForTrainer(command) then
+		ns.WhereToTrain(typed)
 	elseif command == "options" or command == "opciones" or command == "settings" or command == "ajustes" then
 		ns.OpenSettings()
 	elseif command == "status" or command == "estado" then

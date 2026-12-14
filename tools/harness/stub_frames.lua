@@ -269,6 +269,14 @@ function Region:SetBackdrop(backdrop) self.backdrop = backdrop end
 function Region:SetBackdropColor(...) self.backdropColor = { ... } end
 function Region:SetBackdropBorderColor(...) self.backdropBorderColor = { ... } end
 function Region:SetChecked(checked) self.checked = checked end
+-- An edit box: what it is told about its text, and whether it has the keyboard.
+function Region:SetTextInsets(...) self.textInsets = { ... } end
+function Region:SetMaxLetters(count) self.maxLetters = count end
+function Region:SetAutoFocus(auto) self.autoFocus = auto end
+function Region:SetFontObject(font) self.fontObject = font end
+function Region:ClearFocus() self.focused = false end
+function Region:SetFocus() self.focused = true end
+function Region:HasFocus() return self.focused == true end
 function Region:GetChecked() return self.checked end
 function Region:SetEnabled(enabled) self.enabled = enabled end
 function Region:IsEnabled() return self.enabled end

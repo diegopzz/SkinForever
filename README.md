@@ -24,8 +24,8 @@ Copy `authoring/SkinForever` into the Forever client's `Interface/AddOns` folder
 | Path | What it holds |
 |---|---|
 | `authoring/SkinForever` | The add-on: descriptor, data tables, source, locales, textures, libraries, README, changelog, licence and notices. |
-| `tools/harness` | A stand-in for the game client, and the 89 scenarios the add-on is run against. |
-| `tools/*.py` | The checks and the packaging; the scripts that built the data tables; the makers of the textures, the icon, the logo and the banner. |
+| `tools/harness` | A stand-in for the game client, and the 107 scenarios the add-on is run against. |
+| `tools/*.py` | The checks and the packaging; the scripts that built the data tables (`build_data.py`, and `build_trainers.py` for the trainers of Skinning); the makers of the textures, the icon, the logo and the banner. |
 | `branding` | Icon, logo, banner, and the text of the CurseForge page. |
 
 ## Check and build
@@ -37,7 +37,7 @@ The checks need Python 3 (written on 3.11) with `lupa`, the Lua 5.1 runtime the 
 Then, from the root of the repository:
 
     python -I tools/lint_lua.py authoring/SkinForever     # every file compiles as Lua 5.1, and the add-on's own rules hold
-    python -I tools/run_tests.py authoring/SkinForever    # 89 scenarios against the stand-in client
+    python -I tools/run_tests.py authoring/SkinForever    # 107 scenarios against the stand-in client
     python -I tools/package.py authoring/SkinForever dist/SkinForever-<version>.zip
 
 The checks need nothing else. The tools that make the textures and the branding need Pillow.

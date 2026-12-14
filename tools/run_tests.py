@@ -111,6 +111,7 @@ def main(addon):
                     "scenarios_zoomed.lua",
                     "scenarios_skins.lua",
                     "scenarios_usable.lua",
+                    "scenarios_more.lua",
                     "scenarios_errors.lua",
                     ), True),
             ("fresh install next to the original add-on, English", "enUS", False, (

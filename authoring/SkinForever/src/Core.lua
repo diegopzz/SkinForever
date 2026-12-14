@@ -52,6 +52,7 @@ ns.defaults = {
 	iconAlpha = 1, -- 0.3 to 1
 	minimap = true, -- icons on the minimap
 	zoomedOut = true, -- dots for the spots on the continent and the world maps
+	announce = true, -- one line in chat on entering a zone that has skinning areas
 
 	discoveries = {}, -- key -> { id, name, level, mapID, x, y, at }
 	errors = {}, -- the last thirty things that went wrong: { at, where, err, version }
@@ -98,6 +99,30 @@ function ns.Lower(text)
 	return (text:gsub("[A-Z]", function(letter)
 		return letter:lower()
 	end))
+end
+
+-- The choice after `current` in `order`, or the one before it when `back` is true. The order
+-- wraps round at both ends.
+function ns.Step(order, current, back)
+	local at = 1
+	for index = 1, #order do
+		if order[index] == current then
+			at = index
+		end
+	end
+	if back then
+		return order[(at - 2) % #order + 1]
+	end
+	return order[at % #order + 1]
+end
+
+-- False in combat, where the client does not let an add-on open its map, and says so.
+function ns.OutOfCombat()
+	if InCombatLockdown and InCombatLockdown() then
+		ns.Print(L.chat.inCombat)
+		return false
+	end
+	return true
 end
 
 -- ---------------------------------------------------------------------------------------------

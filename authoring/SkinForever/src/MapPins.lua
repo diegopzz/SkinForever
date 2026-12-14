@@ -46,7 +46,7 @@ function ns.ShowSpotTooltip(owner, spot, anchor)
 	if spot.discovered then
 		summary[#summary + 1] = L.discoveredSpot
 	end
-	summary[#summary + 1] = L.creatures:format(#rows)
+	summary[#summary + 1] = (#rows == 1 and L.creature or L.creatures):format(#rows)
 	summary[#summary + 1] = L.spawns:format(spot.count)
 	tooltip:AddLine(table.concat(summary, "   "), 0.82, 0.82, 0.82)
 
@@ -88,6 +88,23 @@ function ns.SetWaypoint(spot)
 	C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(spot.mapID, spot.x, spot.y))
 	local name = spot.best and ns.CreatureName(spot.best) or ns.ZoneDisplayName(spot.mapID)
 	ns.Print(L.waypointSet:format(name, spot.x * 100 + 0.5, spot.y * 100 + 0.5))
+	return true
+end
+
+-- Puts a line about `spot` into the chat box, to be said with Enter. The place is a link of the
+-- client's own kind for places, which shows it on the map of whoever clicks it. Where the client
+-- does not let an add-on open its chat box, the line is said in chat instead.
+function ns.ShareSpot(spot)
+	local place = ns.PlaceLink(spot.mapID, spot.x, spot.y,
+		L.place:format(ns.ZoneDisplayName(spot.mapID), spot.x * 100 + 0.5, spot.y * 100 + 0.5))
+	local skins = ns.SpotSkinText(spot)
+	local line = skins and L.share:format(place, skins) or L.sharePlain:format(place)
+	local open = C_ChatInfo and C_ChatInfo.OpenChat or ChatFrame_OpenChat
+	if not open then
+		ns.Print(line)
+		return false
+	end
+	open(line)
 	return true
 end
 
@@ -135,6 +152,9 @@ local function WireUp(pin, hoverScale)
 		end
 		if button == "LeftButton" then
 			ns.ShowDetails(self.spot)
+		elseif button == "RightButton" and IsShiftKeyDown and IsShiftKeyDown() then
+			-- With Shift held: the place, ready to be said in chat.
+			ns.ShareSpot(self.spot)
 		else
 			ns.SetWaypoint(self.spot)
 		end

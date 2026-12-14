@@ -143,6 +143,34 @@ local function Fold(word)
 end
 ns.Fold = Fold -- the commands fold their word the same way
 
+-- `text` as a word is looked for in names by: in small letters, its accents off, and without its
+-- spaces and marks, so that "ungoro" finds "Un'Goro Crater".
+local function Key(text)
+	return (Fold(text):gsub("[^%w]", ""))
+end
+ns.Key = Key -- the trainers are looked for by a zone's name the same way
+
+-- A word without the "s" a plural ends in, to be tried where the word itself names nothing:
+-- "boars" is looked up as "boar". The word as it is where there is no such ending.
+function ns.Singular(word)
+	local plain = ns.Lower(word)
+	return #plain > 3 and plain:sub(-1) == "s" and plain:sub(1, -2) or word
+end
+
+-- The least a word must have to look beasts and zones up by: with two letters "a" would name
+-- half the world.
+local LEAST = 3
+
+-- Notes a creature's levels in `span`: the lowest and the highest seen.
+local function Note(span, creature)
+	if creature.low > 0 then
+		span.low = span.low and math.min(span.low, creature.low) or creature.low
+	end
+	if creature.high > 0 then
+		span.high = span.high and math.max(span.high, creature.high) or creature.high
+	end
+end
+
 
 -- The words a leather's tier goes by, in English and in Spanish: "light" and "ligero" for the
 -- light one. A word that is in the name of more than one leather, "Leather" itself, names none.
@@ -277,9 +305,122 @@ end
 
 
 
--- Shows the map of a zone, unless the map is open on it already. False where this client does
--- not let an add-on open its map.
+-- Where beasts live: those whose name has `query` in it, as the client shows it, as the data
+-- has it in English or in Spanish; or, when `query` is a creature, that one alone. Returns the zones that hold them, the
+-- ones with the most areas first (each with mapID, name, low, high, areas, within and beasts),
+-- and the beasts themselves. Nothing for a word too short, a beast that is not, or one that is
+-- placed in no zone.
+function ns.FindBeasts(query)
+	local one = type(query) == "table" and query.id or nil
+	local word = not one and Key(query) or ""
+	if not one and #word < LEAST then
+		return nil
+	end
+	local beasts = {}
+	local spanish = ns.CreatureNames and ns.CreatureNames.esES or {}
+	for _, creature in pairs(ns.creatures) do
+		if one then
+			beasts[creature.id] = creature.id == one and creature or nil
+		else
+			local inSpanish = spanish[creature.id]
+			if Key(ns.CreatureName(creature)):find(word, 1, true) or Key(creature.name):find(word, 1, true)
+				or inSpanish and Key(inSpanish):find(word, 1, true) then
+				beasts[creature.id] = creature
+			end
+		end
+	end
+	local found = {}
+	for _, mapID in ipairs(ns.zoneIDs or {}) do
+		local areas, within, kinds = 0, 0, 0
+		local counted, span = {}, {}
+		for _, spot in ipairs(ns.zones[mapID].spots) do
+			local holds, can = false, false
+			for _, row in ipairs(spot.rows or {}) do
+				local creature = beasts[row.creature.id]
+				if creature then
+					holds, can = true, can or row.status == "ok"
+					Note(span, creature)
+					if not counted[creature.id] then
+						counted[creature.id] = true
+						kinds = kinds + 1
+					end
+				end
+			end
+			if holds then
+				areas = areas + 1
+				if can then
+					within = within + 1
+				end
+			end
+		end
+		if areas > 0 then
+			found[#found + 1] = {
+				mapID = mapID, name = ns.ZoneDisplayName(mapID), low = span.low, high = span.high,
+				areas = areas, within = within, beasts = kinds,
+			}
+		end
+	end
+	if #found == 0 then
+		return nil
+	end
+	table.sort(found, function(a, b)
+		if a.areas ~= b.areas then
+			return a.areas > b.areas
+		end
+		if a.beasts ~= b.beasts then
+			return a.beasts > b.beasts
+		end
+		return a.name < b.name
+	end)
+	return found, beasts
+end
+
+-- The zones whose name, as the client shows it or as the data has it, has `query` in it: each
+-- with its areas, how many of them are within the character's skill, and the levels of its beasts,
+-- the ones with the most areas first. Nothing for a word too short or that no zone is called.
+function ns.FindZones(query)
+	local word = Key(query)
+	if #word < LEAST then
+		return nil
+	end
+	local found = {}
+	for _, mapID in ipairs(ns.zoneIDs or {}) do
+		local zone = ns.zones[mapID]
+		local name = ns.ZoneDisplayName(mapID)
+		if Key(name):find(word, 1, true) or Key(zone.name):find(word, 1, true) then
+			local areas, within, span = 0, 0, {}
+			for _, spot in ipairs(zone.spots) do
+				areas = areas + 1
+				if spot.skinnable > 0 then
+					within = within + 1
+				end
+				for _, row in ipairs(spot.rows or {}) do
+					Note(span, row.creature)
+				end
+			end
+			found[#found + 1] = {
+				mapID = mapID, name = name, low = span.low, high = span.high, areas = areas, within = within,
+			}
+		end
+	end
+	if #found == 0 then
+		return nil
+	end
+	table.sort(found, function(a, b)
+		if a.areas ~= b.areas then
+			return a.areas > b.areas
+		end
+		return a.name < b.name
+	end)
+	return found
+end
+
+-- Shows the map of a zone, unless the map is open on it already, or the character is in combat.
+-- False where this client does not let an add-on open its map, or in combat.
 function ns.OpenZone(mapID)
+	if not ns.OutOfCombat() then
+		return false
+	end
 	if WorldMapFrame.IsShown and WorldMapFrame:IsShown() and WorldMapFrame.GetMapID
 		and WorldMapFrame:GetMapID() == mapID then
 		return true

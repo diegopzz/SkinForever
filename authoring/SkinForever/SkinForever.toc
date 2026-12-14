@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: Skin Forever
-## Notes: Skinning areas on the world map and minimap: what each skin gives, where a leather comes from and where to raise your skill.
+## Notes: Skinning areas on the world map and minimap: what each skin gives, where a leather comes from, where to raise your skill and where to learn its next rank.
 ## Title-esES: Skin Forever
-## Notes-esES: Áreas de desuello en el mapa y el minimapa: lo que da cada desuelle, de dónde sale un cuero y dónde subir tu habilidad.
+## Notes-esES: Áreas de desuello en el mapa y el minimapa: lo que da cada desuelle, de dónde sale un cuero, dónde subir tu habilidad y dónde aprender el siguiente rango.
 ## Author: Skin Forever contributors
-## Version: 2.6.2
+## Version: 2.8.0
 ## Category: Map
 ## IconTexture: Interface\AddOns\SkinForever\assets\icon.tga
 ## X-License: GPL-3.0-or-later
@@ -24,14 +24,17 @@ data\Creatures.lua
 data\Spots.lua
 data\Zones.lua
 data\Skins.lua
+data\Trainers.lua
 
 src\Core.lua
 src\Skill.lua
 src\Database.lua
 src\Skins.lua
+src\Trainers.lua
 src\Route.lua
 src\MapPins.lua
 src\Minimap.lua
+src\Announce.lua
 src\Details.lua
 src\MapPanel.lua
 src\Tooltip.lua

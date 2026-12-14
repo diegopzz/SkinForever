@@ -1,5 +1,56 @@
 # Changes
 
+## 2.8.0
+
+### Added
+
+- `/skinf where trainer`: where to learn the next rank of Skinning. It says what the character has
+  and what the next rank takes, then lists the trainers of the character's own side, a line each,
+  every line a link that opens the map where the trainer stands. `/skinf trainer feralas` names a
+  zone. The trainers are 15, from the classic database's trainer tables; where each stands is
+  checked against a second source.
+- The chat says, once a session, the moment a rank of Skinning can be learned.
+- A find box in the settings: a beast, a zone or a leather written in it and asked for with Enter
+  is looked up as `/skinf where` does.
+- One line in chat on entering a zone that has skinning areas: how many of them lie within the
+  skill, and what leather is there. A switch in the settings turns it off.
+- Shift with a right-click on an icon, or on the minimap's, puts the place into the chat box as a
+  link that shows it on the map of whoever clicks it.
+- After an update, one line in chat says what the new version brings.
+
+### Changed
+
+- The sliders of the settings have their names beside them, not over them, and the settings are
+  no taller than they were with the route button showing: they stay clear of the boxes the map
+  keeps along its bottom edge.
+- A name typed to `/skinf where` is said again as it was written, "Durotar" and not "durotar".
+
+## 2.7.0
+
+### Added
+
+- `/skinf where <beast>`: where a beast lives. The zones that hold beasts with that in their name,
+  the ones with the most areas first, with their levels and how many areas are within your skill,
+  and the map of the first opened. The name is found as the client shows it, in English or in
+  Spanish, with or without its accents, and a plural is tried without its ending.
+- `/skinf where <zone>`: a zone's areas, how many are within your skill, and its levels. A zone is
+  found with or without the marks in its name.
+- In the window an area opens into, a click on a beast says where it lives.
+- With Control held, a click on the map's button puts a waypoint on the nearest area of the zone,
+  as `/skinf waypoint` does. The button's tooltip says so.
+- In the settings, a right click on Route or on Leather takes the choice before; a left click
+  still takes the next.
+
+### Changed
+
+- `/skinf` on its own opens the map and the settings, as the line on loading says it does.
+  `/skinf help` lists the commands.
+- The icon size setting reaches the minimap's icons, as the opacity setting did.
+- In combat a lookup lists its zones but does not open the map; the client does not let an add-on
+  do that, and the chat says so.
+- A count of one is said in the singular: an area's tooltip says "1 creature", and the lines of
+  a lookup "1 area".
+
 ## 2.6.2
 
 ### Changed

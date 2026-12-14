@@ -101,6 +101,13 @@ local function Start()
 	if not ns.Pins then
 		ns.Print(L.noLibrary)
 	end
+	-- Said once to a character that has used an earlier version, so that what is new is found.
+	if ns.db.seenVersion and ns.db.seenVersion ~= ns.version then
+		ns.Print(L.updated:format(ns.version))
+	end
+	ns.db.seenVersion = ns.version
+	-- Last: whether a trainer has a rank of Skinning to teach the character now.
+	ns.CheckTraining()
 end
 
 ns.On("PLAYER_LOGIN", Start)

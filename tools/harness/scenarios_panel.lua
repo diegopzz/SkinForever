@@ -227,9 +227,9 @@ TEST("the settings' controls change the settings", function()
 	-- and its text lands in the title row. It takes one anchor, at the right end of its row.
 	EQUAL(panel.sizeValue:GetNumPoints(), 1, "the size value has one anchor")
 	EQUAL(select(1, panel.sizeValue:GetPoint(1)), "TOPRIGHT", "on the right")
-	EQUAL(select(5, panel.sizeValue:GetPoint(1)), -121, "in the row of the size slider")
+	EQUAL(select(5, panel.sizeValue:GetPoint(1)), -125, "in the row of the size slider, beside it")
 	EQUAL(panel.opacityValue:GetNumPoints(), 1, "so has the opacity value")
-	EQUAL(select(5, panel.opacityValue:GetPoint(1)), -163, "in the row of the opacity slider")
+	EQUAL(select(5, panel.opacityValue:GetPoint(1)), -153, "in the row of the opacity slider, beside it")
 	panel.opacitySlider:SetValue(0.45)
 	EQUAL(ns.db.iconAlpha, 0.45, "the opacity slider")
 	EQUAL(panel.opacityValue:GetText(), "45%", "shown as a percentage")
@@ -241,8 +241,8 @@ end)
 
 TEST("commands work in English and in Spanish", function()
 	local before = #WOW_STUB.chat
-	WOW_STUB.Slash("")
-	EQUAL(#WOW_STUB.chat - before, #ns.L.help, "no argument prints the help")
+	WOW_STUB.Slash("help")
+	EQUAL(#WOW_STUB.chat - before, #ns.L.help, "help prints the list")
 	for index, line in ipairs(ns.L.help) do
 		EQUAL(WOW_STUB.chat[before + index], line, "help line " .. index)
 	end
@@ -320,7 +320,7 @@ TEST("status says what loaded, with nothing left blank", function()
 	for _ in pairs(ns.db.discoveries) do
 		discoveries = discoveries + 1
 	end
-	CHECK(text:find("2.6.2", 1, true), "the version")
+	CHECK(text:find("2.8.0", 1, true), "the version")
 	CHECK(text:find(ns.L.status.skill:format(ns.skill), 1, true), "the skill")
 	CHECK(text:find(tostring(total), 1, true), "the number of spots")
 	CHECK(text:find(tostring(discoveries), 1, true), "the number of discoveries")
