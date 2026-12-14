@@ -1,0 +1,8 @@
+# Every file is stored exactly as it is on disk, on every system, and comes out exactly as it went
+# in. The packages built from this repository are told apart by a sum of their bytes, and Git on
+# Windows would otherwise change the line endings on the way in or on the way out.
+* -text
+
+*.png binary
+*.tga binary
+*.zip binary

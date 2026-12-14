@@ -1,0 +1,257 @@
+-- The world side of the fake client: maps laid out in world coordinates, the player, units,
+-- the skill list and spells. Values a test may change live in WOW_STUB.world.
+local W = {
+	zones = {}, names = {},
+	player = { mapID = 1411, x = 0.4, y = 0.6, skill = nil, bonus = 0 },
+	units = {}, waypoint = nil,
+}
+WOW_STUB.world = W
+
+Enum = {
+	UIMapType = { Cosmic = 0, World = 1, Continent = 2, Zone = 3, Dungeon = 4, Micro = 5, Orphan = 6 },
+	TooltipDataType = { Unit = 0 },
+}
+-- The Forever client has a project ID of its own, which the map library knows from its r35 on.
+-- Let a test also pretend to be a client that calls itself Classic instead.
+if WOW_STUB_FORCE_CLASSIC then
+	WOW_PROJECT_ID, WOW_PROJECT_CLASSIC, WOW_PROJECT_CAMELOT = 1, 1, 99
+else
+	WOW_PROJECT_ID, WOW_PROJECT_CLASSIC, WOW_PROJECT_CAMELOT = 99, 1, 99
+end
+
+-- A zone's rectangle: its top-left corner is (left, top) in world yards, and it is `width` wide
+-- and `height` tall. The zones are deliberately not square, so a mix-up of x and y shows.
+local function zone(id, mapType, parent, left, top, width, height, instance)
+	W.zones[id] = { mapType = mapType, parent = parent, left = left, top = top, width = width, height = height, instance = instance }
+end
+-- Two continents of ten by five zones each, every zone inside its continent. As on the real
+-- client the two lie in different instances, so world coordinates never mix between them.
+for id = 1400, 1499 do
+	local index = math.floor((id - 1400) / 2)
+	local left, top = 40000, 15000
+	if id % 2 == 1 then
+		left, top = 140000, 15000
+	end
+	zone(id, Enum.UIMapType.Zone, id % 2 == 0 and 1414 or 1415,
+		left - (index % 10) * 4000, top - math.floor(index / 10) * 3000, 4000, 3000, id % 2 == 0 and 1 or 0)
+end
+-- As the Forever client files them. Alterac Valley is an "Orphan" on the ground of another zone,
+-- in a space of its own as a battleground is; Zephras Isle hangs directly under the world map,
+-- also in a space of its own.
+zone(1459, Enum.UIMapType.Orphan, 1424, 31000, 11000, 2000, 1500, 30)
+zone(2521, Enum.UIMapType.Zone, 947, 39000, 14000, 2000, 1500, 2991)
+-- And one the data knows nothing about; a scenario uses it as a map a later client renumbers to.
+zone(2600, Enum.UIMapType.Zone, 1414, 37000, 14000, 2000, 1500, 1)
+zone(1414, Enum.UIMapType.Continent, 947, 40000, 15000, 40000, 15000, 1)
+zone(1415, Enum.UIMapType.Continent, 947, 140000, 15000, 40000, 15000, 0)
+zone(947, Enum.UIMapType.World, 946, 0, 0, 0, 0, -1)
+zone(946, Enum.UIMapType.Cosmic, nil, 0, 0, 1, 1, -1)
+
+-- As on the real client, the world map is not one drawing of the world: each continent has a
+-- part of the map to itself. The part from (x0, y0) to (x1, y1) of the map shows the rectangle
+-- (left, top, width, height) of that instance in world yards. Between and around them is open
+-- sea, for which the client has no answer.
+W.worldRows = {
+	{ instance = 0, x0 = 0.55, y0 = 0.1, x1 = 0.9, y1 = 0.87, left = 139000, top = 14000, width = 38000, height = 12000 },
+	{ instance = 1, x0 = 0.04, y0 = 0.085, x1 = 0.41, y1 = 0.92, left = 39000, top = 14000, width = 38000, height = 13000 },
+}
+
+function WOW_STUB.AddZone(id)
+	if not W.zones[id] then
+		zone(id, Enum.UIMapType.Zone, 1415, 0, 0, 4000, 3000, 0)
+	end
+end
+
+local function mapInfo(id)
+	local z = W.zones[id]
+	if not z then
+		return nil
+	end
+	return { mapID = id, name = W.names[id] or ("Map " .. id), mapType = z.mapType, parentMapID = z.parent }
+end
+
+local function descendsFrom(id, parent)
+	local current = W.zones[id]
+	while current and current.parent do
+		if current.parent == parent then
+			return true
+		end
+		current = W.zones[current.parent]
+	end
+	return false
+end
+
+local function vector(x, y)
+	return { x = x, y = y, GetXY = function(self) return self.x, self.y end }
+end
+CreateVector2D = vector
+
+C_Map = {}
+function C_Map.GetMapInfo(id) return mapInfo(id) end
+function C_Map.GetMapGroupID() return nil end
+function C_Map.GetMapGroupMembersInfo() return nil end
+function C_Map.GetMapRectOnMap() return nil end
+function C_Map.GetMapChildrenInfo(parent, mapType, recursive)
+	local children = {}
+	for id, z in pairs(W.zones) do
+		local related = z.parent == parent or (recursive and descendsFrom(id, parent))
+		if related and (not mapType or z.mapType == mapType) then
+			children[#children + 1] = mapInfo(id)
+		end
+	end
+	return children
+end
+-- As in the client, the returned vector's x is the north-south axis and its y the west-east one.
+function C_Map.GetWorldPosFromMapPos(id, position)
+	if not position then
+		return nil
+	end
+	if id == 947 then
+		for _, row in ipairs(W.worldRows) do
+			local across, down = (position.x - row.x0) / (row.x1 - row.x0), (position.y - row.y0) / (row.y1 - row.y0)
+			if across >= 0 and across <= 1 and down >= 0 and down <= 1 then
+				return row.instance, vector(row.top - row.height * down, row.left - row.width * across)
+			end
+		end
+		return nil
+	end
+	local z = W.zones[id]
+	if not z then
+		return nil
+	end
+	return z.instance, vector(z.top - z.height * position.y, z.left - z.width * position.x)
+end
+function C_Map.GetMapWorldSize(id)
+	local z = W.zones[id]
+	if z then
+		return z.width, z.height
+	end
+end
+function C_Map.GetBestMapForUnit() return W.player.mapID end
+function C_Map.GetPlayerMapPosition(mapID)
+	if mapID == W.player.mapID then
+		return vector(W.player.x, W.player.y)
+	end
+	return nil
+end
+function C_Map.SetUserWaypoint(point) W.waypoint = point end
+-- The map opened for an add-on, as this client can: shown on that zone.
+function C_Map.OpenWorldMap(mapID)
+	WOW_STUB.openedMap = mapID
+	WorldMapFrame:Show()
+	WorldMapFrame:SetMapID(mapID)
+end
+UiMapPoint = { CreateFromCoordinates = function(mapID, x, y) return { mapID = mapID, x = x, y = y } end }
+
+function UnitPosition()
+	local z = W.zones[W.player.mapID]
+	return z.top - z.height * W.player.y, z.left - z.width * W.player.x, 0, z.instance
+end
+function UnitGUID(unit) local u = W.units[unit]; return u and u.guid end
+function UnitName(unit) local u = W.units[unit]; return u and u.name end
+function UnitLevel(unit) local u = W.units[unit]; return u and u.level or -1 end
+function UnitIsDeadOrGhost(unit) local u = W.units[unit]; return u and u.dead end
+
+local SKINNING = { [8613] = true, [8617] = true, [8618] = true, [10768] = true, [10769] = true }
+C_SkillInfo = {}
+function C_SkillInfo.GetSkillLineInfoByID(id)
+	if id == 393 and W.player.skill then
+		return { name = "Skinning", rank = W.player.skill, modifier = W.player.bonus, isHeader = false }
+	end
+	return nil
+end
+function C_SkillInfo.GetNumSkillLines() return W.player.skill and 1 or 0 end
+function C_SkillInfo.GetSkillLineInfo(index)
+	local line = C_SkillInfo.GetSkillLineInfoByID(393)
+	return index == 1 and line or nil
+end
+local SKINNING_ICON = "Interface" .. string.char(92) .. "Icons" .. string.char(92) .. "INV_Skinning_Knife"
+C_Spell = {
+	GetSpellName = function(id) return SKINNING[id] and "Skinning" or ("Spell " .. id) end,
+	-- Built, not written with escapes: a path is what it is, with single separators.
+	GetSpellTexture = function(id) return SKINNING[id] and SKINNING_ICON or nil end,
+}
+-- Items: the client knows an item's name once it has asked the server for it, which GetItemInfo
+-- does. A test fills WOW_STUB.itemNames, as the server's answers would.
+WOW_STUB.itemNames, WOW_STUB.itemRequests = {}, {}
+C_Item = { GetItemNameByID = function(id) return WOW_STUB.itemNames[id] end }
+function GetItemInfo(id)
+	WOW_STUB.itemRequests[#WOW_STUB.itemRequests + 1] = id
+	return WOW_STUB.itemNames[id]
+end
+C_AddOns = { GetAddOnMetadata = function(addon, field) return addon == WOW_STUB.addon and field == "Version" and "2.6.2" or nil end }
+GetSpellInfo = C_Spell.GetSpellName
+
+local CVARS = { rotateMinimap = "0", minimapZoom = "0", minimapInsideZoom = "0" }
+function GetCVar(name) return CVARS[name] end
+function GetLocale() return WOW_STUB.locale or "enUS" end
+function GetTime() return WOW_STUB.clock end
+-- The clock of the day, as the client names it: one fixed moment, so that a line can be checked.
+function date() return "2023-11-14 22:13" end
+-- What the game is told of an error, through the error handler an add-on may call.
+WOW_STUB.shownErrors = {}
+function geterrorhandler()
+	return function(message)
+		WOW_STUB.shownErrors[#WOW_STUB.shownErrors + 1] = message
+	end
+end
+function time() return 1700000000 end
+function IsLoggedIn() return WOW_STUB.loggedIn end
+function IsInInstance() return false end
+function GetPlayerFacing() return 0 end
+
+function wipe(table)
+	for key in pairs(table) do
+		table[key] = nil
+	end
+end
+tinsert, tremove = table.insert, table.remove
+function Mixin(object, ...)
+	for index = 1, select("#", ...) do
+		for key, value in pairs((select(index, ...))) do
+			object[key] = value
+		end
+	end
+	return object
+end
+function CreateFromMixins(...) return Mixin({}, ...) end
+-- Either a table, the name of its method and the hook, or the name of a global function and the
+-- hook, as the client takes both.
+function hooksecurefunc(target, method, hook)
+	if type(target) == "string" then
+		target, method, hook = _G, target, method
+	end
+	local original = target[method]
+	target[method] = function(...)
+		local results = { original(...) }
+		hook(...)
+		return unpack(results)
+	end
+end
+-- The client's protected call, used by the callback library. Unlike the client's, an error
+-- is not swallowed here: a test should see it.
+function securecallfunction(target, ...)
+	if type(target) == "table" then
+		local name = ...
+		return target[name](target, select(2, ...))
+	end
+	return target(...)
+end
+function print(...)
+	local parts = {}
+	for index = 1, select("#", ...) do
+		parts[#parts + 1] = tostring((select(index, ...)))
+	end
+	local line = table.concat(parts, " ")
+	WOW_STUB.chat[#WOW_STUB.chat + 1] = line
+	WOW_STUB.log[#WOW_STUB.log + 1] = line
+end
+SlashCmdList = {}
+-- What the client calls when a link in chat is clicked. It knows its own kinds of link; an add-on
+-- hooks this for a kind of its own.
+function SetItemRef(link)
+	WOW_STUB.linksFollowed = WOW_STUB.linksFollowed or {}
+	WOW_STUB.linksFollowed[#WOW_STUB.linksFollowed + 1] = link
+end
+-- The client's list of the windows that close on Escape, by name or by frame.
+UISpecialFrames = {}

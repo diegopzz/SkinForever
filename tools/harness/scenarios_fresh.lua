@@ -1,0 +1,91 @@
+-- A fresh install: no saved settings exist yet, and the original add-on is installed next to it.
+local W, ns = WOW_STUB.world, NS
+
+TEST("before the add-on loads there are no saved settings at all", function()
+	EQUAL(SkinForeverDB, nil, "the client has not saved anything for this add-on yet")
+	EQUAL(ns.db, nil, "and the add-on has not read any")
+	ns.RecordError("while loading", "an early failure")
+	EQUAL(ns.db, nil, "an error before that changes nothing")
+end)
+
+TEST("after loading, the settings live in the very table the client will save", function()
+	WOW_STUB.Fire("ADDON_LOADED", "SkinForever")
+	CHECK(type(SkinForeverDB) == "table", "the saved-settings table now exists")
+	EQUAL(ns.db == SkinForeverDB, true, "and it is the one the add-on works with")
+	EQUAL(ns.db.enabled, true, "a default is filled in")
+	EQUAL(ns.db.filter, "skinnable", "another default")
+	EQUAL(ns.db.routeStops, 8, "and another")
+
+	-- A change made in play must reach the table the client saves at logout.
+	ns.db.filter = "all"
+	EQUAL(SkinForeverDB.filter, "all", "a change made in play is in that table")
+	ns.db.filter = "skinnable"
+	-- An error from before the settings existed waits for them, and is saved with them.
+	EQUAL(#ns.db.errors, 1, "one error was on record from the loading")
+	EQUAL(ns.db.errors[1].where, "while loading", "with where")
+	EQUAL(ns.db.errors[1].err, "an early failure", "and what")
+end)
+
+TEST("the original add-on's discoveries are carried over, and new ones are saved next to them", function()
+	local level12 = nil
+	for id, creature in pairs(ns.creatures) do
+		if creature.high == 12 and not level12 then
+			level12 = id
+		end
+	end
+	CHECK(level12 ~= nil, "a level-12 beast is in the data")
+	-- The original add-on's saved variables, as it writes them: one real find and one record it
+	-- cannot have meant, with no level in it.
+	PelteriaPorZonaDB = { discoveries = {
+		[level12 .. ":1411:6:9"] = { key = level12 .. ":1411:6:9", id = level12, name = "Whatever", levels = "12", mapID = 1411, x = 0.2, y = 0.3 },
+		["999:1411:1:1"] = { key = "999:1411:1:1", id = 999, name = "No Level", levels = "?", mapID = 1411, x = 0.1, y = 0.1 },
+	} }
+	for id, names in pairs(ns.ZoneNames) do
+		W.names[id] = names.enUS
+	end
+	WOW_STUB.loggedIn = true
+	local before = #WOW_STUB.chat
+	WOW_STUB.Fire("PLAYER_LOGIN")
+	local carried = SkinForeverDB.discoveries[level12 .. ":1411:6:9"]
+	CHECK(carried ~= nil, "the original's find is now in this add-on's table")
+	EQUAL(carried and carried.level, 12, "with its level read from the original's text")
+	CHECK(SkinForeverDB.discoveries["999:1411:1:1"] == nil, "a record without a level is not carried over")
+	local announced = false
+	for index = before + 1, #WOW_STUB.chat do
+		if WOW_STUB.chat[index] == ns.C.accent .. ns.L.title .. ":|r " .. ns.L.chat.imported:format(1) then
+			announced = true
+		end
+	end
+	CHECK(announced, "the carry-over is announced once, with the number carried over")
+	local placed = 0
+	for _, spot in ipairs(ns.zones[1411].spots) do
+		if spot.discovered then
+			placed = placed + 1
+		end
+	end
+	EQUAL(placed, 1, "and the find is on the map")
+
+	-- The first time, the chat says where to begin.
+	local begun = false
+	for _, line in ipairs(WOW_STUB.chat) do
+		if line == ns.C.accent .. ns.L.title .. ":|r " .. ns.L.firstRun then
+			begun = true
+		end
+	end
+	CHECK(begun, "one line says where to begin")
+	CHECK(ns.freshInstall == true, "and the add-on knows it is the first time")
+
+	-- Skinning something new saves it next to the carried-over find.
+	W.player.skill = 100
+	WOW_STUB.Zone(1411, 0.8, 0.8)
+	W.units.target = { guid = "Creature-0-1-0-0-55555", name = "Fresh Find", level = 10 }
+	WOW_STUB.Fire("UNIT_SPELLCAST_START", "player", "cast-1", 8613)
+	W.units.target = nil
+	WOW_STUB.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-1", 8613)
+	CHECK(SkinForeverDB.discoveries["55555:1411:25:25"] ~= nil, "a new discovery is saved in the same table")
+	local saved = 0
+	for _ in pairs(SkinForeverDB.discoveries) do
+		saved = saved + 1
+	end
+	EQUAL(saved, 2, "two discoveries are saved")
+end)

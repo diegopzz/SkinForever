@@ -1,0 +1,277 @@
+# Changes
+
+## 2.6.2
+
+### Changed
+
+- The pelt inside each map icon is lighter and its dark rim wider, so that it stands out on dark
+  ground and on tan at the icon's 14 pixels. It is the same painting as before.
+- The explanations the settings show to the mouse are a sentence a line, so that none of them
+  depends on where the client breaks a line.
+
+### Fixed
+
+- A zone's name in chat is given to the client's own link handlers where it has them, as the
+  Forever client has and as Questie gives it its quest links. Clicking the name opens the map and
+  the client shows nothing more for it; on a client without them a click is caught as before.
+
+## 2.6.1
+
+### Fixed
+
+- Without Skinning learned, every area was ringed in the colour the key gives to a level nobody
+  knows, and the map's button counted every area as within the character's skill. The rings now
+  show the leather each area gives, the tooltips and the details window say once that Skinning is
+  not learned, the button says how many areas the zone has for when it is, and the lookup says
+  that nothing is within reach while still listing where to go.
+
+### Added
+
+- `/skinf options` (Spanish `opciones`) opens the map and the settings.
+- The Escape key closes the window a left-click opens on an area, as it closes the settings.
+- The chat says how a route is ended when one is switched on.
+
+### Changed
+
+- The key's last line reads "Level unknown" where it read "Level not in data".
+- The minimap icons are the size of the map's: a 14-pixel marker in a 20-pixel ring. The
+  opacity setting reaches them too.
+- An unknown command is answered with where the list is.
+
+## 2.6.0
+
+### Added
+
+- Every setting explains itself: the mouse over a control shows, in a sentence, what it does. A
+  switch takes the mouse over its label as well.
+- "Where?" beside the leather in the settings: it lists the zones that give the leather chosen
+  and opens the best one's map. With "Best available" it says where to raise the skill.
+- `/skinf where skill` (Spanish `donde habilidad`): where to raise the skill now. The zones whose
+  beasts still teach something, the best first, with their levels, and the zone that opens next
+  with the skill it takes.
+- `/skinf where` as the name of the lookup; `find` and `buscar` still work. A word typed with its
+  accent is understood.
+- A zone's name in the chat is a link: clicking it opens that zone's map.
+- Hovering the map's button says your Skinning skill and how much of the zone on the map lies
+  within it.
+- The first time the add-on loads, one line in the chat says where to begin.
+- In a place's tooltip, a beast above your skill says how much more it takes.
+
+### Changed
+
+- The help is in the client's language only, and every line says what its command does: twenty
+  lines of two languages became thirteen of one.
+- The leather can be chosen at any time in the settings. Up to 2.5.1 it was greyed out unless a
+  route by leather was on.
+- In English the places on the map are "areas" everywhere; the chat and the tooltips also called
+  them "spots".
+
+## 2.5.1
+
+### Changed
+
+- The icons on the map are smaller: a 14-pixel marker in a 20-pixel ring, where there were 20 in
+  29. The size setting now runs from 65% to 230%; at 140% the icons are the size they were, and
+  the largest there was is 230%.
+
+## 2.5.0
+
+### Added
+
+- Every skinnable beast is in the data, not only those that double as hunter pets: 1,138
+  creatures where there were 590, among them spiders, crabs, crocolisks, carrion birds, turtles,
+  the devilsaurs of Un'Goro and the dragons of the Emerald Dream. 848 of them have spawn points
+  on the map, 351 more than before; the others answer to a mouse-over.
+- What a skin gives, from players' own loot counts. A creature's line in the tooltips and in the
+  details window names the likeliest results with their chances, and a place's summary line says
+  what the skins there give on the whole. A creature nothing is on record for keeps the leather
+  of its level.
+- `/skinf find` (Spanish `buscar`) says where skins give a leather or anything a skin gives: the
+  zones that give the most of it, with the share of skins that give it, the levels of the beasts
+  and the number of areas, and the map of the first opened. An item is found by part of its name
+  as the client shows it, with or without accents. Rares and elites are counted only when
+  nothing else gives the item, and beasts above the character's skill only when nothing else
+  does; the chat says so.
+- A right-click on the map's button switches the map icons off and on.
+- The Escape key closes the settings.
+
+### Changed
+
+- 1,745 herd areas in 41 zones, from 23,974 spawn points; there were 1,330 in 40 zones from
+  11,550. The points of pfQuest's tables were added where they agree with the first data's, and
+  Moonglade is new. Un'Goro Crater went from 11 areas to 63, Silithus from 27 to 73 and Azshara
+  from 24 to 57; where the first data was already thick, little moved.
+
+## 2.4.0
+
+### Changed
+
+- The add-on has an icon of its own, drawn for it: a skinning knife inside a ring in the colours
+  of the five leathers, on dark leather. It is the one the client shows in its list of add-ons;
+  the icons on the map are as they were.
+
+### Removed
+
+- Code that took over settings saved under a name the add-on once had while it was being made,
+  and the chat line that went with it. No release had it.
+
+## 2.3.0
+
+### Fixed
+
+- The settings had no background and no border, the key no coloured rings, and the button no
+  icon. From 2.1.0 on, every file path in the file that draws them was written with doubled
+  separators, and nothing is loaded from such a path: only the text of the settings was drawn,
+  straight over the map. The paths are right again, and the checks that run before a release
+  now refuse any string with four backslashes in a row.
+- The settings open at the top of the map, right of the button column, instead of level with
+  this add-on's own button. That button stands low in the column, with less map below it than
+  the settings are tall, so the key at their foot lay across the boxes the map keeps along its
+  bottom edge.
+
+### Changed
+
+- The button's icon fills its ring, 20 pixels instead of 17, and is the client's own icon for
+  Skinning (a wolf pelt only where the client names none). The shine under the mouse is added
+  to what is drawn, as on Questie's and RareScanner's buttons, and the button stays lit while
+  the settings are open. Hovering it names the add-on over what it does, and says it under the
+  button, as Questie's does.
+
+## 2.2.0
+
+### Changed
+
+- The button is one of the round buttons in the column at the left edge of the map, where
+  Questie's, RareScanner's and GatherLite's are, with the same ring round it and a wolf pelt for
+  an icon. It joins the stack those add-ons keep their buttons in when the library that stacks
+  them is loaded, and stands just under the map's own pin button when it is not.
+
+  In 2.1.0 it was a named button just above the settings' old place, which on a map window
+  that does not fill the screen came to lie over the top of the screen.
+- The settings open to the right of that button, and are no longer dragged about. Nothing is
+  remembered of a place for them, and `/skinf panel reset` is gone with that.
+
+## 2.1.0
+
+### Changed
+
+- Nothing of the add-on is on the map but its button, "Skin Forever", where the settings sat for
+  good up to 2.0.0. Pressing it opens the settings right under the button: the switches as
+  before, and at the bottom of them the key to the ring colours. They close when the button is
+  pressed again, by the cross at their top right, or with the map, so that the map always comes
+  back with the button alone. Dragging the settings moves the button with them.
+
+  Up to 2.0.0 the settings were always on the map, and from 1.2.0 the key had a button of its
+  own that opened it beside them.
+- The settings are 264 pixels wide, where the panel was 252. The longest label of the key, the
+  Spanish one for what is above the skill, ran up to the panel's edge, as the client showed it
+  in 1.1.0.
+
+## 2.0.0
+
+### Changed
+
+- The map library it ships with, HereBeDragons 2.0, is the current release r35 (it was r33). r35
+  knows WoW Forever; r33 did not, and on this client it fell back on numbers for another version
+  of the game. The add-on still reads the layout of the world map from the client itself the
+  first time that map is opened: run against the client's real map tables, that reading gives
+  exactly the numbers r35 carries.
+
+### Added
+
+- An error log. When something in the add-on fails, it is written down with the time, the
+  version and the handler or script it happened in. The last thirty are kept in the saved
+  settings, so they survive a reload; the game's own error handler is told as before. An error
+  that keeps happening in the same place is one entry a second, not one a frame.
+  `/skinf errors` prints the log, `/skinf errors clear` empties it, and `/skinf status` gives
+  the count and the last three.
+
+## 1.2.0
+
+### Changed
+
+- The map icons are smaller: a 20-pixel marker in a 29-pixel ring, where 1.1.0 drew a 28-pixel
+  marker in a 43-pixel ring. The size setting still scales them, from 65% to 160%.
+- The key to the ring colours is no longer part of the map panel. A "Ring colours" button at the
+  top right of the panel opens it as a small window beside the panel, on whichever side of the
+  panel has room for it. It closes when the button is pressed again, when its own close button
+  is pressed, or when the map is closed. The panel is 78 pixels shorter than in 1.1.0.
+
+### Fixed
+
+Found by looking at a screenshot of 1.1.0 in the live client, on a Spanish client. The stand-in
+the add-on is tested against lays nothing out on screen, so none of this could be seen there:
+
+- The percentages of the two sliders were drawn in the panel's title row, next to the title,
+  instead of beside their sliders. Each was anchored at both top corners, which stretches a
+  piece of text across the panel.
+- "El mejor disponible", the Spanish name of the leather button, ran past both ends of its
+  button. The three buttons on the right of the panel are now 128 pixels wide.
+
+## 1.1.0
+
+### Added
+
+- Zoomed out. On a continent's map and on the world map the spots appear as small dots in the
+  colour of their leather, each answering the mouse as an icon does. A switch on the map panel
+  turns them off.
+- A key to the ring colours on the map panel.
+- How the client lays out its world map is read from the client itself the first time that map is
+  opened. The map library carries numbers for other versions of the game, which on this client
+  would have put the dots in the wrong places; when the client's answer makes no sense, nothing
+  is drawn on the world map.
+
+### Fixed
+
+Found by running the add-on against a stand-in for the game after 1.0.0 was built:
+
+- Settings and discoveries were never saved on a fresh install.
+- Alterac Valley was dropped, because the client files it as an "orphan" map rather than a zone.
+- A route could not be drawn, and did not start where the character stood.
+- `/skinf waypoint` and saving a discovery did nothing. One mistaken line of Lua, repeated in
+  four places, lay behind these and the route's start: two values were read from an expression
+  that gives only one.
+- The details window could not show more than five creatures.
+- The map panel did not follow a route command, and `/skinf status` stopped on a missing text.
+
+## 1.0.0
+
+First release. An independent rewrite of Skinning Forever 2.5.5 (ELcomePiedrasVolador).
+
+### Fixed
+
+- A spot was hidden as a whole when its highest-level creature was above the character's skill.
+  Spots are now judged creature by creature. In the original at skill 100 that wrongly hid 68 of
+  its 2,187 icons, holding 6.6% of the creatures the character could already skin.
+- Discoveries could be saved under the wrong creature: the beast was read from the current target
+  after the cast, when the corpse may be gone and the target changed. It is now read when the
+  cast starts, and only for the spell that is actually being cast.
+- Chat messages and half the commands existed only in Spanish. Everything now exists in English
+  and Spanish, and both languages' commands work everywhere.
+- Zones were found by their localized name, so the add-on only worked on English and Spanish
+  clients. Zones are now keyed by the client's map ID and fall back to name matching.
+- Opening the map in a capital city jumped the view to the outside zone. The map is left alone;
+  the panel offers a button instead.
+- 43 spawn groups contradicted their zone and showed beasts far from where they live. They are
+  removed from the data.
+
+### Changed
+
+- No dependency. GatherLite is not required: the map library is included.
+- 1,330 icons instead of 2,187, and every spawn point now lies closer to its icon.
+- Icons are rebuilt only when the zone on screen or the skill changes, not on every map change,
+  and nothing is polled while the map is closed.
+- An icon is three textures (a shadow, a ring and a marker with its outline baked in) instead of
+  nine.
+- Routes are ordered by nearest neighbour and then shortened by reversing sections of the path,
+  which also takes out the crossings that shortening removes. They are drawn as one line on an
+  overlay instead of a trail of dots.
+
+### Added
+
+- Icons ringed in the colour of the leather.
+- Minimap icons, a waypoint command and right-click, and a "only what I can skin" checkbox.
+- Icon opacity, and the map panel remembers where it was left.
+- A route begins where the character stands, or at the gate of the capital the character is in.
+- Discoveries saved by the original add-on are carried over when it is installed next to this one.
+- `/skinf status` reports what loaded; zones the client does not have are named in chat.

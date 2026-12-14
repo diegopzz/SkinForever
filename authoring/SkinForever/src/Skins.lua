@@ -1,0 +1,377 @@
+-- What one skin of a creature gives, and where to go for a leather. The chances are the generated
+-- tables': what players' own loot counts say, creature by creature.
+local ADDON, ns = ...
+
+local L = ns.L
+
+local named = {} -- itemID -> its name in the character's language, once the client has told it
+
+-- The name of an item as the client shows it, in the character's language. Where the client will
+-- not say yet (it learns items one at a time), the English name from the data stands in, and
+-- nothing is remembered, so that the client is asked again next time.
+function ns.ItemName(itemID)
+	local name = named[itemID]
+	if name then
+		return name
+	end
+	if C_Item and C_Item.GetItemNameByID then
+		name = C_Item.GetItemNameByID(itemID)
+	end
+	if not name and GetItemInfo then
+		name = GetItemInfo(itemID)
+	end
+	if type(name) == "string" and name ~= "" then
+		named[itemID] = name
+		return name
+	end
+	return (ns.Items and ns.Items[itemID]) or tostring(itemID)
+end
+
+-- Asks the client for the name of every item the data knows. It learns them one at a time and
+-- answers in the character's language; from then on a search by name finds the item there too.
+function ns.AskItemNames()
+	for itemID in pairs(ns.Items or {}) do
+		ns.ItemName(itemID)
+	end
+end
+
+-- What one skin of `creature` gives, the likeliest `limit` of them: "Light Leather 60%, Medium
+-- Leather 40%". A creature nothing is on record for gives the leather of its level, and that is
+-- what is said.
+function ns.SkinText(creature, limit)
+	local results = ns.Skins and ns.Skins[creature.id]
+	if not results then
+		return creature.tier and L.leather[creature.tier] or L.levelUnknown
+	end
+	local parts = {}
+	for index = 1, math.min(limit or #results, #results) do
+		parts[#parts + 1] = ns.ItemName(results[index][1]) .. " " .. results[index][2] .. "%"
+	end
+	return table.concat(parts, ", ")
+end
+
+-- How likely one skin of `creature` is to give `itemID`, in percent.
+function ns.SkinChance(creature, itemID)
+	local results = ns.Skins and ns.Skins[creature.id]
+	if not results then
+		if creature.tier and ns.LeatherItems[creature.tier] == itemID then
+			return 100
+		end
+		return 0
+	end
+	for index = 1, #results do
+		if results[index][1] == itemID then
+			return results[index][2]
+		end
+	end
+	return 0
+end
+
+-- What the skins of `rows` give on the whole: { { itemID, summed chance }, ... }, likeliest first,
+-- and how many rows went in. Only creatures with results on record go in: one without them has
+-- the leather of its level said for it alone, but says nothing about how often skins give
+-- anything. Creatures above the character's skill are left out.
+local function Pool(rows)
+	local totals, count = {}, 0
+	for _, row in ipairs(rows) do
+		local creature = row.creature
+		local results = row.status ~= "locked" and ns.Skins and ns.Skins[creature.id]
+		if results then
+			count = count + 1
+			for index = 1, #results do
+				totals[results[index][1]] = (totals[results[index][1]] or 0) + results[index][2]
+			end
+		end
+	end
+	local list = {}
+	for item, total in pairs(totals) do
+		list[#list + 1] = { item, total }
+	end
+	table.sort(list, function(a, b)
+		return a[2] > b[2] or (a[2] == b[2] and a[1] < b[1])
+	end)
+	return list, count
+end
+
+local SHARE_NAMED, SPOT_SHARES = 5, 3 -- percent below which a result is not named, and how many at most
+
+-- What the skins of a spot give on the whole, the likeliest few: "Light Leather 64%, Medium Leather
+-- 36%". Nothing for a spot that has nothing on record the character can skin.
+function ns.SpotSkinText(spot)
+	local list, count = Pool(spot.rows or {})
+	local parts = {}
+	for index = 1, math.min(SPOT_SHARES, #list) do
+		local share = list[index][2] / count
+		if share >= SHARE_NAMED then
+			parts[#parts + 1] = ns.ItemName(list[index][1]) .. " " .. math.floor(share + 0.5) .. "%"
+		end
+	end
+	return #parts > 0 and table.concat(parts, ", ") or nil
+end
+
+-- The letters Spanish names are written with, each with its accent taken off, so that "dragon"
+-- finds "Dragón" and "escorpido" finds "escórpido". In the way the client writes text each is two
+-- bytes, and the second says which letter it is.
+local PLAIN = {
+	[0x81] = "a", [0xA0] = "a", [0xA1] = "a", [0xA4] = "a", -- Á à á ä
+	[0x89] = "e", [0xA8] = "e", [0xA9] = "e", [0xAB] = "e", -- É è é ë
+	[0x8D] = "i", [0xAC] = "i", [0xAD] = "i", [0xAF] = "i", -- Í ì í ï
+	[0x93] = "o", [0xB2] = "o", [0xB3] = "o", [0xB6] = "o", -- Ó ò ó ö
+	[0x9A] = "u", [0xB9] = "u", [0xBA] = "u", [0xBC] = "u", -- Ú ù ú ü
+	[0x91] = "n", [0xB1] = "n", -- Ñ ñ
+}
+
+-- `word` in small letters with its accents off, read byte by byte: the client's patterns do not
+-- treat the bytes above 127 alike on every build. A letter the table does not have is left out,
+-- the same on both sides of a comparison.
+local function Fold(word)
+	local out, index = {}, 1
+	while index <= #word do
+		local first, second = word:byte(index, index + 1)
+		local letter = first == 195 and PLAIN[second]
+		if letter then
+			out[#out + 1] = letter
+			index = index + 2
+		elseif first < 128 then
+			out[#out + 1] = string.char(first >= 65 and first <= 90 and first + 32 or first)
+			index = index + 1
+		else
+			index = index + 1
+		end
+	end
+	return table.concat(out)
+end
+ns.Fold = Fold -- the commands fold their word the same way
+
+
+-- The words a leather's tier goes by, in English and in Spanish: "light" and "ligero" for the
+-- light one. A word that is in the name of more than one leather, "Leather" itself, names none.
+local function TierWords()
+	local words = {}
+	for _, locale in ipairs({ "enUS", "esES" }) do
+		local leather = ns.Locales and ns.Locales[locale] and ns.Locales[locale].leather or {}
+		for tier in pairs(leather) do
+			for word in Fold(leather[tier]):gmatch("%a+") do
+				if words[word] == nil then
+					words[word] = tier
+				elseif words[word] ~= tier then
+					words[word] = false
+				end
+			end
+		end
+	end
+	return words
+end
+
+-- What `query` asks for: the items, and what to call them. A leather by its tier in either
+-- language ("light", "ligero"), or else every item whose name has the query in it ("devilsaur").
+-- One item is named, more are counted: a line of chat has little room. Nothing when nothing is.
+local function What(query)
+	local tier = TierWords()[Fold(query)]
+	if tier and ns.LeatherItems[tier] then
+		return { ns.LeatherItems[tier] }, L.leather[tier]
+	end
+	local items, name = {}, nil
+	for itemID in pairs(ns.Items or {}) do
+		local candidate = ns.ItemName(itemID)
+		if Fold(candidate):find(Fold(query), 1, true) then
+			items[#items + 1] = itemID
+			name = candidate
+		end
+	end
+	table.sort(items)
+	if #items == 0 then
+		return nil
+	end
+	return items, #items == 1 and name or L.find.several:format(#items, query)
+end
+
+-- Whether a row counts when zones are ranked for a leather. Rares and elites are left out while
+-- any ordinary creature gives the item, and counted when none does: every devilsaur is an elite.
+-- What lies above the character's skill is counted only when nothing else is left.
+local function ordinary(creature, skinnable)
+	return skinnable and creature.flags % 4 < 1
+end
+
+local function skinnableOnly(_, can)
+	return can
+end
+
+local function everything()
+	return true
+end
+
+local RANKINGS = { ordinary, skinnableOnly, everything }
+
+-- What the skins of `zone` give of `items`: how large a share of the skins give it in the areas
+-- where any does, how many areas those are, the levels of the creatures that give it, and the first
+-- two multiplied, to rank by. Nothing where no skin in the zone gives any. Only beasts the
+-- character can skin count, so that without Skinning learned the lookup says so and falls back.
+local function Measure(zone, items, counts)
+	local total, areas, low, high = 0, 0, nil, nil
+	for _, spot in ipairs(zone.spots) do
+		local chance, creatures = 0, 0
+		for _, row in ipairs(spot.rows or {}) do
+			local creature = row.creature
+			local can = row.status == "ok"
+			if counts(creature, can) then
+				local share = 0
+				for index = 1, #items do
+					share = share + ns.SkinChance(creature, items[index])
+				end
+				chance, creatures = chance + share, creatures + 1
+				if share > 0 then
+					if creature.low > 0 then
+						low = low and math.min(low, creature.low) or creature.low
+					end
+					if creature.high > 0 then
+						high = high and math.max(high, creature.high) or creature.high
+					end
+				end
+			end
+		end
+		-- An area where nothing gives the item says nothing about how often skins give it.
+		if chance > 0 then
+			total, areas = total + chance / creatures, areas + 1
+		end
+	end
+	if areas > 0 then
+		return total / areas, areas, low, high, total
+	end
+end
+
+-- Where what `query` names comes from: the zones that give it, the most of it first. Returns the
+-- list (each with mapID, name, percent, low, high and areas, and empty where no placed beast gives
+-- the item), what was looked for, and a line to print when creatures other than the ordinary
+-- skinnable ones had to be counted. Nothing names nothing.
+function ns.FindSkins(query)
+	local items, what = What(query)
+	if not items then
+		return nil
+	end
+	local found, note = {}, nil
+	for index, counts in ipairs(RANKINGS) do
+		for _, mapID in ipairs(ns.zoneIDs or {}) do
+			local percent, areas, low, high, plenty = Measure(ns.zones[mapID], items, counts)
+			if percent then
+				found[#found + 1] = {
+					mapID = mapID, name = ns.ZoneDisplayName(mapID), percent = percent,
+					low = low, high = high, areas = areas, plenty = plenty,
+				}
+			end
+		end
+		if #found > 0 then
+			break
+		end
+		note = L.find[index == 1 and "elites" or "locked"]
+	end
+	-- The most of it first: how often skins give it, times in how many areas.
+	table.sort(found, function(a, b)
+		if a.plenty ~= b.plenty then
+			return a.plenty > b.plenty
+		end
+		return a.name < b.name
+	end)
+	return found, what, note
+end
+
+
+
+-- Shows the map of a zone, unless the map is open on it already. False where this client does
+-- not let an add-on open its map.
+function ns.OpenZone(mapID)
+	if WorldMapFrame.IsShown and WorldMapFrame:IsShown() and WorldMapFrame.GetMapID
+		and WorldMapFrame:GetMapID() == mapID then
+		return true
+	end
+	if C_Map and C_Map.OpenWorldMap then
+		C_Map.OpenWorldMap(mapID)
+		return true
+	end
+	if not (WorldMapFrame and WorldMapFrame.SetMapID) then
+		return false
+	end
+	WorldMapFrame:Show()
+	WorldMapFrame:SetMapID(mapID)
+	return true
+end
+
+-- A zone's name as a link in chat: clicking it opens that zone's map.
+function ns.ZoneLink(mapID, name)
+	return "|cffffd100|Hskinf:zone:" .. mapID .. "|h[" .. name .. "]|h|r"
+end
+
+-- Where to raise the skill now. What teaches in an area is its hardest beast that the character
+-- can skin; the area counts while that beast is still within reach of the skill (as ns.SkillUp has
+-- it: under 25 is best, under 75 some). A zone counts by how many of its areas hold the best of
+-- those, then the next, then by its highest such beast, and its levels are those of the teaching
+-- beasts. Rares and elites are left out. Returns the list (each with mapID, name, low, high,
+-- areas, best, some and top), and the zone where the lowest beast lies that is just out of reach,
+-- with the skill it takes. Nothing when Skinning is not learned.
+function ns.FindSkill()
+	local skill = ns.skill
+	if not skill then
+		return nil
+	end
+	local found, beyond, lowest = {}, nil, math.huge
+	for _, mapID in ipairs(ns.zoneIDs or {}) do
+		local zone = ns.zones[mapID]
+		local best, some, low, high, top = 0, 0, nil, nil, 0
+		for _, spot in ipairs(zone.spots) do
+			-- The beast that teaches here is the hardest one the character can skin.
+			local teacher = nil
+			for _, row in ipairs(spot.rows or {}) do
+				local creature = row.creature
+				if creature.flags % 4 < 1 then
+					if row.status == "ok" then
+						if not teacher or creature.required > teacher.required then
+							teacher = creature
+						end
+					elseif row.status == "locked" and creature.required < lowest then
+						lowest = creature.required
+						beyond = { mapID = mapID, name = ns.ZoneDisplayName(mapID), required = creature.required, low = creature.low, high = creature.high }
+					end
+				end
+			end
+			if teacher then
+				local margin = skill - teacher.required
+				if margin < 75 then
+					if margin < 25 then
+						best = best + 1
+					else
+						some = some + 1
+					end
+					if teacher.low > 0 then
+						low = low and math.min(low, teacher.low) or teacher.low
+					end
+					if teacher.high > 0 then
+						high = high and math.max(high, teacher.high) or teacher.high
+					end
+					if teacher.required > top then
+						top = teacher.required
+					end
+				end
+			end
+		end
+		if best + some > 0 then
+			found[#found + 1] = {
+				mapID = mapID, name = ns.ZoneDisplayName(mapID), low = low, high = high,
+				areas = best + some, best = best, some = some, top = top,
+			}
+		end
+	end
+	table.sort(found, function(a, b)
+		if a.best ~= b.best then
+			return a.best > b.best
+		end
+		if a.some ~= b.some then
+			return a.some > b.some
+		end
+		if a.top ~= b.top then
+			return a.top > b.top
+		end
+		return a.name < b.name
+	end)
+	return found, beyond
+end
+

@@ -1,0 +1,40 @@
+## Interface: 16001
+## Title: Skin Forever
+## Notes: Skinning areas on the world map and minimap: what each skin gives, where a leather comes from and where to raise your skill.
+## Title-esES: Skin Forever
+## Notes-esES: Áreas de desuello en el mapa y el minimapa: lo que da cada desuelle, de dónde sale un cuero y dónde subir tu habilidad.
+## Author: Skin Forever contributors
+## Version: 2.6.2
+## Category: Map
+## IconTexture: Interface\AddOns\SkinForever\assets\icon.tga
+## X-License: GPL-3.0-or-later
+## X-Credits: Data from Skinning Forever by ELcomePiedrasVolador, Skin to Win, cMaNGOS classic-db and pfQuest. Ships LibStub, CallbackHandler-1.0 and HereBeDragons.
+## SavedVariables: SkinForeverDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\HereBeDragons\HereBeDragons-2.0.lua
+Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
+
+locales\enUS.lua
+locales\esES.lua
+locales\creatures_esES.lua
+
+data\Creatures.lua
+data\Spots.lua
+data\Zones.lua
+data\Skins.lua
+
+src\Core.lua
+src\Skill.lua
+src\Database.lua
+src\Skins.lua
+src\Route.lua
+src\MapPins.lua
+src\Minimap.lua
+src\Details.lua
+src\MapPanel.lua
+src\Tooltip.lua
+src\Discovery.lua
+src\Slash.lua
+src\Main.lua

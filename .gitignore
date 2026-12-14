@@ -1,0 +1,16 @@
+# Downloaded sources, and what was extracted from them: other people's work, not this project's.
+/downloads/
+/extracted/
+
+# Working files: backups, probes, one-off patches.
+/scratch/
+
+# Built packages are attached to a release, not kept in the repository.
+/dist/
+
+# The Lua runtime the checks run in is installed into this folder, not kept in the repository:
+#     python -m pip install --target tools/_vendor lupa==2.8
+/tools/_vendor/
+
+__pycache__/
+*.pyc

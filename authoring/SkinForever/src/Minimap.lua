@@ -1,0 +1,102 @@
+-- Icons on the minimap for the spots of the zone the character is standing in.
+local ADDON, ns = ...
+
+local active, pool = {}, {}
+local SIZE = 14 -- the marker, as on the zone maps; the ring round it is six pixels larger
+local ICON = "Interface\\AddOns\\" .. ADDON .. "\\assets\\skinning-marker.tga"
+local RING = "Interface\\AddOns\\" .. ADDON .. "\\assets\\tier-ring.tga"
+
+local function CreatePin()
+	local pin = CreateFrame("Button", nil, Minimap)
+	pin:SetSize(SIZE, SIZE)
+	pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
+	pin.ring = pin:CreateTexture(nil, "ARTWORK")
+	pin.ring:SetTexture(RING)
+	pin.ring:SetPoint("TOPLEFT", -3, 3)
+	pin.ring:SetPoint("BOTTOMRIGHT", 3, -3)
+	pin.icon = pin:CreateTexture(nil, "OVERLAY")
+	pin.icon:SetTexture(ICON)
+	pin.icon:SetTexCoord(0.06, 0.94, 0.06, 0.94)
+	pin.icon:SetAllPoints(pin)
+
+	ns.Script(pin, "OnEnter", function(self)
+		if self.spot then
+			ns.ShowSpotTooltip(self, self.spot, "ANCHOR_LEFT")
+		end
+	end)
+	ns.Script(pin, "OnLeave", function(self)
+		if GameTooltip:IsOwned(self) then
+			GameTooltip:Hide()
+		end
+	end)
+	ns.Script(pin, "OnClick", function(self, button)
+		if not self.spot then
+			return
+		end
+		if button == "LeftButton" then
+			ns.ShowDetails(self.spot)
+		else
+			ns.SetWaypoint(self.spot)
+		end
+	end)
+	return pin
+end
+
+-- Registers the spots of the player's zone; the map library places them while the player moves.
+function ns.RefreshMinimapPins()
+	if not ns.Pins then
+		return
+	end
+	for index = #active, 1, -1 do
+		local pin = active[index]
+		ns.Pins:RemoveMinimapIcon(ADDON, pin)
+		pin.spot = nil
+		pin:Hide()
+		pool[#pool + 1] = pin
+		active[index] = nil
+	end
+	local mapID = ns.playerMapID
+	local zone = mapID and ns.zones[mapID]
+	if not (zone and ns.db.enabled and ns.db.minimap) then
+		return
+	end
+	for _, spot in ipairs(zone.spots) do
+		if spot.shown then
+			local pin = pool[#pool]
+			if pin then
+				pool[#pool] = nil
+			else
+				pin = CreatePin()
+			end
+			pin.spot = spot
+			-- As on the map: the opacity setting, and a place entirely above the skill dimmer.
+			pin:SetAlpha(spot.ring == "locked" and ns.db.iconAlpha * 0.55 or ns.db.iconAlpha)
+			local colour = ns.TIER_COLORS[spot.ring] or ns.TIER_COLORS.unknown
+			pin.ring:SetVertexColor(colour[1], colour[2], colour[3])
+			if ns.Pins:AddMinimapIconMap(ADDON, pin, zone.mapID, spot.x, spot.y, false, false) then
+				active[#active + 1] = pin
+			else
+				pin.spot = nil
+				pin:Hide()
+				pool[#pool + 1] = pin
+			end
+		end
+	end
+end
+
+-- Applies the opacity setting to the icons already on the minimap. They keep their size.
+function ns.RefreshMinimapAppearance()
+	for index = 1, #active do
+		local pin = active[index]
+		pin:SetAlpha(pin.spot.ring == "locked" and ns.db.iconAlpha * 0.55 or ns.db.iconAlpha)
+	end
+end
+
+ns.OnMessage("PlayerZoneChanged", function()
+	ns.RefreshMinimapPins()
+end)
+
+ns.OnMessage("SpotsChanged", function()
+	ns.RefreshMinimapPins()
+end)

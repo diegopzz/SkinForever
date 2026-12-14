@@ -1,0 +1,435 @@
+"""Builds the skinning database shipped by the add-on from the original add-on's generated tables.
+
+Inputs (all read-only, passed in by path):
+  * the original ``HunterSeed.lua`` / ``HunterSeed_esES.lua`` (creature metadata + spawn points)
+  * client tables exported from wago.tools for the target build (UiMapAssignment, AreaTable per locale)
+
+Everything here is deterministic so the emitted Lua only changes when an input changes.
+
+Usage as a module:  from skdata import build ; report = build(...)
+"""
+import collections
+import csv
+import math
+import os
+import re
+import statistics
+
+import cmangos
+import lua_literal
+import luatable
+import pfquest
+
+SEED_GLOBALS = 'PelteriaPorZona_HunterSeed'
+
+# Cities hold no skinning route; the odd stray point inside them is dropped.
+CAPITALS = {'Orgrimmar', 'Stormwind City', 'Ironforge', 'Darnassus', 'Thunder Bluff', 'Undercity'}
+
+FLAG_RARE, FLAG_ELITE, FLAG_NEW_IN_FOREVER = 1, 2, 4
+LEVEL_TOLERANCE = 10   # a spawn group is implausible if it misses the zone's level band by more than this
+# In zone units (0-1). Every spawn point of a spot lies within this of the spot's centre. 0.05 gives
+# ~38% fewer icons than the original 16x16 grid while keeping points closer to their icon than it did.
+CLUSTER_RADIUS = 0.05
+
+# What one skin gives, from Skin to Win's tables: a result is kept from this chance on, this many at most.
+SKIN_CHANCE_MINIMUM = 0.01
+SKIN_RESULTS = 6
+LEATHERS = {'light': 'Light Leather', 'medium': 'Medium Leather', 'heavy': 'Heavy Leather',
+            'thick': 'Thick Leather', 'rugged': 'Rugged Leather'}
+# The creature table's ranks: 0 normal, 1 elite, 2 rare elite, 3 boss, 4 rare.
+RANK_RARE, RANK_ELITE = (2, 4), (1, 2, 3)
+# What Skin to Win's tables give as the level of a boss the game shows as "??": not a level.
+NO_LEVEL = 9999
+
+
+# ----------------------------------------------------------------------------------------------
+# client tables: UIMapID <-> names
+# ----------------------------------------------------------------------------------------------
+
+def _read_csv(path):
+    with open(path, encoding='utf-8-sig', newline='') as handle:
+        return list(csv.DictReader(handle))
+
+
+def load_zone_maps(wago_dir, build_locales):
+    """Return {uiMapID: {'areas': {areaID: {locale: name}}, 'legacyMap': int}} from client tables."""
+    assignment = os.path.join(wago_dir, 'UiMapAssignment.csv')
+    if not os.path.exists(assignment):
+        return None
+    names = {}
+    for locale in build_locales:
+        path = os.path.join(wago_dir, 'AreaTable.%s.csv' % locale)
+        if os.path.exists(path):
+            names[locale] = {int(row['ID']): row['AreaName_lang'] for row in _read_csv(path)}
+    maps = {}
+    for row in _read_csv(assignment):
+        ui_map_id, area_id = row.get('UiMapID'), row.get('AreaID')
+        if not ui_map_id or not area_id:
+            continue
+        entry = maps.setdefault(int(ui_map_id), {'areas': {}, 'legacyMap': int(row.get('MapID') or 0)})
+        entry['areas'][int(area_id)] = {locale: table.get(int(area_id)) for locale, table in names.items()}
+    return maps
+
+
+def zone_name_map(zone_maps, locale='enUS'):
+    """English zone name -> UIMapID, for zones (one area per map; multi-area maps are skipped)."""
+    result = {}
+    for ui_map_id, entry in (zone_maps or {}).items():
+        area_names = {names.get(locale) for names in entry['areas'].values()}
+        if len(area_names) == 1 and None not in area_names:
+            result[area_names.pop()] = ui_map_id
+    return result
+
+
+# ----------------------------------------------------------------------------------------------
+# original seed tables
+# ----------------------------------------------------------------------------------------------
+
+def _levels(text):
+    values = [int(n) for n in re.findall(r'\d+', str(text))] if text is not None else []
+    return (values[0], values[-1]) if values else None
+
+
+def load_seed(seed_path, loc_path=None):
+    seed = luatable.read_globals(seed_path)
+    beasts = next(v for k, v in seed.items() if k.endswith('.BeastList'))
+    spots = next(v for k, v in seed.items() if k.endswith('.Spots'))
+    loc = {}
+    if loc_path and os.path.exists(loc_path):
+        table = luatable.read_globals(loc_path)
+        for key, value in table.items():
+            if key.endswith('.LocData'):
+                loc = value
+    creatures = {}
+    for beast in beasts:
+        level = _levels(beast.get('l'))
+        flags = 0
+        if beast.get('rare'):
+            flags |= FLAG_RARE
+        if beast.get('elite'):
+            flags |= FLAG_ELITE
+        if beast.get('new'):
+            flags |= FLAG_NEW_IN_FOREVER
+        creatures[beast['id']] = {
+            'id': beast['id'], 'name': beast['n'], 'family': beast.get('f'), 'zones': list(beast.get('z') or []),
+            'level': level, 'model': beast.get('m'), 'flags': flags,
+        }
+    points = collections.defaultdict(list)   # (zone, creature id) -> [(x, y), ...]
+    for name, zones in spots.items():
+        creature = next((c for c in creatures.values() if c['name'] == name), None)
+        if creature is None:
+            continue
+        for zone, coords in zones.items():
+            points[(zone, creature['id'])].extend((float(p[0]), float(p[1])) for p in coords)
+    return creatures, points, loc
+
+
+# ----------------------------------------------------------------------------------------------
+# cleaning
+# ----------------------------------------------------------------------------------------------
+
+def required_skill(level):
+    """Classic skinning: the minimum skill to skin a creature of `level`."""
+    if level <= 10:
+        return 1
+    return (level - 10) * 10 if level <= 20 else level * 5
+
+
+def zone_level_bands(points, creatures, strays):
+    """{zone: (q1, q3)} over the level range of every creature that legitimately lives there."""
+    by_zone = collections.defaultdict(list)
+    for (zone, creature_id) in points:
+        if (zone, creature_id) in strays:
+            continue
+        level = creatures[creature_id]['level']
+        if level:
+            by_zone[zone].extend(level)
+    bands = {}
+    for zone, levels in by_zone.items():
+        if len(levels) >= 4:
+            bands[zone] = (statistics.quantiles(levels, n=4)[0], statistics.quantiles(levels, n=4)[2])
+    return bands
+
+
+def find_strays(points, creatures):
+    """(zone, creature) pairs whose zone is not among the creature's own zones."""
+    return {(zone, creature_id) for (zone, creature_id) in points if creatures[creature_id]['zones'] and zone not in creatures[creature_id]['zones']}
+
+
+def split_implausible(points, creatures):
+    """Separate spawn groups that contradict the source data.
+
+    A group is implausible when its zone is not in the creature's zone list AND its level
+    misses the zone's own level band by more than LEVEL_TOLERANCE. Groups that merely have
+    an incomplete zone list, but a level that fits the zone, are kept.
+    """
+    strays = find_strays(points, creatures)
+    bands = zone_level_bands(points, creatures, strays)
+    dropped, kept = {}, dict(points)
+    for key in strays:
+        zone, creature_id = key
+        level = creatures[creature_id]['level']
+        band = bands.get(zone)
+        if level and band and (level[1] < band[0] - LEVEL_TOLERANCE or level[0] > band[1] + LEVEL_TOLERANCE):
+            dropped[key] = kept.pop(key)
+    return kept, dropped, bands
+
+
+# ----------------------------------------------------------------------------------------------
+# clustering
+# ----------------------------------------------------------------------------------------------
+
+def cluster_zone(coords_by_creature, radius=CLUSTER_RADIUS):
+    """One spot per herd area, pooling every creature's spawn points in the zone.
+
+    Points are taken in a fixed order. Each joins the nearest existing spot within `radius`,
+    or opens a new one. A spot's centre drifts toward the middle of its spawn points, but only
+    while every one of them stays within `radius` of the centre, so no spot ever chains across
+    the zone the way unconstrained mean-shift does.
+    """
+    limit = radius * radius
+    points = sorted((x, y, creature_id) for creature_id, coords in coords_by_creature.items() for (x, y) in coords)
+    spots = []
+    for x, y, creature_id in points:
+        nearest, nearest_d2 = None, limit
+        for spot in spots:
+            d2 = (x - spot['x']) ** 2 + (y - spot['y']) ** 2
+            if d2 <= nearest_d2:
+                nearest, nearest_d2 = spot, d2
+        if nearest is None:
+            spots.append({'x': x, 'y': y, 'members': [(x, y)], 'creatures': {creature_id: 1}})
+            continue
+        members = nearest['members']
+        members.append((x, y))
+        cx = sum(p[0] for p in members) / len(members)
+        cy = sum(p[1] for p in members) / len(members)
+        if max((p[0] - cx) ** 2 + (p[1] - cy) ** 2 for p in members) <= limit:
+            nearest['x'], nearest['y'] = cx, cy
+        nearest['creatures'][creature_id] = nearest['creatures'].get(creature_id, 0) + 1
+    result = []
+    for spot in spots:
+        x, y = round(spot['x'], 3), round(spot['y'], 3)
+        members = spot['members']
+        result.append({
+            'x': x, 'y': y, 'count': len(members), 'creatures': spot['creatures'],
+            'spread': max(math.hypot(p[0] - x, p[1] - y) for p in members),
+        })
+    result.sort(key=lambda s: (s['y'], s['x']))
+    return result
+
+
+# ----------------------------------------------------------------------------------------------
+# top level
+# ----------------------------------------------------------------------------------------------
+
+def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, seed=None, extra=None):
+    """Assemble the database. Returns a dict with everything the emitters and reports need.
+
+    `seed` may be a tuple from load_seed() to avoid re-parsing the source tables. `extra` may be
+    what `read_extra` reads from the other sources. With it, every creature gets the spawn points
+    pfQuest holds for it today, the skinnable creatures the original add-on did not list are added
+    with what the other sources know of them, and what a skin of each creature gives is kept. The
+    original's groups are cleaned first and as before, so nothing decided about them changes.
+    """
+    creatures, points, loc = seed or load_seed(seed_path, loc_path)
+    joined, refreshed = {}, (0, 0)
+    dropped, bands = {}, {}
+    skins, items, leather = {}, {}, {}
+    if extra:
+        areas, parents = area_tables(extra['wago'])
+        zone_names = zone_name_map(zone_maps)
+        refreshed = refresh_points(points, extra['pf'], areas, parents, zone_names)
+    if clean:
+        points, dropped, bands = split_implausible(points, creatures)
+    if extra:
+        joined = join_creatures(creatures, extra['beasts'], extra['families'], extra['models'], areas)
+        creatures.update(joined)
+        points.update(joiner_points(joined, extra['pf'], areas, parents, zone_names))
+        joiner_dropped, bands = clean_joiners(points, creatures, set(joined))
+        dropped.update(joiner_dropped)
+        spanish = loc.setdefault('beasts', {})
+        for creature_id, name in extra['pfLoc'].items():
+            if creature_id in creatures and creature_id not in spanish:
+                spanish[creature_id] = name
+        skins, items, leather = skin_tables(creatures, extra['beasts'], extra['items'])
+    by_zone = collections.defaultdict(lambda: collections.defaultdict(list))
+    for (zone, cid), coords in points.items():
+        if zone in CAPITALS:
+            continue
+        by_zone[zone][cid].extend(coords)
+    spots_by_zone = {zone: cluster_zone(groups, radius) for zone, groups in by_zone.items()}
+    shown = {cid for spots in spots_by_zone.values() for spot in spots for cid in spot['creatures']}
+    kept_points = {(zone, cid): coords for (zone, cid), coords in points.items() if zone not in CAPITALS}
+    return {
+        'creatures': creatures, 'spots': spots_by_zone, 'dropped': dropped, 'bands': bands,
+        'loc': loc, 'zoneMaps': zone_maps, 'shown': shown, 'points': kept_points,
+        'joined': sorted(joined), 'refreshed': refreshed,
+        'skins': skins, 'items': items, 'leatherItems': leather,
+    }
+
+
+def summary(report):
+    spots = [s for zone in report['spots'].values() for s in zone]
+    sizes = sorted(len(s['creatures']) for s in spots)
+    return {
+        'zones': len(report['spots']), 'spots': len(spots),
+        'points': sum(s['count'] for s in spots),
+        'creatures_shown': len(report['shown']),
+        'no_level_shown': sum(1 for cid in report['shown'] if not report['creatures'][cid]['level']),
+        'max_spread': max(s['spread'] for s in spots),
+        'mean_spread': statistics.mean(s['spread'] for s in spots),
+        'median_creatures': statistics.median(sizes), 'p90_creatures': sizes[int(len(sizes) * .9)],
+        'max_creatures': sizes[-1],
+        'dropped_groups': len(report['dropped']), 'dropped_points': sum(len(v) for v in report['dropped'].values()),
+    }
+
+
+# ----------------------------------------------------------------------------------------------
+# the other sources: what a skin gives, and the creatures the original add-on did not list
+# ----------------------------------------------------------------------------------------------
+#
+# The original add-on listed tameable beasts, being a hunter's tool first: of what can be skinned it
+# knew one kind of creature only. Three more sources fill that out, each read as text by its path:
+#   * Skin to Win's Data.lua (MIT): every skinnable creature of WoW Forever with what a skin of it
+#     gives and how likely each result is (Wowhead's database), and the creature's home zones;
+#   * pfQuest's db/units.lua (MIT): spawn points, as a share of the zone, by area;
+#   * the classic creature table in cmangos's full dump (GPL-3.0): model, level and rank.
+
+def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path):
+    """Everything the other sources hold, or None where a path is not given."""
+    if not (pf_path and skins_path):
+        return None
+    tables = lua_literal.tables(skins_path, ['BEASTS', 'ITEMS', 'FAMILIES'])
+    return {
+        'wago': wago_dir,
+        'pf': pfquest.load(pf_path),
+        'pfLoc': pf_loc_path and pfquest.names(pf_loc_path, 'esES') or {},
+        'beasts': tables['BEASTS'], 'items': tables['ITEMS'], 'families': tables['FAMILIES'],
+        'models': models_path and cmangos.load(models_path) or {},
+    }
+
+
+def area_tables(wago_dir):
+    """The client's own table of areas, in English: {areaID: name} and {areaID: the area it lies in}."""
+    rows = _read_csv(os.path.join(wago_dir, 'AreaTable.enUS.csv'))
+    return ({int(row['ID']): row['AreaName_lang'] for row in rows},
+            {int(row['ID']): int(row['ParentAreaID'] or 0) for row in rows})
+
+
+def zone_of(area, areas, parents, zone_names):
+    """The zone an area lies in, by the name the client gives it: the area itself where that is a
+    zone's name, and else the area it is part of, up to three levels up. None where none of them is."""
+    seen = 0
+    while area and seen < 4:
+        if areas.get(area) in zone_names:
+            return areas[area]
+        area = parents.get(area)
+        seen += 1
+    return None
+
+
+def refresh_points(points, pf, areas, parents, zone_names):
+    """Gives every creature the spawn points pfQuest holds for it today, in the zones it is shown in.
+
+    The original add-on shipped pfQuest's points as they were some years ago. pfQuest's own tables
+    have gained some since, all in the same places: every point of the old copy is among them. A
+    group pfQuest knows nothing about, a creature new in Forever for one, is left as it is.
+    Returns how many groups grew, and by how many points.
+    """
+    zones_of = collections.defaultdict(set)
+    for zone, creature_id in points:
+        zones_of[creature_id].add(zone)
+    groups, added = 0, 0
+    for creature_id, zones in zones_of.items():
+        fresh = collections.defaultdict(list)
+        for area, x, y in pf.get(creature_id, {}).get('points', []):
+            zone = zone_of(area, areas, parents, zone_names)
+            if zone in zones:
+                fresh[zone].append((x, y))
+        for zone, coords in fresh.items():
+            key = (zone, creature_id)
+            if len(coords) > len(points[key]):
+                groups, added = groups + 1, added + len(coords) - len(points[key])
+                points[key] = coords
+    return groups, added
+
+
+def join_creatures(creatures, beasts, families, models, areas):
+    """The skinnable creatures the original add-on did not list, as records like the original's.
+
+    Name, level and home zones are Skin to Win's; model and rank are the creature table's where it
+    has the creature, and Skin to Win's own classification where it does not. The family is named by
+    whichever of the two knows one.
+    """
+    joined = {}
+    for npc, beast in sorted(beasts.items()):
+        if npc in creatures:
+            continue
+        name, low, high, classification, family_id, zone_ids = (beast.get(index) for index in (1, 2, 3, 4, 5, 6))
+        model = models.get(npc) or {}
+        rank = model['rank'] if model.get('rank') is not None else classification
+        family = families.get(family_id) or families.get(model.get('family') or 0)
+        flags = 0
+        if rank in RANK_RARE:
+            flags |= FLAG_RARE
+        if rank in RANK_ELITE:
+            flags |= FLAG_ELITE
+        # A boss's level the tables do not give is the creature table's, where it has the creature.
+        level = (low, high) if low and high < NO_LEVEL else None
+        if level is None and model.get('low'):
+            level = (model['low'], model['high'])
+        joined[npc] = {
+            'id': npc, 'name': name, 'family': family or None,
+            'zones': sorted({areas[area] for area in (zone_ids or {}).values() if area in areas}),
+            'level': level, 'model': model.get('model') or 0, 'flags': flags,
+        }
+    return joined
+
+
+def joiner_points(joined, pf, areas, parents, zone_names):
+    """Spawn points of the creatures being added: {(zone, creature id): [(x, y), ...]}, in the zones the client has."""
+    points = collections.defaultdict(list)
+    for creature_id in joined:
+        for area, x, y in pf.get(creature_id, {}).get('points', []):
+            zone = zone_of(area, areas, parents, zone_names)
+            if zone is not None:
+                points[(zone, creature_id)].append((x, y))
+    return points
+
+
+def clean_joiners(points, creatures, joiners):
+    """Drops spawn groups of the creatures being added that contradict what is known of them, by the
+    rule the original's groups go by: a zone that is not among the creature's, with a level that
+    misses the zone's own level band by more than LEVEL_TOLERANCE. The groups the original add-on
+    listed are not looked at again: what was decided about them stands."""
+    strays = {(zone, creature_id) for zone, creature_id in points
+              if creature_id in joiners and creatures[creature_id]['zones'] and zone not in creatures[creature_id]['zones']}
+    bands = zone_level_bands(points, creatures, strays)
+    dropped = {}
+    for key in sorted(strays):
+        zone, creature_id = key
+        level = creatures[creature_id]['level']
+        band = bands.get(zone)
+        if level and band and (level[1] < band[0] - LEVEL_TOLERANCE or level[0] > band[1] + LEVEL_TOLERANCE):
+            dropped[key] = points.pop(key)
+    return dropped, bands
+
+
+def skin_tables(creatures, beasts, items):
+    """What one skin of each creature gives.
+
+    Returns {creatureID: [(itemID, percent), ...]}, the likeliest first, for the creatures Skin to Win
+    has on record; {itemID: English name} for every item named there; and {tier: itemID} for the five
+    leathers, by their names in that table.
+    """
+    skins, used = {}, set()
+    for creature_id in creatures:
+        results = (beasts.get(creature_id) or {}).get(8) or {}
+        kept = sorted(((item, chance) for item, chance in results.items() if chance >= SKIN_CHANCE_MINIMUM),
+                      key=lambda pair: (-pair[1], pair[0]))[:SKIN_RESULTS]
+        if kept:
+            skins[creature_id] = [(item, int(round(chance * 100))) for item, chance in kept]
+            used.update(item for item, _ in kept)
+    by_name = {record[1]: item for item, record in items.items()}
+    leather = {tier: by_name[name] for tier, name in LEATHERS.items() if name in by_name}
+    return skins, {item: items[item][1] for item in sorted(used)}, leather

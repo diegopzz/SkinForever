@@ -1,0 +1,280 @@
+-- A Spanish client that reports itself as Classic, on a later build that renumbered one zone and
+-- dropped another.
+local W, ns = WOW_STUB.world, NS
+
+-- The Barrens is now map 2600 and goes by its Spanish name; Searing Gorge is gone.
+W.names[2600] = ns.ZoneNames[1413].esES
+W.zones[1413], W.zones[1427] = nil, nil
+for id, names in pairs(ns.ZoneNames) do
+	if W.zones[id] then
+		W.names[id] = names.esES
+	end
+end
+WOW_STUB.Fire("ADDON_LOADED", WOW_STUB.addon) -- as in the game: the saved settings arrive first
+WOW_STUB.loggedIn = true
+WOW_STUB.Fire("PLAYER_LOGIN")
+
+local function same(x1, y1, x2, y2)
+	return math.abs(x1 - x2) < 0.00001 and math.abs(y1 - y2) < 0.00001
+end
+
+TEST("the interface follows the client's language", function()
+	EQUAL(ns.Locale, "esES", "the client is Spanish")
+	CHECK(WOW_PROJECT_ID == WOW_PROJECT_CLASSIC, "and calls itself Classic")
+	CHECK(ns.L.loaded:find("listo", 1, true), "the strings are the Spanish ones")
+	CHECK(WOW_STUB.chat[1]:find("listo", 1, true), "the message at login is in Spanish")
+	EQUAL(ns.L.panel.title, "SKIN FOREVER", "the panel's heading")
+	CHECK(ns.L.leather.heavy ~= "", "the leathers are named")
+end)
+
+TEST("creatures carry their Spanish names where the data has them", function()
+	local translated, english = nil, nil
+	for id, creature in pairs(ns.creatures) do
+		local spanish = ns.CreatureNames.esES[id]
+		if spanish and spanish ~= creature.name and not translated then
+			translated = creature
+		end
+		if not spanish and not english then
+			english = creature
+		end
+	end
+	CHECK(translated ~= nil, "some beasts have a Spanish name")
+	CHECK(english ~= nil, "and others have none")
+	EQUAL(ns.CreatureName(translated), ns.CreatureNames.esES[translated.id], "a beast is named in Spanish")
+	EQUAL(ns.CreatureName(english), english.name, "a beast without a Spanish name keeps its English one")
+	-- The same name reaches the tooltip of one of its spots.
+	local spot = nil
+	for _, zone in pairs(ns.zones) do
+		for _, candidate in ipairs(zone.spots) do
+			for _, id in ipairs(candidate.ids) do
+				if id == translated.id and not spot then
+					spot = candidate
+				end
+			end
+		end
+	end
+	CHECK(spot ~= nil, "that beast has a spot")
+	local icon = CreateFrame("Button")
+	ns.ShowSpotTooltip(icon, spot)
+	local text = {}
+	for _, line in ipairs(GameTooltip.lines) do
+		text[#text + 1] = line[1]
+	end
+	CHECK(table.concat(text, "\n"):find(ns.CreatureNames.esES[translated.id], 1, true), "and the tooltip shows it")
+end)
+
+TEST("zones go by the name this client shows", function()
+	EQUAL(ns.ZoneDisplayName(1411), ns.ZoneNames[1411].esES, "the client's own name for the zone")
+	-- Tirisfal Glades has a Spanish name of its own; Durotar is spelled the same in both.
+	EQUAL(ns.ZoneDisplayName(1420), ns.ZoneNames[1420].esES, "another zone, by its Spanish name")
+	CHECK(ns.ZoneNames[1420].esES ~= ns.ZoneNames[1420].enUS, "which differs from the English one")
+end)
+
+local function openMap(mapID)
+	WorldMapFrame:Show()
+	WorldMapFrame:SetMapID(mapID)
+	WOW_STUB.Tick(0.5, 3)
+end
+
+TEST("a zone the client renumbered is found again by its name", function()
+	EQUAL(ns.zones[1413], nil, "the old number is gone")
+	CHECK(ns.zones[2600] ~= nil, "its spots are on the map that now carries its name")
+	EQUAL(ns.zones[2600].name, "The Barrens", "the English name is kept, for messages")
+	EQUAL(ns.zones[2600].mapID, 2600, "keyed by the client's current number")
+	local wrong = 0
+	for _, spot in ipairs(ns.zones[2600].spots) do
+		if spot.mapID ~= 2600 then
+			wrong = wrong + 1
+		end
+	end
+	EQUAL(wrong, 0, "each spot carries the new number, for tooltips and waypoints")
+	CHECK(#ns.zones[2600].spots > 0, "with its spots")
+	W.player.skill = 300
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	openMap(2600)
+	CHECK(#WOW_STUB.MapIcons() > 0, "and they have icons there")
+	EQUAL(ns.ZoneDisplayName(2600), ns.ZoneNames[1413].esES, "named as the client names it")
+end)
+
+TEST("a zone the client no longer has is reported, not guessed at", function()
+	EQUAL(ns.zones[1427], nil, "Searing Gorge is not on the map")
+	EQUAL(#ns.unresolvedZones, 1, "one zone could not be placed")
+	EQUAL(ns.unresolvedZones[1], "Searing Gorge", "and it is named")
+	local reported = false
+	for _, line in ipairs(WOW_STUB.chat) do
+		if line:find("Searing Gorge", 1, true) and line:find(ns.L.title, 1, true) then
+			reported = true
+		end
+	end
+	CHECK(reported, "the message at login names it")
+	EQUAL(#ns.zoneIDs, 40, "40 zones are on the map")
+end)
+
+TEST("Alterac Valley is still recognised, by its Spanish name", function()
+	EQUAL(W.zones[1459].mapType, Enum.UIMapType.Orphan, "still filed as an orphan")
+	CHECK(ns.zones[1459] ~= nil and #ns.zones[1459].spots > 0, "and still on the map")
+end)
+
+TEST("on a client that calls itself Classic the map library still places every icon on its spot", function()
+	local HBD = LibStub("HereBeDragons-2.0")
+	W.player.skill = 400 -- above everything: the world dragons need 310
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	local checked, total = 0, 0
+	for _, mapID in ipairs(ns.zoneIDs) do
+		openMap(mapID)
+		local bySpot, count = {}, 0
+		for _, pin in ipairs(WorldMapFrame.pins) do
+			if pin.icon and pin.icon.spot then
+				bySpot[pin.icon.spot] = pin
+				count = count + 1
+			end
+		end
+		EQUAL(count, #ns.zones[mapID].spots, "zone " .. mapID .. ": one icon per spot")
+		for _, spot in ipairs(ns.zones[mapID].spots) do
+			total = total + 1
+			local pin = bySpot[spot]
+			if pin then
+				local data = ns.Pins.worldmapPins[pin.icon]
+				local x, y = HBD:GetZoneCoordinatesFromWorldInstance(data.x, data.y, data.instanceID, mapID)
+				CHECK(same(x, y, spot.x, spot.y), "zone " .. mapID .. ": the stored position maps back to the spot")
+				CHECK(same(pin.nx, pin.ny, spot.x, spot.y), "zone " .. mapID .. ": the icon is placed on it")
+				checked = checked + 1
+			end
+		end
+	end
+	EQUAL(checked, total, "every spot has its icon")
+	EQUAL(total, 1745 - 31, "Searing Gorge's spots are not among them")
+	local onMinimap = 0
+	for _ in pairs(ns.Pins.minimapPins) do
+		onMinimap = onMinimap + 1
+	end
+	CHECK(onMinimap > 0, "the minimap icons are registered too")
+end)
+
+TEST("the commands answer in Spanish", function()
+	local before = #WOW_STUB.chat
+	WOW_STUB.Slash("")
+	EQUAL(WOW_STUB.chat[before + 1], ns.L.help[1], "the help is the Spanish one")
+	CHECK(ns.L.help[1]:find("/skinf", 1, true), "naming the short command")
+	CHECK(ns.L.help[2]:find("mostrar", 1, true), "with the Spanish verbs")
+	WOW_STUB.Slash("filter all")
+	EQUAL(WOW_STUB.chat[#WOW_STUB.chat], ns.C.accent .. ns.L.title .. ":|r " .. ns.L.chat.filterAll, "and the answer to a command")
+	WOW_STUB.Slash("ruta cuero")
+	EQUAL(ns.db.routeMode, "leather", "the Spanish route command")
+	WOW_STUB.Slash("cuero grueso")
+	EQUAL(ns.db.routeLeather, "thick", "the Spanish leather command")
+	WOW_STUB.Slash("ruta no")
+	EQUAL(ns.db.routeMode, "off", "and off again")
+	before = #WOW_STUB.chat
+	WOW_STUB.Slash("estado")
+	CHECK(WOW_STUB.chat[before + 1]:find("Versi", 1, true), "status reports in Spanish")
+	CHECK(not WOW_STUB.chat[before + 1]:find("Version", 1, true), "and not in English")
+end)
+
+TEST("the lookup answers in Spanish, from a Spanish word or from the client's own name of an item", function()
+	W.player.skill = 300
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	local said = ns.C.accent .. ns.L.title .. ":|r "
+	local from = #WOW_STUB.chat
+	WOW_STUB.Slash("buscar ligero")
+	local found = ns.FindSkins("light")
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.find.heading:format(ns.L.leather.light), "a heading in Spanish, naming the leather in Spanish")
+	local zone = found[1]
+	local levels = zone.low < zone.high and ns.L.levelRange:format(zone.low, zone.high) or tostring(zone.high)
+	EQUAL(WOW_STUB.chat[from + 2], said .. ns.L.find.line:format(1, ns.ZoneLink(zone.mapID, zone.name), math.floor(zone.percent + 0.5), levels, zone.areas), "the best zone, in the Spanish line, under its Spanish name")
+	EQUAL(ns.ZoneNames[zone.mapID].esES, zone.name, "the zone goes by the name the client shows")
+	EQUAL(WOW_STUB.chat[#WOW_STUB.chat], said .. ns.L.find.showing:format(zone.name), "and that its map is shown")
+	EQUAL(WorldMapFrame:GetMapID(), zone.mapID, "on that zone")
+
+	-- The client names the item in Spanish, accent and all; the player types it without.
+	WOW_STUB.itemNames[15417] = "Cuero de demoniosaurio"
+	WOW_STUB.itemNames[15408] = "Escama de escórpido pesada"
+	local _, scales = ns.FindSkins("escorpid")
+	EQUAL(scales, "Escama de escórpido pesada", "found by part of a Spanish name, without the accent")
+	EQUAL(#scales, 27, "the name whole")
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("buscar demoniosaurio")
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.find.heading:format("Cuero de demoniosaurio"), "the lookup names the item as the client does")
+	EQUAL(WOW_STUB.chat[from + 2], said .. ns.L.find.elites, "and says, in Spanish, that only elites give it")
+	W.player.skill = nil
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+end)
+
+TEST("the add-on's button, the settings and the key speak the client's language", function()
+	openMap(ns.zoneIDs[1])
+	local panel = nil
+	for _, frame in ipairs(WOW_STUB.frames) do
+		if frame.toggle then
+			panel = frame
+		end
+	end
+	CHECK(panel ~= nil, "the map has the add-on's button")
+	CHECK(not panel:IsShown(), "with the settings closed")
+	EQUAL(panel.toggle:GetWidth(), 32, "a round button, as the map's own")
+	WOW_STUB.Run(panel.toggle, "OnEnter")
+	EQUAL(GameTooltip.lines[1][1], ns.L.title, "named after the add-on, in the client's language")
+	local whatItDoes = nil
+	for _, line in ipairs(GameTooltip.lines) do
+		if line[1] == ns.L.panel.toggle then
+			whatItDoes = line[1]
+		end
+	end
+	CHECK(whatItDoes ~= nil, "and says what it does")
+	CHECK(whatItDoes:find("ajustes", 1, true), "in Spanish")
+	CHECK(not whatItDoes:find("Click", 1, true), "and not in English")
+	CHECK(GameTooltip.lines[2][1]:find("Desuello", 1, true), "the character's skill is said first, in Spanish")
+	WOW_STUB.Run(panel.toggle, "OnClick")
+	CHECK(panel:IsVisible(), "it opens the settings")
+	CHECK(panel.keyTitle:GetText():find("Colores del anillo", 1, true), "the key has its heading in Spanish")
+	local key = panel.key
+	EQUAL(key.light.text:GetText(), "Cuero ligero", "a leather is named in Spanish")
+	EQUAL(key.locked.text:GetText(), "Supera tu habilidad", "so is the ring for what is above the skill")
+	CHECK(key.locked.text:GetText() ~= "Above your skill", "and not left in English")
+	local colour = ns.TIER_COLORS.heavy
+	local r, g, b = key.heavy.swatch:GetVertexColor()
+	CHECK(r == colour[1] and g == colour[2] and b == colour[3], "the swatches wear the same colours as the rings")
+	CHECK(ns.L.panel.key == "Colores del anillo", "the key has a heading in Spanish")
+	-- Measured in the client: "El mejor disponible" is 119 pixels wide in a button's font, and
+	-- in 1.1.0 it ran past both ends of its 110-pixel button.
+	CHECK(panel.leatherButton:GetWidth() >= 124, "the leather button is wide enough for its longest name")
+	CHECK(panel.routeButton:GetWidth() == panel.leatherButton:GetWidth(), "and as wide as the one above it")
+	EQUAL(panel.whereButton:GetText(), "¿Dónde?", "Where? is in Spanish")
+	CHECK(panel.whereButton:GetWidth() >= panel.whereButton:GetStringWidth() + 8, "and wide enough for its accents and marks")
+	CHECK(ns.L.panel.hints.route:find("Dibuja una línea", 1, true), "the explanations are in Spanish")
+	CHECK(not ns.L.panel.hints.route:find("Draw a line", 1, true), "and not in English")
+
+	CHECK(ns.L.chat.worldMapUnavailable:find("El cliente", 1, true), "and so has the one message about the world map")
+end)
+
+TEST("zoomed out, every spot is a dot on its own continent's part of the world map here too", function()
+	W.player.skill = 400 -- above everything: the world dragons need 310
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	local total = 0
+	for _, mapID in ipairs(ns.zoneIDs) do
+		-- leaving out the spaces the world map has no part for
+		if W.zones[mapID].instance == 0 or W.zones[mapID].instance == 1 then
+			total = total + #ns.zones[mapID].spots
+		end
+	end
+	openMap(947)
+	local placed, misplaced = 0, 0
+	for _, pin in ipairs(WorldMapFrame.pins) do
+		if pin.icon then
+			placed = placed + 1
+			-- worked out from the stand-in's own geography
+			local zone, row = W.zones[pin.icon.spot.mapID], nil
+			for _, candidate in ipairs(W.worldRows) do
+				if candidate.instance == zone.instance then
+					row = candidate
+				end
+			end
+			local x = row.x0 + (row.left - (zone.left - zone.width * pin.icon.spot.x)) / row.width * (row.x1 - row.x0)
+			local y = row.y0 + (row.top - (zone.top - zone.height * pin.icon.spot.y)) / row.height * (row.y1 - row.y0)
+			if not same(x, y, pin.nx, pin.ny) then
+				misplaced = misplaced + 1
+			end
+		end
+	end
+	EQUAL(placed, total, "a dot for every spot in the world")
+	EQUAL(misplaced, 0, "each where its continent's part of the world map puts it")
+end)
