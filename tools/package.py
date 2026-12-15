@@ -36,7 +36,7 @@ def read_toc(folder):
             if line.startswith('## Version:'):
                 version = line.split(':', 1)[1].strip()
             continue
-        listed.append(line.replace(os.sep, '/'))
+        listed.append(line.replace('\\', '/'))
     return names[0], version, listed
 
 
