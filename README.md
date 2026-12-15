@@ -54,8 +54,6 @@ GNU General Public License, version 3 or later. See `LICENSE`; and see
 `authoring/SkinForever/THIRD_PARTY_NOTICES.md` for the work of others that the add-on contains and
 derives from.
 
-Skin Forever is an independent rewrite of
-[Skinning Forever](https://www.curseforge.com/wow/addons/skinning-forever) by ELcomePiedrasVolador.
 
 World of Warcraft and Blizzard Entertainment are trademarks of Blizzard Entertainment. This
 project is not affiliated with or endorsed by Blizzard.
