@@ -56,9 +56,10 @@ CurseForge as a release, with the section of the changelog for that version; the
 `v<version>`. A push that leaves the version as it was is checked but not uploaded. A pull request is
 checked and packaged too, never uploaded: its archive is kept with the run, under the Actions tab.
 "Run workflow" there uploads the version on `main` on demand. Every pull request, and every push
-about to upload, also asks CurseForge which project an upload would go to (`tools/check_curseforge.py`,
-which writes nothing there): a token that does not work, or a wrong project number, shows before
-the merge.
+about to upload, also asks CurseForge whether the token works and whether the game version the .toc
+names is there (`tools/check_curseforge.py`, which writes nothing there). The number of the project
+cannot be asked about with such a token: it is the one the project's page on CurseForge shows,
+under Details.
 
 The upload needs the repository secret `CF_API_TOKEN`, a token from
 <https://www.curseforge.com/account/api-tokens>. Without it the run stops before the upload and says

@@ -1,7 +1,7 @@
 # Uploads a new build to CurseForge whenever the "## Version:" line of the .toc changes on main.
 # Pushes that do not change the version are checked but not uploaded.
 # A pull request is checked and packaged too, but never uploaded: its archive is kept with the run.
-# A pull request, and a push about to upload, ask CurseForge which project an upload would go to.
+# A pull request, and a push about to upload, ask CurseForge whether the token works and the game version is there.
 # "Run workflow" on the Actions tab uploads the current version on demand.
 # Needs the repository secret CF_API_TOKEN (a CurseForge API token).
 name: CurseForge
