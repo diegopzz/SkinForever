@@ -48,6 +48,20 @@ pfQuest. They are read from client tables exported from <https://wago.tools> as 
 says in its first lines what it takes. What the tables are built from is listed in
 `authoring/SkinForever/THIRD_PARTY_NOTICES.md`.
 
+## Release
+
+A release is a push to `main` that changes `## Version:` in `authoring/SkinForever/SkinForever.toc`.
+`.github/workflows/curseforge.yml` then runs the two checks, builds the archive and uploads it to
+CurseForge as a release, with the section of the changelog for that version; then it tags the commit
+`v<version>`. A push that leaves the version as it was is checked but not uploaded. A pull request is
+checked and packaged too, never uploaded: its archive is kept with the run, under the Actions tab.
+"Run workflow" there uploads the version on `main` on demand.
+
+The upload needs the repository secret `CF_API_TOKEN`, a token from
+<https://www.curseforge.com/account/api-tokens>. Without it the run stops before the upload and says
+so. The game version is looked up on CurseForge by the .toc's `## Interface:` (`16001` is `1.60.1`);
+if CurseForge has no game version of that name, give its id to `CF_GAME_VERSION_ID` in the workflow.
+
 ## Licence
 
 GNU General Public License, version 3 or later. See `LICENSE`; and see

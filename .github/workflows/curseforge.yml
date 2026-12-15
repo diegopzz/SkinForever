@@ -1,5 +1,6 @@
 # Uploads a new build to CurseForge whenever the "## Version:" line of the .toc changes on main.
 # Pushes that do not change the version are checked but not uploaded.
+# A pull request is checked and packaged too, but never uploaded: its archive is kept with the run.
 # "Run workflow" on the Actions tab uploads the current version on demand.
 # Needs the repository secret CF_API_TOKEN (a CurseForge API token).
 name: CurseForge
@@ -9,6 +10,8 @@ on:
     branches: [main]
     paths:
       - 'authoring/SkinForever/**'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       release_type:
@@ -52,7 +55,7 @@ jobs:
           upload=false
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             upload=true
-          elif [ "$version" != "$before" ] && ! git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+          elif [ "${{ github.event_name }}" = "push" ] && [ "$version" != "$before" ] && ! git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
             upload=true
           fi
           echo "upload=$upload" >> "$GITHUB_OUTPUT"
@@ -66,6 +69,16 @@ jobs:
 
       - name: Package
         run: python -I tools/package.py "$ADDON" "dist/SkinForever-${{ steps.version.outputs.version }}.zip"
+
+      - name: Check that the token is there
+        if: steps.version.outputs.upload == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          if [ -z "$CF_API_TOKEN" ]; then
+            echo "::error::This repository has no secret named CF_API_TOKEN, so nothing was uploaded to CurseForge. Add it under Settings > Secrets and variables > Actions, then re-run this job."
+            exit 1
+          fi
 
       - name: Upload to CurseForge
         if: steps.version.outputs.upload == 'true'
