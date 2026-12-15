@@ -1,5 +1,7 @@
 -- What one skin of a creature gives, and where to go for a leather. The chances are the generated
--- tables': what players' own loot counts say, creature by creature.
+-- tables': what players' own loot counts say, creature by creature. Only what can be skinned in WoW
+-- Forever is in those tables: Wowhead's own list of it, and what its players have a skin of on
+-- record. A spider or a vulture of the old lists is not among them, since there it cannot be skinned.
 local ADDON, ns = ...
 
 local L = ns.L
@@ -36,8 +38,8 @@ function ns.AskItemNames()
 end
 
 -- What one skin of `creature` gives, the likeliest `limit` of them: "Light Leather 60%, Medium
--- Leather 40%". A creature nothing is on record for gives the leather of its level, and that is
--- what is said.
+-- Leather 40%". A creature nothing is on record for, one that only Wowhead's list names or one the
+-- player skinned and the data did not place, gives the leather of its level, and that is what is said.
 function ns.SkinText(creature, limit)
 	local results = ns.Skins and ns.Skins[creature.id]
 	if not results then

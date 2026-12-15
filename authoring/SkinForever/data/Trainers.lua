@@ -1,4 +1,4 @@
--- GENERATED FILE: do not edit by hand. Produced by tools/build_trainers.py for Skin Forever 2.8.0.
+-- GENERATED FILE: do not edit by hand. Produced by tools/build_trainers.py for Skin Forever 2.8.1.
 -- Who teaches Skinning and what each rank asks: the trainer and creature tables of cMaNGOS classic-db
 -- (GPL-3.0). Where each trainer stands: pfQuest (MIT), each point checked against the database.
 -- Spanish names: pfQuest's localisation. See THIRD_PARTY_NOTICES.md.

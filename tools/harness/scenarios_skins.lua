@@ -71,7 +71,7 @@ local function known()
 end
 
 TEST("the data says what one skin of a creature gives, and how likely each result is", function()
-	EQUAL(known(), 1138, "creatures in the data")
+	EQUAL(known(), 991, "creatures in the data")
 	EQUAL(count(ns.Skins), 969, "of them have skin results on record")
 	EQUAL(count(ns.Items), 41, "items a skin can give")
 	for creatureID, results in pairs(ns.Skins) do
@@ -110,6 +110,45 @@ TEST("the data says what one skin of a creature gives, and how likely each resul
 	EQUAL(ns.SkinChance(unrecorded, 15417), 0, "and as never giving anything else")
 end)
 
+TEST("only what can be skinned in WoW Forever is in the data: none of the old lists' spiders, vultures, crabs or owls", function()
+	-- The original add-on was a hunter's tool first, and its lists are of tameable beasts. In WoW
+	-- Forever spiders, the old vultures and buzzards, the old crabs and the owls cannot be skinned:
+	-- Wowhead's list of the skinnable there has none of them, and nobody has a skin of one on record.
+	local function named(part)
+		local found = {}
+		for _, creature in pairs(ns.creatures) do
+			if not creature.discovered and creature.name:find(part) then
+				found[#found + 1] = creature.name
+			end
+		end
+		table.sort(found)
+		return table.concat(found, ", ")
+	end
+	EQUAL(named("Spider"), "", "no spider")
+	EQUAL(named("Owl"), "", "no owl")
+	EQUAL(named("Buzzard"), "High Plains Buzzard, Low Plains Buzzard", "only the two buzzards new in Forever, which can be skinned there")
+	EQUAL(ns.creatures[30], nil, "Forest Spider")
+	EQUAL(ns.creatures[154], nil, "Greater Fleshripper")
+	EQUAL(ns.creatures[830], nil, "Sand Crawler of Darkshore")
+	EQUAL(ns.creatures[1995], nil, "Strigid Owl")
+	-- A bat can be skinned in WoW Forever, which a player of the other versions would not expect:
+	-- what can be skinned there is read from its own data, not remembered from another version.
+	CHECK(ns.creatures[1512] ~= nil, "Duskbat is in the data")
+	CHECK(ns.Skins[1512] ~= nil, "with skins of it on record")
+	-- The creatures nothing has a skin of on record are those Wowhead's list names alone: 22, each
+	-- with a level, so that the leather of it is said for its place.
+	local unrecorded = 0
+	for id, creature in pairs(ns.creatures) do
+		if not creature.discovered and not ns.Skins[id] then
+			unrecorded = unrecorded + 1
+			CHECK(creature.level ~= nil and creature.tier ~= nil, "creature " .. id .. " has a level and a leather")
+		end
+	end
+	EQUAL(unrecorded, 22, "the creatures of Wowhead's list alone")
+	CHECK(ns.creatures[1193] ~= nil and ns.Skins[1193] == nil, "Loch Frenzy, which the old lists did not have, is among them")
+	CHECK(ns.creatures[272391] ~= nil, "and Moonstrider, which the old lists had, is kept")
+end)
+
 TEST("a place's line says what players' skins gave there, leaving out what cannot be skinned or is not on record", function()
 	-- Goretusk: Light Leather 60, Ruined Leather Scraps 34, Light Hide 5, Pristine Leather 1.
 	-- Timber Wolf: Ruined Leather Scraps 100.
@@ -119,24 +158,13 @@ TEST("a place's line says what players' skins gave there, leaving out what canno
 	local function row(creature, status)
 		return { creature = creature, status = status }
 	end
-	-- The first place of the first zone has two creatures nothing is on record for: left out, they
-	-- do not weigh as certain leather against what the others' skins did give.
-	local place = ns.zones[ns.zoneIDs[1]].spots[1]
-	local onRecord, counted, totals = 0, 0, {}
-	for _, entry in ipairs(place.rows) do
-		local results = ns.Skins[entry.creature.id]
-		if entry.status ~= "locked" and results then
-			onRecord = onRecord + 1
-			for index = 1, #results do
-				totals[results[index][1]] = (totals[results[index][1]] or 0) + results[index][2]
-			end
-		end
-		if entry.status ~= "locked" then
-			counted = counted + 1
-		end
-	end
-	CHECK(onRecord < counted, "the place has creatures on record and others")
-	EQUAL(math.floor(totals[2318] / onRecord + 0.5), 30, "Light Leather in three skins of ten, of those on record")
+	-- A creature nothing is on record for, one that Wowhead's list of the skinnable in WoW Forever
+	-- names alone, does not weigh as certain leather against what the others' skins did give.
+	local stranger = { id = 424242, name = "Stranger", tier = "light" }
+	EQUAL(ns.SkinText(stranger), L.leather.light, "alone it gives the leather of its level, and that is what is said")
+	EQUAL(ns.SpotSkinText({ rows = { row(goretusk, "ok"), row(wolf, "ok"), row(stranger, "ok") } }),
+		"Ruined Leather Scraps 67%, Light Leather 30%", "left out, it changes nothing in the line of a place")
+	EQUAL(ns.SpotSkinText({ rows = { row(stranger, "ok"), row(wolf, "locked") } }), nil, "and with nothing else on record, nothing is said")
 	EQUAL(ns.SpotSkinText({ rows = { row(boar, "ok") } }), "Ruined Leather Scraps 60%, Light Leather 40%", "one creature: its own results")
 	EQUAL(ns.SpotSkinText({ rows = { row(boar, "locked") } }), nil, "nothing the character can skin: nothing is said")
 	EQUAL(ns.SpotSkinText({ rows = { row(goretusk, "ok"), row(wolf, "locked") } }), "Light Leather 60%, Ruined Leather Scraps 34%, Light Hide 5%", "a creature above the skill is left out, and a result at exactly 5 in 100 is still named")
@@ -186,7 +214,7 @@ TEST("a place's line says what players' skins gave there, leaving out what canno
 		places = places + #ns.zones[mapID].spots
 	end
 	EQUAL(checked, places, "every place was compared")
-	EQUAL(places, 1745 + 2, "the data's 1745 places and the two the session discovered")
+	EQUAL(places, 1612 + 2, "the data's 1612 places and the two the session discovered")
 	CHECK(withLine > 1500, "most places have a line")
 	skill(before)
 end)
@@ -507,10 +535,11 @@ TEST("the beasts added to the data: bosses at their level, and the families the 
 	EQUAL(highest, 63, "no creature stands at a level beyond 63")
 	EQUAL(dragons, 4, "the four dragons of the emerald dream are in the data")
 	local placed = placedCreatures()
-	CHECK(count(placed) > 800, "more than 800 creatures are placed on the maps")
+	CHECK(count(placed) > 650, "more than 650 creatures are placed on the maps")
 	CHECK(placed[898] ~= nil, "Nightbane Worgen is placed")
 	EQUAL(ns.creatures[898].model, 657, "and has a model")
-	for _, family in ipairs({ "Spider", "Crab", "Carrion Bird", "Crocolisk", "Turtle" }) do
+	-- Spiders, crabs, vultures and owls are not among them: in WoW Forever they cannot be skinned.
+	for _, family in ipairs({ "Bat", "Crocolisk", "Turtle", "Hyena", "Scorpid" }) do
 		local some = 0
 		for id in pairs(placed) do
 			if ns.creatures[id].family == family then

@@ -1,6 +1,7 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file to upload is `dist/SkinForever-2.8.0.zip`. (The
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.8.1.zip`, which GitHub
+uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
 
@@ -28,7 +29,8 @@ skin gives.
 
 ### What it does
 
-- **Every skinnable beast.** 1,138 creatures in 1,745 areas across 41 zones.
+- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,612 areas across
+  41 zones, each checked against what can be skinned in Forever.
 - **Coloured rings.** The ring around an icon is the leather you can skin there right now: pale
   for Light, green for Medium, blue for Heavy, orange for Thick, red for Rugged. Grey and dimmed is
   above your skill. The key to the colours is in the settings.
@@ -115,6 +117,12 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
 each skin gives, where a leather comes from, where a beast lives, and where to raise your skill.
 English and Spanish.
+
+### 2.8.1
+
+- Fixed: creatures that cannot be skinned in WoW: Forever are no longer shown as skinnable, spiders
+  and vultures among them. 168 are out, 21 that the data lacked are in; 991 creatures now, in
+  1,612 areas across 41 zones.
 
 ### 2.8.0
 

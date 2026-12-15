@@ -4,7 +4,8 @@ An add-on for **World of Warcraft: Forever** that shows where skinnable beasts l
 skinning area on the world map and the minimap, with each creature's level, the Skinning skill it
 needs and what its skin gives. English and Spanish.
 
-- 1,138 skinnable creatures in 1,745 areas across 41 zones.
+- 991 skinnable creatures in 1,612 areas across 41 zones; each is checked against WoW Forever's own
+  data, so nothing that cannot be skinned there is shown.
 - The ring around an icon is the leather you can skin there: pale Light, green Medium, blue Heavy,
   orange Thick, red Rugged; grey and dimmed when it is above your skill.
 - `/skinf where <leather or item>` says which zones give it. `/skinf where skill` says where to
@@ -24,7 +25,7 @@ Copy `authoring/SkinForever` into the Forever client's `Interface/AddOns` folder
 | Path | What it holds |
 |---|---|
 | `authoring/SkinForever` | The add-on: descriptor, data tables, source, locales, textures, libraries, README, changelog, licence and notices. |
-| `tools/harness` | A stand-in for the game client, and the 107 scenarios the add-on is run against. |
+| `tools/harness` | A stand-in for the game client, and the 108 scenarios the add-on is run against. |
 | `tools/*.py` | The checks and the packaging; the scripts that built the data tables (`build_data.py`, and `build_trainers.py` for the trainers of Skinning); the makers of the textures, the icon, the logo and the banner. |
 | `branding` | Icon, logo, banner, and the text of the CurseForge page. |
 
@@ -37,14 +38,15 @@ The checks need Python 3 (written on 3.11) with `lupa`, the Lua 5.1 runtime the 
 Then, from the root of the repository:
 
     python -I tools/lint_lua.py authoring/SkinForever     # every file compiles as Lua 5.1, and the add-on's own rules hold
-    python -I tools/run_tests.py authoring/SkinForever    # 107 scenarios against the stand-in client
+    python -I tools/run_tests.py authoring/SkinForever    # 108 scenarios against the stand-in client
     python -I tools/package.py authoring/SkinForever dist/SkinForever-<version>.zip
 
 The checks need nothing else. The tools that make the textures and the branding need Pillow.
 
-The data tables are built by `tools/build_data.py` from four sources that are not in this
-repository: the original Skinning Forever add-on, Skin to Win, a cMaNGOS `classic-db` dump and
-pfQuest. They are read from client tables exported from <https://wago.tools> as well. Each script
+The data tables are built by `tools/build_data.py` from five sources that are not in this
+repository: the original Skinning Forever add-on, Skin to Win, a cMaNGOS `classic-db` dump, pfQuest
+and Wowhead's list of the skinnable in WoW Forever. They are read from client tables exported from
+<https://wago.tools> as well. Each script
 says in its first lines what it takes. What the tables are built from is listed in
 `authoring/SkinForever/THIRD_PARTY_NOTICES.md`.
 

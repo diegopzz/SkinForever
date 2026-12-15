@@ -14,7 +14,7 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s: /skinf alone opens the settings, with a box to find a beast, a zone or a leather. /skinf where boar and /skinf where trainer answer in chat.",
+	updated = "Updated to %s: beasts that cannot be skinned in WoW Forever, spiders and vultures among them, are no longer marked as skinnable.",
 
 	skill = "Skinning",
 	level = "Level",

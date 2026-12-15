@@ -185,7 +185,7 @@ function GetItemInfo(id)
 	WOW_STUB.itemRequests[#WOW_STUB.itemRequests + 1] = id
 	return WOW_STUB.itemNames[id]
 end
-C_AddOns = { GetAddOnMetadata = function(addon, field) return addon == WOW_STUB.addon and field == "Version" and "2.8.0" or nil end }
+C_AddOns = { GetAddOnMetadata = function(addon, field) return addon == WOW_STUB.addon and field == "Version" and "2.8.1" or nil end }
 GetSpellInfo = C_Spell.GetSpellName
 
 local CVARS = { rotateMinimap = "0", minimapZoom = "0", minimapInsideZoom = "0" }
