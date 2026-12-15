@@ -55,7 +55,10 @@ A release is a push to `main` that changes `## Version:` in `authoring/SkinForev
 CurseForge as a release, with the section of the changelog for that version; then it tags the commit
 `v<version>`. A push that leaves the version as it was is checked but not uploaded. A pull request is
 checked and packaged too, never uploaded: its archive is kept with the run, under the Actions tab.
-"Run workflow" there uploads the version on `main` on demand.
+"Run workflow" there uploads the version on `main` on demand. Every pull request, and every push
+about to upload, also asks CurseForge which project an upload would go to (`tools/check_curseforge.py`,
+which writes nothing there): a token that does not work, or a wrong project number, shows before
+the merge.
 
 The upload needs the repository secret `CF_API_TOKEN`, a token from
 <https://www.curseforge.com/account/api-tokens>. Without it the run stops before the upload and says
