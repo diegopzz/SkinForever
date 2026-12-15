@@ -23,7 +23,8 @@ def ask(path, token):
     try:
         return request(path, token)
     except SystemExit as error:
-        raise SystemExit(str(error).replace(token, '(the token)'))
+        text = str(error).replace(token, '(the token)')
+        raise SystemExit(text if len(text) <= 300 else text[:300] + '...')
 
 
 def game_version(name, token):
@@ -45,7 +46,8 @@ def main(folder):
     project = os.environ.get('CF_PROJECT_ID', '').strip()
     if not token or not project:
         raise SystemExit('CF_API_TOKEN and CF_PROJECT_ID must be set')
-    found = ask('/projects/%s' % project, token)
+    # CurseForge reads a project at /mods, and takes an upload for it at /projects.
+    found = ask('/mods/%s' % project, token)
     authors = ', '.join(author.get('name') or '?' for author in found.get('authors') or [])
     print('Project %s on CurseForge: %s (%s), by %s' % (project, found.get('name'), found.get('slug'), authors))
     link = (found.get('links') or {}).get('websiteUrl')
