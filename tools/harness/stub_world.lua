@@ -149,7 +149,13 @@ function UnitPosition()
 end
 function UnitGUID(unit) local u = W.units[unit]; return u and u.guid end
 function UnitName(unit) local u = W.units[unit]; return u and u.name end
-function UnitLevel(unit) local u = W.units[unit]; return u and u.level or -1 end
+function UnitLevel(unit)
+	if unit == "player" then
+		return W.player.level or 60
+	end
+	local u = W.units[unit]
+	return u and u.level or -1
+end
 function UnitIsDeadOrGhost(unit) local u = W.units[unit]; return u and u.dead end
 
 local SKINNING = { [8613] = true, [8617] = true, [8618] = true, [10768] = true, [10769] = true }
@@ -179,13 +185,24 @@ function GetItemInfo(id)
 	WOW_STUB.itemRequests[#WOW_STUB.itemRequests + 1] = id
 	return WOW_STUB.itemNames[id]
 end
-C_AddOns = { GetAddOnMetadata = function(addon, field) return addon == WOW_STUB.addon and field == "Version" and "2.6.2" or nil end }
+C_AddOns = { GetAddOnMetadata = function(addon, field) return addon == WOW_STUB.addon and field == "Version" and "2.8.0" or nil end }
 GetSpellInfo = C_Spell.GetSpellName
 
 local CVARS = { rotateMinimap = "0", minimapZoom = "0", minimapInsideZoom = "0" }
 function GetCVar(name) return CVARS[name] end
 function GetLocale() return WOW_STUB.locale or "enUS" end
 function GetTime() return WOW_STUB.clock end
+-- In combat, and with Control held: a test sets WOW_STUB.world.inCombat or .controlDown.
+function InCombatLockdown() return W.inCombat == true end
+function IsControlKeyDown() return W.controlDown == true end
+-- With Shift held, the character's side and the spells it has learned: a test sets
+-- WOW_STUB.world.shiftDown, .player.faction and .spells.
+function IsShiftKeyDown() return W.shiftDown == true end
+function IsPlayerSpell(spellID) return (W.spells or {})[spellID] == true end
+function UnitFactionGroup() return W.player.faction end
+-- What an add-on puts into the chat box, as it gave each line.
+W.chatOpened = {}
+function ChatFrame_OpenChat(text) W.chatOpened[#W.chatOpened + 1] = text end
 -- The clock of the day, as the client names it: one fixed moment, so that a line can be checked.
 function date() return "2023-11-14 22:13" end
 -- What the game is told of an error, through the error handler an add-on may call.

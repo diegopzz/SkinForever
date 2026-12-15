@@ -2,13 +2,17 @@
 local ADDON, ns = ...
 
 local active, pool = {}, {}
-local SIZE = 14 -- the marker, as on the zone maps; the ring round it is six pixels larger
+-- The marker as large as the size setting has it, as on the zone maps; the ring round it is six
+-- pixels larger at every size.
+local function ApplySize(pin)
+	pin:SetSize(ns.IconSize(), ns.IconSize())
+end
 local ICON = "Interface\\AddOns\\" .. ADDON .. "\\assets\\skinning-marker.tga"
 local RING = "Interface\\AddOns\\" .. ADDON .. "\\assets\\tier-ring.tga"
 
 local function CreatePin()
 	local pin = CreateFrame("Button", nil, Minimap)
-	pin:SetSize(SIZE, SIZE)
+	ApplySize(pin)
 	pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
 	pin.ring = pin:CreateTexture(nil, "ARTWORK")
@@ -36,6 +40,9 @@ local function CreatePin()
 		end
 		if button == "LeftButton" then
 			ns.ShowDetails(self.spot)
+		elseif button == "RightButton" and IsShiftKeyDown and IsShiftKeyDown() then
+			-- As on the map's own icons: the place, ready to be said in chat.
+			ns.ShareSpot(self.spot)
 		else
 			ns.SetWaypoint(self.spot)
 		end
@@ -70,6 +77,7 @@ function ns.RefreshMinimapPins()
 				pin = CreatePin()
 			end
 			pin.spot = spot
+			ApplySize(pin)
 			-- As on the map: the opacity setting, and a place entirely above the skill dimmer.
 			pin:SetAlpha(spot.ring == "locked" and ns.db.iconAlpha * 0.55 or ns.db.iconAlpha)
 			local colour = ns.TIER_COLORS[spot.ring] or ns.TIER_COLORS.unknown
@@ -85,10 +93,11 @@ function ns.RefreshMinimapPins()
 	end
 end
 
--- Applies the opacity setting to the icons already on the minimap. They keep their size.
+-- Applies the size and the opacity settings to the icons already on the minimap.
 function ns.RefreshMinimapAppearance()
 	for index = 1, #active do
 		local pin = active[index]
+		ApplySize(pin)
 		pin:SetAlpha(pin.spot.ring == "locked" and ns.db.iconAlpha * 0.55 or ns.db.iconAlpha)
 	end
 end

@@ -6,13 +6,21 @@ local ADDON, ns = ...
 local L, C = ns.L, ns.C
 -- Wider than the panel was up to 2.0.0: the longest label of the key, the Spanish one for what
 -- is above the skill, ran up to the panel's edge at 252, as the client showed it.
-local WIDTH, HEIGHT, EXTRA = 264, 338, 30
-local KEY_TOP, KEY_ROW, KEY_COLUMN = 246, 264, 124 -- the key's heading, its first row, its columns
+-- No taller than this: measured in the client, what the map keeps along its bottom edge begins
+-- 389 pixels under the top of the column of buttons, four over the settings' own top. The two
+-- sliders have their names beside them, not over them, to keep the settings above it.
+local WIDTH, HEIGHT = 264, 368
+local KEY_TOP, KEY_ROW, KEY_COLUMN = 276, 294, 124 -- the key's heading, its first row, its columns
 -- The three buttons on the right of the settings are one width. "El mejor disponible" is the
 -- longest of their names, 119 pixels wide in the client's button font; in a 110-pixel button it
 -- ran past both ends.
 local BUTTON_WIDTH = 128
 local WHERE_WIDTH = 62 -- "Where?", beside the leather's name in its row
+-- The box to find a beast, a zone or a leather by name, under the switches and above the key. In
+-- a capital with a route on, its row goes to the button that opens the zone the route is in.
+local FIND_TOP, FIND_HEIGHT = -244, 22
+local FIND_WIDTH = WIDTH - 11 - 10 - WHERE_WIDTH - 4
+local SLIDER_X, SLIDER_WIDTH = 84, 132 -- a slider: right of its name, left of its value
 -- The button on the map is made as the map's other round buttons are: 32 pixels, with the ring
 -- the client draws round its tracking buttons, a dark ground and an icon that fills the ring.
 -- Measured in the client: the ring is 26 pixels across, its centre 16 and a half pixels in from
@@ -39,15 +47,6 @@ local KEY = { "light", "medium", "heavy", "thick", "rugged", "locked", "unknown"
 
 local function LeatherLabel(key)
 	return key == "auto" and L.panel.leatherAuto or L.leather[key]
-end
-
-local function Next(order, current)
-	for index = 1, #order do
-		if order[index] == current then
-			return order[index % #order + 1]
-		end
-	end
-	return order[1]
 end
 
 -- Settings are saved in steps of 0.05; show them the same way instead of as 85.00000000000001%.
@@ -91,17 +90,19 @@ local function Checkbox(parent, x, y, onClick)
 	return box
 end
 
+-- Every button of the settings takes a right click as well as a left one.
 local function Button(parent, width, height, onClick)
 	local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
 	button:SetSize(width, height)
+	button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	ns.Script(button, "OnClick", onClick)
 	return button
 end
 
 local function Slider(parent, y, low, high, onValueChanged)
 	local slider = CreateFrame("Slider", nil, parent, "OptionsSliderTemplate")
-	slider:SetPoint("TOPLEFT", 12, y)
-	slider:SetWidth(216)
+	slider:SetPoint("TOPLEFT", SLIDER_X, y)
+	slider:SetWidth(SLIDER_WIDTH)
 	slider:SetHeight(16)
 	slider:SetMinMaxValues(low, high)
 	slider:SetValueStep(0.05)
@@ -137,6 +138,23 @@ local function Toggle()
 	end
 end
 
+-- Asks for what the find box holds, as /skinf where does, and gives the keyboard back to the game.
+function ns.FindInBox()
+	if not panel then
+		return
+	end
+	local text = (panel.find:GetText() or ""):gsub("^%s+", "")
+	text = (text:gsub("%s+$", ""))
+	if text == "" then
+		ns.Print(L.find.ask)
+	else
+		ns.WhereIs(text)
+	end
+	-- In combat the client may keep an add-on's box from taking or giving up the keyboard: that
+	-- is nothing to stop the game for.
+	pcall(panel.find.ClearFocus, panel.find)
+end
+
 -- Without the library there is no stack to join. The button then stands where that stack puts
 -- its first button, just under the map's own pin button; and under GatherLite's button when that
 -- one is there, which stands just there for the same reason.
@@ -170,19 +188,22 @@ function ns.UpdatePanel()
 	panel.onlySkinnable:SetChecked(ns.db.filter == "skinnable")
 	panel.minimap:SetChecked(ns.db.minimap)
 	panel.zoomedOut:SetChecked(ns.db.zoomedOut)
+	panel.announce:SetChecked(ns.db.announce)
 	panel.routeButton:SetText(ROUTE_LABEL[ns.db.routeMode])
 	panel.leatherButton:SetText(LeatherLabel(ns.db.routeLeather))
 	panel.sizeValue:SetText(Percent(ns.db.iconScale))
 	panel.opacityValue:SetText(Percent(ns.db.iconAlpha))
 
-	-- In a capital the route belongs to the zone outside, so offer to open that zone's map.
+	-- In a capital the route belongs to the zone outside, so offer to open that zone's map. The
+	-- row of the find box is the button's while it is offered: the settings are no taller for it.
 	local exit = ns.viewedMapID and ns.CapitalExits[ns.viewedMapID]
 	local offer = exit ~= nil and ns.db.routeMode ~= "off" and ns.db.enabled
 	panel.openRoute:SetShown(offer)
+	panel.find:SetShown(not offer)
+	panel.findButton:SetShown(not offer)
 	if offer then
 		panel.openRoute:SetText(L.panel.openRoute:format(ns.ZoneDisplayName(exit[1])))
 	end
-	panel:SetHeight(offer and HEIGHT + EXTRA or HEIGHT)
 end
 
 -- What the button on the map says of the character and of the zone on the map: the skill, and
@@ -210,10 +231,15 @@ local function StatusLines()
 	return lines
 end
 
--- Opens the settings from a command, with the map they belong to.
+-- Opens the settings from a command, with the map they belong to. True once they are open; false
+-- where there is no map to open with them; "combat" in combat, where the client keeps an add-on
+-- from opening its windows.
 function ns.OpenSettings()
 	if not panel or not WorldMapFrame then
 		return false
+	end
+	if not ns.OutOfCombat() then
+		return "combat"
 	end
 	if not WorldMapFrame:IsVisible() then
 		WorldMapFrame:Show()
@@ -271,6 +297,11 @@ function ns.CreateMapPanel()
 	ns.Script(button, "OnClick", function(_, mouseButton)
 		if mouseButton == "RightButton" then
 			ns.ToggleMapIcons()
+		elseif IsControlKeyDown and IsControlKeyDown() then
+			-- As /skinf waypoint: the nearest area of the zone the character is in.
+			if not ns.WaypointToNearest() then
+				ns.Print(L.noSpot)
+			end
 		else
 			Toggle()
 		end
@@ -285,6 +316,7 @@ function ns.CreateMapPanel()
 		end
 		GameTooltip:AddLine(L.panel.toggle, 1, 1, 1, true)
 		GameTooltip:AddLine(L.panel.rightClick, 0.82, 0.82, 0.82, true)
+		GameTooltip:AddLine(L.panel.controlClick, 0.82, 0.82, 0.82, true)
 		GameTooltip:Show()
 	end)
 	ns.Script(button, "OnLeave", function(self)
@@ -341,17 +373,16 @@ function ns.CreateMapPanel()
 
 	local routeLabel = Label(frame, 11, -73)
 	routeLabel:SetText(C.gold .. L.panel.route)
-	frame.routeButton = Button(frame, BUTTON_WIDTH, 20, function()
-		ns.SetRouteMode(Next(ROUTE_ORDER, ns.db.routeMode))
+	-- A left click takes the next choice and a right click the one before, round both ends.
+	frame.routeButton = Button(frame, BUTTON_WIDTH, 20, function(_, mouseButton)
+		ns.SetRouteMode(ns.Step(ROUTE_ORDER, ns.db.routeMode, mouseButton == "RightButton"))
 	end)
 	frame.routeButton:SetPoint("TOPRIGHT", -10, -70)
 
 	frame.leatherLabel = Label(frame, 11, -97)
 	frame.leatherLabel:SetText(L.panel.leather)
-	frame.leatherButton = Button(frame, BUTTON_WIDTH, 20, function()
-		ns.db.routeLeather = Next(LEATHER_ORDER, ns.db.routeLeather)
-		ns.UpdateRoute()
-		ns.UpdatePanel()
+	frame.leatherButton = Button(frame, BUTTON_WIDTH, 20, function(_, mouseButton)
+		ns.SetLeather(ns.Step(LEATHER_ORDER, ns.db.routeLeather, mouseButton == "RightButton"))
 	end)
 	frame.leatherButton:SetPoint("TOPRIGHT", -10, -94)
 	-- "Where?" looks the chosen leather up: the zones that give it, and the best one's map. With
@@ -362,33 +393,81 @@ function ns.CreateMapPanel()
 	frame.whereButton:SetText(L.panel.where)
 	frame.whereButton:SetPoint("TOPRIGHT", frame.leatherButton, "TOPLEFT", -4, 0)
 
-	Label(frame, 11, -121):SetText(L.panel.iconSize)
-	frame.sizeValue = Value(frame, -121)
-	frame.sizeSlider = Slider(frame, -135, ns.ICON_SCALE_MIN, ns.ICON_SCALE_MAX, function(_, value)
+	-- The two sliders: their name at the left, the slider in the middle, its value at the right.
+	Label(frame, 11, -125):SetText(L.panel.iconSize)
+	frame.sizeValue = Value(frame, -125)
+	frame.sizeSlider = Slider(frame, -124, ns.ICON_SCALE_MIN, ns.ICON_SCALE_MAX, function(_, value)
 		ns.db.iconScale = math.floor(value * 20 + 0.5) / 20
 		frame.sizeValue:SetText(Percent(ns.db.iconScale))
 		ns.RefreshPinAppearance()
 	end)
 
-	Label(frame, 11, -163):SetText(L.panel.opacity)
-	frame.opacityValue = Value(frame, -163)
-	frame.opacitySlider = Slider(frame, -177, 0.3, 1, function(_, value)
+	Label(frame, 11, -153):SetText(L.panel.opacity)
+	frame.opacityValue = Value(frame, -153)
+	frame.opacitySlider = Slider(frame, -152, 0.3, 1, function(_, value)
 		ns.db.iconAlpha = math.floor(value * 20 + 0.5) / 20
 		frame.opacityValue:SetText(Percent(ns.db.iconAlpha))
 		ns.RefreshPinAppearance()
 	end)
 
-	frame.minimap = Checkbox(frame, 7, -198, function(checked)
+	frame.minimap = Checkbox(frame, 7, -172, function(checked)
 		ns.db.minimap = checked
 		ns.ApplySettings()
 	end)
 	frame.minimap.text:SetText(L.panel.minimap)
 
-	frame.zoomedOut = Checkbox(frame, 7, -220, function(checked)
+	frame.zoomedOut = Checkbox(frame, 7, -194, function(checked)
 		ns.db.zoomedOut = checked
 		ns.ApplySettings()
 	end)
 	frame.zoomedOut.text:SetText(L.panel.zoomedOut)
+
+	frame.announce = Checkbox(frame, 7, -216, function(checked)
+		ns.db.announce = checked
+	end)
+	frame.announce.text:SetText(L.panel.announce)
+
+	-- A box to write a name in, and the button that asks for it. Its own backdrop, as the
+	-- settings': a box of the client's own templates is taller here than the row it stands in.
+	frame.find = CreateFrame("EditBox", nil, frame, "BackdropTemplate")
+	frame.find:SetSize(FIND_WIDTH, FIND_HEIGHT)
+	frame.find:SetPoint("TOPLEFT", 11, FIND_TOP)
+	frame.find:SetBackdrop({
+		bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+		tile = true, tileSize = 16, edgeSize = 10,
+		insets = { left = 4, right = 4, top = 4, bottom = 4 },
+	})
+	frame.find:SetBackdropColor(0, 0, 0, 0.55)
+	frame.find:SetTextInsets(8, 8, 0, 0)
+	frame.find:SetFontObject("GameFontHighlightSmall")
+	frame.find:SetMaxLetters(60)
+	if frame.find.SetAutoFocus then
+		-- Never the keyboard's by itself: the map's own keys keep working.
+		frame.find:SetAutoFocus(false)
+	end
+	-- What to write, shown while the box is empty and has not the keyboard.
+	frame.find.instructions = frame.find:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+	frame.find.instructions:SetPoint("LEFT", 8, 0)
+	frame.find.instructions:SetTextColor(0.55, 0.55, 0.55)
+	frame.find.instructions:SetText(L.panel.findHint)
+	ns.Script(frame.find, "OnEnterPressed", function()
+		ns.FindInBox()
+	end)
+	ns.Script(frame.find, "OnEscapePressed", function(self)
+		pcall(self.ClearFocus, self)
+	end)
+	ns.Script(frame.find, "OnEditFocusGained", function(self)
+		self.instructions:Hide()
+	end)
+	ns.Script(frame.find, "OnEditFocusLost", function(self)
+		self.instructions:SetShown((self:GetText() or "") == "")
+	end)
+	frame.findButton = Button(frame, WHERE_WIDTH, FIND_HEIGHT, function()
+		ns.FindInBox()
+	end)
+	frame.findButton:SetText(L.panel.find)
+	frame.findButton:SetPoint("TOPRIGHT", -10, FIND_TOP)
 
 	-- What every control does, to the mouse over it.
 	Hint(frame.icons, L.panel.hints.icons)
@@ -400,6 +479,9 @@ function ns.CreateMapPanel()
 	Hint(frame.opacitySlider, L.panel.hints.opacity)
 	Hint(frame.minimap, L.panel.hints.minimap)
 	Hint(frame.zoomedOut, L.panel.hints.zoomedOut)
+	Hint(frame.announce, L.panel.hints.announce)
+	Hint(frame.find, L.panel.hints.find)
+	Hint(frame.findButton, L.panel.hints.find)
 
 	-- The key to the ring colours, under the switches: a ring in each colour the icons wear,
 	-- with what it stands for, in two columns.
@@ -424,13 +506,14 @@ function ns.CreateMapPanel()
 		frame.key[tier] = entry
 	end
 
-	frame.openRoute = Button(frame, 232, 22, function()
+	-- As wide as the find box and its button together, and in their row.
+	frame.openRoute = Button(frame, FIND_WIDTH + 4 + WHERE_WIDTH, FIND_HEIGHT, function()
 		local exit = ns.CapitalExits[ns.viewedMapID]
 		if exit and WorldMapFrame.SetMapID then
 			WorldMapFrame:SetMapID(exit[1])
 		end
 	end)
-	frame.openRoute:SetPoint("BOTTOM", 0, 8)
+	frame.openRoute:SetPoint("TOPLEFT", 11, FIND_TOP)
 	frame.openRoute:Hide()
 
 	frame.toggle = button
@@ -440,7 +523,7 @@ function ns.CreateMapPanel()
 	ns.Script(frame, "OnShow", function()
 		button:LockHighlight()
 		-- The switches' labels are measured now, with the font the client has loaded.
-		for _, box in ipairs({ panel.icons, panel.onlySkinnable, panel.minimap, panel.zoomedOut }) do
+		for _, box in ipairs({ panel.icons, panel.onlySkinnable, panel.minimap, panel.zoomedOut, panel.announce }) do
 			box.CoverLabel()
 		end
 	end)

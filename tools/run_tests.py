@@ -23,7 +23,8 @@ def read(path):
 
 
 def toc_entries(folder):
-    return [line.strip() for line in read(os.path.join(folder, ADDON_NAME + '.toc')).splitlines()
+    # The .toc names its files with backslashes, as the client wants them; the system here may not.
+    return [line.strip().replace('\\', '/') for line in read(os.path.join(folder, ADDON_NAME + '.toc')).splitlines()
             if line.strip() and not line.lstrip().startswith('#')]
 STRING_USE = re.compile(r'(?<![\w.])(?:ns\.)?L\.(\w+(?:\.\w+)*)')
 
@@ -111,6 +112,7 @@ def main(addon):
                     "scenarios_zoomed.lua",
                     "scenarios_skins.lua",
                     "scenarios_usable.lua",
+                    "scenarios_more.lua",
                     "scenarios_errors.lua",
                     ), True),
             ("fresh install next to the original add-on, English", "enUS", False, (

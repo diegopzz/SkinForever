@@ -10,8 +10,17 @@ local function Row(index)
 	if row then
 		return row
 	end
-	row = CreateFrame("Frame", nil, frame.rowContainer)
+	-- A button, so that a click on a beast can say where it lives.
+	row = CreateFrame("Button", nil, frame.rowContainer)
 	row:SetHeight(78)
+	row:RegisterForClicks("LeftButtonUp")
+	ns.Script(row, "OnClick", function(self)
+		if self.creature then
+			-- The window gives way to the map that the lookup opens.
+			frame:Hide()
+			ns.WhereIs(self.creature)
+		end
+	end)
 	row:SetPoint("TOPLEFT", 0, -((index - 1) * ROW_STEP))
 	row:SetPoint("TOPRIGHT", 0, -((index - 1) * ROW_STEP))
 
@@ -53,6 +62,7 @@ end
 
 local function FillRow(row, entry)
 	local creature = entry.creature
+	row.creature = creature
 	local shown = false
 	if creature.model and row.model.SetDisplayInfo then
 		-- A display ID the client cannot render throws, which is caught and shown as an icon.
@@ -165,6 +175,11 @@ local function GetFrame()
 	section:SetPoint("TOPLEFT", 22, -100)
 	section:SetText(L.creaturesHeading)
 	section:SetTextColor(1, 0.78, 0.25)
+	local clickHint = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	clickHint:SetPoint("TOPRIGHT", -36, -100)
+	clickHint:SetText(L.clickBeast)
+	f.clickHint = clickHint
+	clickHint:SetTextColor(0.82, 0.82, 0.82)
 
 	f.scrollFrame = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
 	f.scrollFrame:SetPoint("TOPLEFT", 20, -120)

@@ -24,8 +24,8 @@ Copy `authoring/SkinForever` into the Forever client's `Interface/AddOns` folder
 | Path | What it holds |
 |---|---|
 | `authoring/SkinForever` | The add-on: descriptor, data tables, source, locales, textures, libraries, README, changelog, licence and notices. |
-| `tools/harness` | A stand-in for the game client, and the 89 scenarios the add-on is run against. |
-| `tools/*.py` | The checks and the packaging; the scripts that built the data tables; the makers of the textures, the icon, the logo and the banner. |
+| `tools/harness` | A stand-in for the game client, and the 107 scenarios the add-on is run against. |
+| `tools/*.py` | The checks and the packaging; the scripts that built the data tables (`build_data.py`, and `build_trainers.py` for the trainers of Skinning); the makers of the textures, the icon, the logo and the banner. |
 | `branding` | Icon, logo, banner, and the text of the CurseForge page. |
 
 ## Check and build
@@ -37,7 +37,7 @@ The checks need Python 3 (written on 3.11) with `lupa`, the Lua 5.1 runtime the 
 Then, from the root of the repository:
 
     python -I tools/lint_lua.py authoring/SkinForever     # every file compiles as Lua 5.1, and the add-on's own rules hold
-    python -I tools/run_tests.py authoring/SkinForever    # 89 scenarios against the stand-in client
+    python -I tools/run_tests.py authoring/SkinForever    # 107 scenarios against the stand-in client
     python -I tools/package.py authoring/SkinForever dist/SkinForever-<version>.zip
 
 The checks need nothing else. The tools that make the textures and the branding need Pillow.
@@ -47,6 +47,24 @@ repository: the original Skinning Forever add-on, Skin to Win, a cMaNGOS `classi
 pfQuest. They are read from client tables exported from <https://wago.tools> as well. Each script
 says in its first lines what it takes. What the tables are built from is listed in
 `authoring/SkinForever/THIRD_PARTY_NOTICES.md`.
+
+## Release
+
+A release is a push to `main` that changes `## Version:` in `authoring/SkinForever/SkinForever.toc`.
+`.github/workflows/curseforge.yml` then runs the two checks, builds the archive and uploads it to
+CurseForge as a release, with the section of the changelog for that version; then it tags the commit
+`v<version>`. A push that leaves the version as it was is checked but not uploaded. A pull request is
+checked and packaged too, never uploaded: its archive is kept with the run, under the Actions tab.
+"Run workflow" there uploads the version on `main` on demand. Every pull request, and every push
+about to upload, also asks CurseForge whether the token works and whether the game version the .toc
+names is there (`tools/check_curseforge.py`, which writes nothing there). The number of the project
+cannot be asked about with such a token: it is the one the project's page on CurseForge shows,
+under Details.
+
+The upload needs the repository secret `CF_API_TOKEN`, a token from
+<https://www.curseforge.com/account/api-tokens>. Without it the run stops before the upload and says
+so. The game version is looked up on CurseForge by the .toc's `## Interface:` (`16001` is `1.60.1`);
+if CurseForge has no game version of that name, give its id to `CF_GAME_VERSION_ID` in the workflow.
 
 ## Licence
 

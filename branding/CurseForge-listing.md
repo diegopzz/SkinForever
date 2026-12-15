@@ -1,6 +1,8 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file to upload is `dist/SkinForever-2.6.2.zip`.
+Everything on this page is ready to copy. The file to upload is `dist/SkinForever-2.8.0.zip`. (The
+first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
+description if you want the page to show what is new.)
 
 | Field | What to enter |
 |---|---|
@@ -33,28 +35,41 @@ skin gives.
 - **What a skin gives.** From players' own loot counts: "Ruined Leather Scraps 60%, Light Leather
   40%".
 - **Hover** an icon for every creature there, its level, the skill it needs and what its skin
-  gives. **Left-click** for a window with each creature's 3D model. **Right-click** for a waypoint.
+  gives. **Left-click** for a window with each creature's 3D model; a click on a creature in it
+  says where it lives. **Right-click** for a waypoint.
 - **Routes.** A line through your zone's areas, for raising your skill or for one leather.
 - **Where does a leather come from?** `/skinf where rugged` ranks the zones that give it and opens
   the best one's map.
+- **Where does a beast live?** `/skinf where boar` lists the zones that hold beasts with that in
+  their name, the ones with the most areas first. `/skinf where Durotar` gives a zone's areas.
 - **Where do I raise my skill?** `/skinf where skill` names the zones whose beasts still teach
   you, the best first.
+- **Where do I learn the next rank?** `/skinf where trainer` says what the next rank takes and
+  lists your side's trainers, each a link to where they stand. The chat tells you by itself when
+  a rank can be learned.
+- **Find by name** in the settings: type a beast, a zone or a leather, press Enter.
+- **On entering a zone**, one line says how many areas are within your skill and what leather is
+  there.
+- **Share a place**: Shift-right-click an icon to put it in the chat box as a map link anyone can
+  click.
 - **Minimap icons**, and small dots of the same colours on the continent and world maps.
 - **English and Spanish.** Every command understands either language's words.
 
 ### Getting started
 
 1. Install, then `/reload`. The first time the add-on loads, one line in chat says where to begin.
-2. Open the world map. The add-on's round button is in the column at the map's left edge: press it
-   for the settings and for the key to the ring colours.
-3. Hover an icon for the beasts there, or type `/skinf help` for every command.
+2. Type `/skinf`: the map opens with the settings and the key to the ring colours. The add-on's
+   round button in the column at the map's left edge opens them too.
+3. Hover an icon for the beasts there, or type a name in the settings' find box, or type
+   `/skinf help` for every command.
 
 No other add-on is needed. It can be installed next to the original Skinning Forever without
 conflict, and carries that add-on's saved discoveries over the first time it loads.
 
 ### Commands
 
-`/skinf` (also `/skinforever`). English and Spanish words both work in any language.
+`/skinf` on its own opens the map and the settings; `/skinforever` is the same command. English
+and Spanish words both work in any language.
 
 | Command | Effect |
 |---|---|
@@ -74,7 +89,11 @@ conflict, and carries that add-on's saved discoveries over the first time it loa
 | `/skinf help` · `/skinf ayuda` | list the commands |
 | `/skinf map` · `/skinf mapa` | switch the world map icons on or off |
 | `/skinf where rugged` · `/skinf donde basto` | where skins give a leather or an item |
+| `/skinf where boar` · `/skinf donde jabalí` | where a beast lives |
+| `/skinf where Durotar` | a zone's areas, and how many are within your skill |
 | `/skinf where skill` · `/skinf donde habilidad` | where to raise your skill now |
+| `/skinf where trainer` · `/skinf donde instructor` | where to learn the next rank of Skinning |
+| `/skinf trainer feralas` · `/skinf entrenador feralas` | the same, in a zone |
 | `/skinf refresh` · `/skinf actualizar` | read everything in again |
 | `/skinf options` · `/skinf opciones` | open the map and the settings |
 
@@ -93,10 +112,35 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 ## Changelog for the upload
 
 ```markdown
-First release on CurseForge, at version 2.6.2.
-
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
-each skin gives, where a leather comes from, and where to raise your skill. English and Spanish.
+each skin gives, where a leather comes from, where a beast lives, and where to raise your skill.
+English and Spanish.
+
+### 2.8.0
+
+- `/skinf where trainer`: where to learn the next rank of Skinning. It says what the next rank
+  takes and lists your side's trainers, each a link that opens the map where they stand.
+- The chat says by itself, once a session, when a rank can be learned.
+- A find box in the settings: type a beast, a zone or a leather, press Enter.
+- One line on entering a zone: its areas within your skill, and the leather there. A switch in
+  the settings turns it off.
+- Shift-right-click an icon: the place goes into the chat box as a map link anyone can click.
+- After an update, one line says what is new.
+- The sliders have their names beside them; the settings stay clear of the map's bottom edge.
+
+### 2.7.0
+
+- `/skinf where <beast>`: where a beast lives. The zones that hold beasts with that in their name,
+  the ones with the most areas first, and the map of the first opened. The name is found as the
+  client shows it, with or without its accents, and a plural is tried without its ending.
+- `/skinf where <zone>`: a zone's areas, how many are within your skill, and its levels.
+- In the window an area opens into, a click on a beast says where it lives.
+- With Control held, a click on the map's button puts a waypoint on the nearest area of the zone.
+- In the settings, a right click on Route or on Leather takes the choice before.
+- `/skinf` on its own opens the map and the settings. `/skinf help` lists the commands.
+- The icon size setting reaches the minimap's icons.
+- A count of one is said in the singular: "1 creature" in an area's tooltip, "1 area" in a lookup.
+- In combat a lookup lists its zones but does not open the map; the chat says why.
 
 ### 2.6.2
 

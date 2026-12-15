@@ -294,7 +294,7 @@ TEST("find says where a leather comes from, the most of it first, and shows that
 	EQUAL(lines[1], SAID .. L.find.heading:format("Light Leather"), "a heading names what was looked for")
 	for index = 1, 8 do
 		local zone = found[index]
-		EQUAL(lines[1 + index], SAID .. L.find.line:format(index, ns.ZoneLink(zone.mapID, zone.name), math.floor(zone.percent + 0.5), levels(zone), zone.areas), "zone " .. index .. " as ranked")
+		EQUAL(lines[1 + index], SAID .. L.find.line:format(index, ns.ZoneLink(zone.mapID, zone.name), math.floor(zone.percent + 0.5), levels(zone), ns.Areas(zone.areas)), "zone " .. index .. " as ranked")
 	end
 	EQUAL(lines[10], SAID .. L.find.more:format(#found - 8), "how many more zones there are")
 	EQUAL(lines[11], SAID .. L.find.showing:format(found[1].name), "and that the best of them is shown")
@@ -316,7 +316,7 @@ TEST("find says where a leather comes from, the most of it first, and shows that
 	WOW_STUB.Slash("buscar ligero")
 	lines = said(from)
 	EQUAL(lines[1], SAID .. L.find.heading:format("Light Leather"), "the Spanish word for the tier finds the same leather")
-	EQUAL(lines[2], SAID .. L.find.line:format(1, ns.ZoneLink(found[1].mapID, found[1].name), math.floor(found[1].percent + 0.5), levels(found[1]), found[1].areas), "in the same order")
+	EQUAL(lines[2], SAID .. L.find.line:format(1, ns.ZoneLink(found[1].mapID, found[1].name), math.floor(found[1].percent + 0.5), levels(found[1]), ns.Areas(found[1].areas)), "in the same order")
 
 	local rugged = ns.FindSkins("rugged")
 	CHECK(#rugged > 0 and rugged[1].low >= 40, "Rugged Leather comes from beasts of level 40 and up")
@@ -328,7 +328,7 @@ TEST("find says where a leather comes from, the most of it first, and shows that
 	lines = said(from)
 	EQUAL(lines[1], SAID .. L.find.heading:format(L.find.several:format(15, "scale")), "the heading gives the count, not fifteen names")
 	CHECK(#lines[1] < 200, "and is short enough for a line of chat")
-	EQUAL(lines[2], SAID .. L.find.line:format(1, ns.ZoneLink(scales[1].mapID, scales[1].name), math.floor(scales[1].percent + 0.5), levels(scales[1]), scales[1].areas), "then the zones")
+	EQUAL(lines[2], SAID .. L.find.line:format(1, ns.ZoneLink(scales[1].mapID, scales[1].name), math.floor(scales[1].percent + 0.5), levels(scales[1]), ns.Areas(scales[1].areas)), "then the zones")
 	skill(before)
 end)
 
@@ -366,7 +366,7 @@ TEST("find counts elites where only they give a thing, and everything when none 
 	local lines = said(from)
 	EQUAL(lines[1], SAID .. L.find.heading:format("Devilsaur Leather"), "the heading")
 	EQUAL(lines[2], SAID .. L.find.locked, "then the line that says what had to be counted")
-	EQUAL(lines[3], SAID .. L.find.line:format(1, ns.ZoneLink(ungoro, "Un'Goro Crater"), 71, L.levelRange:format(54, 56), 6), "the zone")
+	EQUAL(lines[3], SAID .. L.find.line:format(1, ns.ZoneLink(ungoro, "Un'Goro Crater"), 71, L.levelRange:format(54, 56), ns.Areas(6)), "the zone")
 	EQUAL(lines[4], SAID .. L.find.showing:format("Un'Goro Crater"), "and that its map is shown")
 	EQUAL(#lines, 4, "nothing else")
 	EQUAL(WorldMapFrame:GetMapID(), ungoro, "the map is on Un'Goro")

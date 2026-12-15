@@ -126,7 +126,7 @@ def toc_files(folder):
             listed = []
             with open(os.path.join(folder, name), encoding='utf-8-sig') as handle:
                 for line in handle:
-                    line = line.split('#')[0].strip().replace(os.sep, '/')
+                    line = line.split('#')[0].strip().replace(BACKSLASH, '/')
                     if line:
                         listed.append(line)
             return name, listed

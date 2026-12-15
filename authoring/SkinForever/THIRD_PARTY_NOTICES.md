@@ -19,9 +19,11 @@ icons. Without that add-on this one would not exist.
   built from Wowhead's WoW Forever database (<https://www.wowhead.com>), which gathers players'
   own loot counts. Nothing of its code is included.
 - **cMaNGOS classic-db** (<https://github.com/cmangos/classic-db>), GPL-3.0: creature family,
-  level, rank and model.
+  level, rank and model; and, from its trainer tables, who teaches Skinning, what each rank asks
+  and what it costs, with each trainer's side, in `data/Trainers.lua`.
 - **pfQuest**, Copyright (c) 2017-2021 Eric Mauser / Shagu (<https://github.com/shagu/pfQuest>),
-  MIT License: spawn coordinates per zone, and the Spanish creature names.
+  MIT License: spawn coordinates per zone, the Spanish creature names, and where each trainer of
+  Skinning stands.
 - **World of Warcraft: Forever** client tables, build 1.60.1.70205 (exported with
   <https://wago.tools>): map IDs and the zone names in every client language.
 

@@ -153,8 +153,9 @@ end)
 
 TEST("the commands answer in Spanish", function()
 	local before = #WOW_STUB.chat
-	WOW_STUB.Slash("")
+	WOW_STUB.Slash("ayuda")
 	EQUAL(WOW_STUB.chat[before + 1], ns.L.help[1], "the help is the Spanish one")
+	CHECK(ns.L.loaded:find("/skinf", 1, true), "and the line on loading still points at the command")
 	CHECK(ns.L.help[1]:find("/skinf", 1, true), "naming the short command")
 	CHECK(ns.L.help[2]:find("mostrar", 1, true), "with the Spanish verbs")
 	WOW_STUB.Slash("filter all")
@@ -181,7 +182,7 @@ TEST("the lookup answers in Spanish, from a Spanish word or from the client's ow
 	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.find.heading:format(ns.L.leather.light), "a heading in Spanish, naming the leather in Spanish")
 	local zone = found[1]
 	local levels = zone.low < zone.high and ns.L.levelRange:format(zone.low, zone.high) or tostring(zone.high)
-	EQUAL(WOW_STUB.chat[from + 2], said .. ns.L.find.line:format(1, ns.ZoneLink(zone.mapID, zone.name), math.floor(zone.percent + 0.5), levels, zone.areas), "the best zone, in the Spanish line, under its Spanish name")
+	EQUAL(WOW_STUB.chat[from + 2], said .. ns.L.find.line:format(1, ns.ZoneLink(zone.mapID, zone.name), math.floor(zone.percent + 0.5), levels, ns.Areas(zone.areas)), "the best zone, in the Spanish line, under its Spanish name")
 	EQUAL(ns.ZoneNames[zone.mapID].esES, zone.name, "the zone goes by the name the client shows")
 	EQUAL(WOW_STUB.chat[#WOW_STUB.chat], said .. ns.L.find.showing:format(zone.name), "and that its map is shown")
 	EQUAL(WorldMapFrame:GetMapID(), zone.mapID, "on that zone")
@@ -277,4 +278,109 @@ TEST("zoomed out, every spot is a dot on its own continent's part of the world m
 	end
 	EQUAL(placed, total, "a dot for every spot in the world")
 	EQUAL(misplaced, 0, "each where its continent's part of the world map puts it")
+end)
+
+TEST("a beast and a zone are looked up in Spanish, with the accent or without", function()
+	W.player.skill = 300
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	local said = ns.C.accent .. ns.L.title .. ":|r "
+	local count = 0
+	for _, creature in pairs(ns.creatures) do
+		if ns.Fold(ns.CreatureName(creature)):find("jabali", 1, true) then
+			count = count + 1
+		end
+	end
+	CHECK(count > 5, "many beasts are called some sort of jabalí")
+	local from = #WOW_STUB.chat
+	WOW_STUB.Slash("donde jabali")
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.find.beasts:format(count, "jabali"), "the heading counts them, in Spanish")
+	CHECK(WOW_STUB.chat[from + 2]:find("jabalí", 1, true), "and names some of them as the client does")
+	CHECK(WOW_STUB.chat[from + 3]:find("áreas", 1, true), "and lists the zones by their areas")
+	EQUAL(ns.Areas(1), "1 área", "and one area is said in the singular, with its accent")
+	EQUAL(ns.L.creature, "1 criatura", "as one creature is in an area's tooltip")
+	local found = ns.FindBeasts("jabali")
+	CHECK(WorldMapFrame:GetMapID() == found[1].mapID, "on the zone with the most of them")
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("donde montañas")
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.find.zoneHeading:format("montañas"), "a zone is looked up with its accent")
+	CHECK(table.concat(WOW_STUB.chat, "\n", from + 1):find("Alterac", 1, true), "and found: Montañas de Alterac")
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("donde montanas")
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.find.zoneHeading:format("montanas"), "and without it")
+	CHECK(table.concat(ns.L.help, "\n"):find("jabalí", 1, true), "and the list says so, in Spanish")
+end)
+
+TEST("in Spanish: where to learn the next rank, the line on entering a zone, and the find box", function()
+	local said = ns.C.accent .. ns.L.title .. ":|r "
+	local skill, spells, faction = W.player.skill, W.spells, W.player.faction
+	ns.toldTraining = true -- the line about a rank that can be learned is looked at below
+	-- The trainers: named as the client has them, those of the character's side first.
+	W.player.faction, W.spells, W.player.skill = "Alliance", { [8615] = true, [8619] = true }, 150
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	local from = #WOW_STUB.chat
+	WOW_STUB.Slash("donde instructor")
+	local lines = {}
+	for index = from + 1, #WOW_STUB.chat do lines[#lines + 1] = WOW_STUB.chat[index] end
+	EQUAL(lines[1], said .. ns.L.find.trainerNextSkill:format(150, ns.L.rank[8619], ns.L.rank[8620], 125), "what the next rank takes, in Spanish")
+	EQUAL(lines[2], said .. ns.L.find.trainerList, "and how to read the list")
+	local mine, theirs = {}, 0
+	for _, entry in pairs(ns.Trainers) do
+		for _, place in ipairs(entry[4]) do
+			local link = ns.PlaceLink(place[1], place[2], place[3],
+				entry[2] .. ", " .. ns.L.place:format(ns.ZoneDisplayName(place[1]), place[2] * 100 + 0.5, place[3] * 100 + 0.5))
+			if entry[3] == "A" then
+				mine[link] = true
+			else
+				theirs = theirs + 1
+			end
+		end
+	end
+	local count = 0
+	for _ in pairs(mine) do count = count + 1 end
+	EQUAL(#lines, 2 + count + 1, "a line a trainer of the character's side, then the count of the others")
+	local listed = 0
+	for index = 3, #lines - 1 do
+		local link = lines[index]:sub(#said + 1):match("^%d+%. (.+)$")
+		CHECK(link ~= nil and mine[link] == true, "line " .. index .. ": a trainer of the character's side, in the client's own names")
+		CHECK(#lines[index] < 255, "line " .. index .. " fits in a line of chat")
+		listed = listed + 1
+	end
+	EQUAL(listed, count, "each of them once")
+	CHECK(table.concat(lines, "\n"):find("Tejecrín", 1, true), "one is named in Spanish, accents and all")
+	EQUAL(lines[#lines], said .. ns.L.find.trainerHidden:format(theirs), "and how many of the other side are left out")
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("entrenador Durotar")
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.find.trainerNoZone:format("Durotar"), "a zone no trainer stands in, by the Spanish word")
+
+	-- The moment a rank can be learned is said, in Spanish.
+	W.player.faction, ns.toldTraining = "Horde", nil
+	W.player.skill = 151
+	from = #WOW_STUB.chat
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.chat.canTrain:format(ns.L.rank[8620]), "and the line that a rank can be learned")
+
+	-- The line on entering a zone: from a map that has no areas, so that it is entered afresh.
+	local zone = ns.zoneIDs[1]
+	WOW_STUB.Zone(1499, 0.5, 0.5)
+	from = #WOW_STUB.chat
+	WOW_STUB.Zone(zone, 0.5, 0.5)
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.ZoneLine(zone), "one line for the zone entered")
+	CHECK(ns.ZoneLine(zone):find("áreas", 1, true), "and it speaks of áreas")
+	CHECK(#ns.ZoneLine(zone) < 255, "and it fits in a line of chat")
+
+	-- The find box, and the sliders' names left of their sliders.
+	local panel = _G.SkinForeverSettings
+	EQUAL(panel.findButton:GetText(), "Buscar", "the button says Find, in Spanish")
+	EQUAL(panel.find.instructions:GetText(), ns.L.panel.findHint, "and the box says what to write")
+	EQUAL(panel.announce.text:GetText(), ns.L.panel.announce, "the switch for the zone's line")
+	for _, name in ipairs({ ns.L.panel.iconSize, ns.L.panel.opacity }) do
+		CHECK(#name * 6 + 11 + 4 <= 84, '"' .. name .. '" fits left of its slider')
+	end
+	for _, hint in ipairs({ ns.L.panel.hints.find, ns.L.panel.hints.announce }) do
+		for line in hint:gmatch("[^\n]+") do
+			CHECK(#line <= 70, "an explanation a sentence a line: " .. line)
+		end
+	end
+	W.player.skill, W.spells, W.player.faction = skill, spells, faction
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
 end)
