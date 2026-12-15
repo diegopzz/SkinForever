@@ -6,29 +6,39 @@ When the number is not known, it asks the search what it calls the project. Noth
 CurseForge. CurseForge quotes a token back when it finds it malformed, and the log of a run is
 public: whatever it answers is passed on with the token taken out.
 
+CurseForge keeps the game versions, and takes an upload, at its address for World of Warcraft; a
+project is read, and searched for, at its address for every game.
+
 Environment: as upload_curseforge.py: CF_API_TOKEN (required), CF_PROJECT_ID (required),
 CF_GAME_VERSION_ID (optional).
 
 Usage: python -I check_curseforge.py <addon-folder>
 """
+import json
 import os
 import sys
+import urllib.error
 import urllib.parse
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from upload_curseforge import game_version_name, read_toc, request  # noqa: E402
+from upload_curseforge import game_version_name, read_toc  # noqa: E402
 
+WOW = 'https://wow.curseforge.com/api'
+CURSEFORGE = 'https://api.curseforge.com/v1'
 # World of Warcraft, and its add-ons: where the project of Skin Forever lives on CurseForge.
 GAME, CLASS = 1, 5
 
 
-def ask(path, token):
-    """What CurseForge answers, or where it stopped, with the token kept out of that."""
+def ask(base, path, token):
+    """What CurseForge answers at `base` and `path`, or where it stopped, token kept out of that."""
+    request = urllib.request.Request(base + path, headers={'X-Api-Token': token, 'Accept': 'application/json'})
     try:
-        return request(path, token)
-    except SystemExit as error:
-        text = str(error).replace(token, '(the token)')
+        with urllib.request.urlopen(request, timeout=120) as response:
+            return json.loads(response.read().decode('utf-8') or 'null')
+    except urllib.error.HTTPError as error:
+        text = ('CurseForge answered %d on %s: %s' % (error.code, path, error.read().decode('utf-8', 'replace'))).replace(token, '(the token)')
         raise SystemExit(text if len(text) <= 300 else text[:300] + '...')
 
 
@@ -46,7 +56,7 @@ def game_version(name, token):
     chosen = os.environ.get('CF_GAME_VERSION_ID', '').strip()
     if chosen:
         return int(chosen)
-    matches = [entry for entry in ask('/game/versions', token) if entry.get('name') == name]
+    matches = [entry for entry in ask(WOW, '/game/versions', token) if entry.get('name') == name]
     if not matches:
         raise SystemExit('The token works. CurseForge has no game version named %s: give the id of the right one to CF_GAME_VERSION_ID' % name)
     if len(matches) > 1:
@@ -57,7 +67,7 @@ def game_version(name, token):
 
 def called_as(title, token):
     """The projects CurseForge's search calls as the add-on is, give or take its spaces."""
-    found = ask('/mods/search?gameId=%d&classId=%d&filterText=%s&pageSize=50' % (
+    found = ask(CURSEFORGE, '/mods/search?gameId=%d&classId=%d&filterText=%s&pageSize=50&index=0' % (
         GAME, CLASS, urllib.parse.quote(title)), token)
     if isinstance(found, dict):
         found = found.get('data') or []
@@ -67,11 +77,10 @@ def called_as(title, token):
 def project(number, title, token):
     """The project CurseForge knows by `number`, or where that stops.
 
-    CurseForge reads a project at /mods, and takes an upload for it at /projects. A project can be
-    on its site before its answer to the API carries it.
+    A project can be on CurseForge's site before the answer of its API carries it.
     """
     try:
-        return ask('/mods/%s' % number, token)
+        return ask(CURSEFORGE, '/mods/%s' % number, token)
     except SystemExit as error:
         same = called_as(title, token)
         if same:
