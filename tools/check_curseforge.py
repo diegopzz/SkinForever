@@ -1,9 +1,9 @@
 """Says where an upload would go, and uploads nothing.
 
-Asks CurseForge, with the token: whether it opens the project, which project that is and what its
-latest file is; and which of CurseForge's game versions the .toc's "## Interface:" names. Nothing is
-written on CurseForge. CurseForge quotes a token back when it finds it malformed, and the log of a
-run is public: whatever it answers is passed on with the token taken out.
+Asks CurseForge, with the token: whether the token works, which project the number names and what
+its latest file is; and which of CurseForge's game versions the .toc's "## Interface:" names.
+Nothing is written on CurseForge. CurseForge quotes a token back when it finds it malformed, and
+the log of a run is public: whatever it answers is passed on with the token taken out.
 
 Environment: as upload_curseforge.py: CF_API_TOKEN (required), CF_PROJECT_ID (required),
 CF_GAME_VERSION_ID (optional).
@@ -28,28 +28,48 @@ def ask(path, token):
 
 
 def game_version(name, token):
-    """The id of the one game version CurseForge calls by `name`, or where that stops."""
+    """The id of the one game version CurseForge calls by `name`, or where that stops.
+
+    Asked first: any token that works is let to see the game versions, so a refusal here is the
+    token's and nothing else's.
+    """
     chosen = os.environ.get('CF_GAME_VERSION_ID', '').strip()
     if chosen:
         return int(chosen)
     matches = [entry for entry in ask('/game/versions', token) if entry.get('name') == name]
     if not matches:
-        raise SystemExit('CurseForge has no game version named %s: give the id of the right one to CF_GAME_VERSION_ID' % name)
+        raise SystemExit('The token works. CurseForge has no game version named %s: give the id of the right one to CF_GAME_VERSION_ID' % name)
     if len(matches) > 1:
         listed = '; '.join('id %s, type %s' % (entry.get('id'), entry.get('gameVersionTypeID')) for entry in matches)
-        raise SystemExit('Several game versions on CurseForge are named %s (%s): give the id of one to CF_GAME_VERSION_ID' % (name, listed))
+        raise SystemExit('The token works. Several game versions on CurseForge are named %s (%s): give the id of one to CF_GAME_VERSION_ID' % (name, listed))
     return matches[0]['id']
+
+
+def project(number, token):
+    """The project CurseForge knows by `number`, or where that stops.
+
+    CurseForge reads a project at /mods, and takes an upload for it at /projects.
+    """
+    try:
+        return ask('/mods/%s' % number, token)
+    except SystemExit as error:
+        raise SystemExit('The token works, but CurseForge has no project number %s for the account that made it. '
+                         'CF_PROJECT_ID in the workflow has to be the number of the Skin Forever project on CurseForge, '
+                         'and the token has to come from the account that owns that project. CurseForge answered: %s' % (number, error))
 
 
 def main(folder):
     token = os.environ.get('CF_API_TOKEN', '').strip()
-    project = os.environ.get('CF_PROJECT_ID', '').strip()
-    if not token or not project:
+    number = os.environ.get('CF_PROJECT_ID', '').strip()
+    if not token or not number:
         raise SystemExit('CF_API_TOKEN and CF_PROJECT_ID must be set')
-    # CurseForge reads a project at /mods, and takes an upload for it at /projects.
-    found = ask('/mods/%s' % project, token)
+    fields = read_toc(folder)
+    name = game_version_name(fields['Interface'])
+    version = game_version(name, token)
+    found = project(number, token)
     authors = ', '.join(author.get('name') or '?' for author in found.get('authors') or [])
-    print('Project %s on CurseForge: %s (%s), by %s' % (project, found.get('name'), found.get('slug'), authors))
+    print('The token works.')
+    print('Project %s on CurseForge: %s (%s), by %s' % (number, found.get('name'), found.get('slug'), authors))
     link = (found.get('links') or {}).get('websiteUrl')
     if link:
         print('  its page: ' + link)
@@ -58,10 +78,8 @@ def main(folder):
         print('  a latest file: %s, for %s' % (entry.get('displayName'), ', '.join(entry.get('gameVersions') or [])))
     if not files:
         print('  it has no file yet')
-    fields = read_toc(folder)
-    name = game_version_name(fields['Interface'])
-    print('The .toc names interface %s: game version %s on CurseForge, id %s.' % (fields['Interface'], name, game_version(name, token)))
-    print('The token opens the project: an upload of %s would go there, as that game version.' % fields['Version'])
+    print('The .toc names interface %s: game version %s on CurseForge, id %s.' % (fields['Interface'], name, version))
+    print('An upload of %s would go there, as that game version.' % fields['Version'])
     return 0
 
 
