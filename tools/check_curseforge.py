@@ -7,7 +7,8 @@ CurseForge. CurseForge quotes a token back when it finds it malformed, and the l
 public: whatever it answers is passed on with the token taken out.
 
 CurseForge keeps the game versions, and takes an upload, at its address for World of Warcraft; a
-project is read, and searched for, at its address for every game.
+project is read, and searched for, at its address for every game. Each takes the token under a
+header of its own.
 
 Environment: as upload_curseforge.py: CF_API_TOKEN (required), CF_PROJECT_ID (required),
 CF_GAME_VERSION_ID (optional).
@@ -27,13 +28,15 @@ from upload_curseforge import game_version_name, read_toc  # noqa: E402
 
 WOW = 'https://wow.curseforge.com/api'
 CURSEFORGE = 'https://api.curseforge.com/v1'
+# Each address takes the token under its own header.
+HEADER = {WOW: 'X-Api-Token', CURSEFORGE: 'x-api-key'}
 # World of Warcraft, and its add-ons: where the project of Skin Forever lives on CurseForge.
 GAME, CLASS = 1, 5
 
 
 def ask(base, path, token):
     """What CurseForge answers at `base` and `path`, or where it stopped, token kept out of that."""
-    request = urllib.request.Request(base + path, headers={'X-Api-Token': token, 'Accept': 'application/json'})
+    request = urllib.request.Request(base + path, headers={HEADER[base]: token, 'Accept': 'application/json'})
     try:
         with urllib.request.urlopen(request, timeout=120) as response:
             return json.loads(response.read().decode('utf-8') or 'null')
