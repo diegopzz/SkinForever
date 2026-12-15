@@ -13,7 +13,7 @@ ns.Locales.esES = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que no se muestran sus áreas: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos permanecen apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: /skinf a secas abre los ajustes, con una casilla para buscar una bestia, una zona o un cuero. /skinf donde jabalí y /skinf donde instructor responden en el chat.",
+	updated = "Actualizado a %s: las bestias que no se pueden desollar en WoW Forever, como arañas y buitres, ya no aparecen como desollables.",
 
 	skill = "Desuello",
 	level = "Nivel",

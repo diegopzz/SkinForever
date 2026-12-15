@@ -162,8 +162,8 @@ TEST("zoomed out to the world, every spot is a dot on its own continent's part o
 			apart = apart + SHOWN_IN(mapID)
 		end
 	end
-	-- Alterac Valley's 14 and Zephras Isle's 5.
-	EQUAL(apart, 19, "nineteen spots belong to spaces the world map has no part for")
+	-- Alterac Valley's 13 and Zephras Isle's 5.
+	EQUAL(apart, 18, "eighteen spots belong to spaces the world map has no part for")
 	local placed = dots()
 	EQUAL(#placed, expected, "one dot for every shown spot that the world map has a place for")
 	EQUAL(countView("zone"), 0, "no full icons on the world map")
@@ -303,6 +303,10 @@ TEST("the dots for zoomed-out maps can be switched off from the panel", function
 end)
 
 TEST("with 'show all' on, the dots of spots above the skill are dimmed; size applies to dots", function()
+	-- With a Skinning of 100, every area whose beasts stand above level 20 is above the character.
+	local before = W.player.skill
+	W.player.skill = 100
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
 	WOW_STUB.Slash("filter all")
 	OPEN_MAP(1415)
 	local expected = 0
@@ -331,6 +335,8 @@ TEST("with 'show all' on, the dots of spots above the skill are dimmed; size app
 	end
 	ns.db.iconScale = 1
 	ns.ApplySettings()
+	W.player.skill = before
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
 end)
 
 TEST("dots are reused from view to view, and a zone map gets its icons back", function()

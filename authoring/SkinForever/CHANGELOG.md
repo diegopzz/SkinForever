@@ -1,5 +1,18 @@
 # Changes
 
+## 2.8.1
+
+### Fixed
+
+- Beasts that cannot be skinned in WoW: Forever are no longer shown as skinnable. The add-on grew
+  out of a hunter's add-on, whose lists are of beasts that can be tamed: spiders, vultures and
+  buzzards, crabs, owls and hawks stood on the map where in Forever they give no leather. What can
+  be skinned there is now read creature by creature from Forever's own data: Wowhead's list of the
+  skinnable, and the skins players have on record. Of 1,138 creatures, 168 are out, 77 of them
+  spiders; 21 that the old lists lacked are in, among them six Frenzy fish and 12 creatures new in
+  Forever. 991 creatures now, in 1,612 areas across 41 zones.
+- Moonstrider, of Moonglade, has its level: 56 to 57.
+
 ## 2.8.0
 
 ### Added

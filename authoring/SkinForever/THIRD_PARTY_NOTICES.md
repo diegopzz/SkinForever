@@ -9,7 +9,8 @@ This add-on is a rewrite of **Skinning Forever** by **ELcomePiedrasVolador**
 (<https://www.curseforge.com/wow/addons/skinning-forever>), GPL-3.0-or-later. Its generated data
 tables are the source of the creature and spawn data, and `assets/skinning-marker.tga` is its
 icon with an outline added and its colours lightened, that it may stand out at the size of the map
-icons. Without that add-on this one would not exist.
+icons. Without that add-on this one would not exist. Its lists were a hunter's, of beasts that can
+be tamed: the 168 of them that cannot be skinned in WoW Forever were left out in 2.8.1.
 
 ## Data
 
@@ -18,6 +19,10 @@ icons. Without that add-on this one would not exist.
   lists, and what a skin of 969 creatures gives with how likely each result is. Its tables are
   built from Wowhead's WoW Forever database (<https://www.wowhead.com>), which gathers players'
   own loot counts. Nothing of its code is included.
+- **Wowhead**'s own list of the skinnable in WoW Forever
+  (<https://www.wowhead.com/forever/npcs?filter=10;1;0>), read on 2026-12-15: the 989 creatures
+  that can be skinned there, which every creature is checked against, and the level and zones of
+  the 21 creatures that no other source has.
 - **cMaNGOS classic-db** (<https://github.com/cmangos/classic-db>), GPL-3.0: creature family,
   level, rank and model; and, from its trainer tables, who teaches Skinning, what each rank asks
   and what it costs, with each trainer's side, in `data/Trainers.lua`.
@@ -28,7 +33,8 @@ icons. Without that add-on this one would not exist.
   <https://wago.tools>): map IDs and the zone names in every client language.
 
 Where the classic tables and Forever's disagree on a beast, the Forever tables win. A beast the
-classic tables do not know has no 3D model, and an icon stands in for it.
+classic tables do not know has no 3D model, and an icon stands in for it. Whether a beast can be
+skinned at all is Forever's own: Wowhead's list says it, and the skins on record.
 
 ## Licence texts
 

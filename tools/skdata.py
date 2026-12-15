@@ -10,6 +10,7 @@ Usage as a module:  from skdata import build ; report = build(...)
 """
 import collections
 import csv
+import json
 import math
 import os
 import re
@@ -228,12 +229,15 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
     `seed` may be a tuple from load_seed() to avoid re-parsing the source tables. `extra` may be
     what `read_extra` reads from the other sources. With it, every creature gets the spawn points
     pfQuest holds for it today, the skinnable creatures the original add-on did not list are added
-    with what the other sources know of them, and what a skin of each creature gives is kept. The
-    original's groups are cleaned first and as before, so nothing decided about them changes.
+    with what the other sources know of them, those on Wowhead's list of what can be skinned in
+    WoW Forever among them, and what a skin of each creature gives is kept. The original's groups
+    are cleaned first and as before, so nothing decided about them changes. A creature that neither
+    Wowhead's list nor a skin on record says can be skinned is then left out, with its spawn points,
+    and named in `report['unskinnable']`.
     """
     creatures, points, loc = seed or load_seed(seed_path, loc_path)
-    joined, refreshed = {}, (0, 0)
-    dropped, bands = {}, {}
+    joined, refreshed, listed = {}, (0, 0), {}
+    dropped, bands, unskinnable = {}, {}, []
     skins, items, leather = {}, {}, {}
     if extra:
         areas, parents = area_tables(extra['wago'])
@@ -242,9 +246,14 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
     if clean:
         points, dropped, bands = split_implausible(points, creatures)
     if extra:
+        fill_levels(creatures, extra['skinnable'])
         joined = join_creatures(creatures, extra['beasts'], extra['families'], extra['models'], areas)
         creatures.update(joined)
         points.update(joiner_points(joined, extra['pf'], areas, parents, zone_names))
+        listed = join_listed(creatures, extra['skinnable'], extra['families'], extra['models'], areas)
+        creatures.update(listed)
+        points.update(joiner_points(listed, extra['pf'], areas, parents, zone_names))
+        joined.update(listed)
         joiner_dropped, bands = clean_joiners(points, creatures, set(joined))
         dropped.update(joiner_dropped)
         spanish = loc.setdefault('beasts', {})
@@ -252,6 +261,18 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
             if creature_id in creatures and creature_id not in spanish:
                 spanish[creature_id] = name
         skins, items, leather = skin_tables(creatures, extra['beasts'], extra['items'])
+        # What can be skinned in WoW Forever is what Wowhead's list for it names, and what its
+        # players have a skin of on record. The original's lists have beasts of neither kind, spiders
+        # and vultures among them: they go, with their spawn points.
+        for creature_id in sorted(cid for cid in creatures if cid not in skins and cid not in extra['skinnable']):
+            creature = creatures.pop(creature_id)
+            gone = [key for key in points if key[1] == creature_id]
+            for key in gone:
+                del points[key]
+            # What was decided about its groups no longer matters: the whole creature is gone.
+            for key in [key for key in dropped if key[1] == creature_id]:
+                del dropped[key]
+            unskinnable.append((creature_id, creature['name'], creature['family'], len(gone)))
     by_zone = collections.defaultdict(lambda: collections.defaultdict(list))
     for (zone, cid), coords in points.items():
         if zone in CAPITALS:
@@ -263,7 +284,8 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
     return {
         'creatures': creatures, 'spots': spots_by_zone, 'dropped': dropped, 'bands': bands,
         'loc': loc, 'zoneMaps': zone_maps, 'shown': shown, 'points': kept_points,
-        'joined': sorted(joined), 'refreshed': refreshed,
+        'joined': sorted(joined), 'listed': sorted(listed), 'refreshed': refreshed,
+        'unskinnable': unskinnable,
         'skins': skins, 'items': items, 'leatherItems': leather,
     }
 
@@ -289,13 +311,18 @@ def summary(report):
 # ----------------------------------------------------------------------------------------------
 #
 # The original add-on listed tameable beasts, being a hunter's tool first: of what can be skinned it
-# knew one kind of creature only. Three more sources fill that out, each read as text by its path:
+# knew one kind of creature only, and it listed beasts that cannot be skinned in WoW Forever at all,
+# spiders and vultures among them. What can be skinned there is what Wowhead's own list for WoW
+# Forever names, and what its players have a skin of on record; a beast of neither kind is left out.
+# Four more sources fill the rest out, each read as text by its path:
 #   * Skin to Win's Data.lua (MIT): every skinnable creature of WoW Forever with what a skin of it
 #     gives and how likely each result is (Wowhead's database), and the creature's home zones;
+#   * Wowhead's list of the skinnable in WoW Forever (its NPC listing with the filter Skinnable,
+#     saved as JSON): which creatures can be skinned there, with their levels and zones;
 #   * pfQuest's db/units.lua (MIT): spawn points, as a share of the zone, by area;
 #   * the classic creature table in cmangos's full dump (GPL-3.0): model, level and rank.
 
-def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path):
+def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnable_path=None):
     """Everything the other sources hold, or None where a path is not given."""
     if not (pf_path and skins_path):
         return None
@@ -306,7 +333,20 @@ def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path):
         'pfLoc': pf_loc_path and pfquest.names(pf_loc_path, 'esES') or {},
         'beasts': tables['BEASTS'], 'items': tables['ITEMS'], 'families': tables['FAMILIES'],
         'models': models_path and cmangos.load(models_path) or {},
+        'skinnable': skinnable_path and load_skinnable(skinnable_path) or {},
     }
+
+
+def load_skinnable(path):
+    """Wowhead's list of what can be skinned in WoW Forever, by creature: {npc: {name, low, high, ...}}.
+
+    Saved from its NPC listing with the filter Skinnable, wowhead.com/forever/npcs?filter=10;1;0.
+    Each row is [npc, name, least level, greatest level, rank, creature type, area ids, popularity,
+    first patch, title]. A level of 9999 is the one it gives a boss the game shows as "??".
+    """
+    with open(path, encoding='utf-8') as handle:
+        rows = json.load(handle)['rows']
+    return {row[0]: {'name': row[1], 'low': row[2], 'high': row[3], 'rank': row[4], 'areas': row[6]} for row in rows}
 
 
 def area_tables(wago_dir):
@@ -381,6 +421,44 @@ def join_creatures(creatures, beasts, families, models, areas):
         joined[npc] = {
             'id': npc, 'name': name, 'family': family or None,
             'zones': sorted({areas[area] for area in (zone_ids or {}).values() if area in areas}),
+            'level': level, 'model': model.get('model') or 0, 'flags': flags,
+        }
+    return joined
+
+
+def fill_levels(creatures, skinnable):
+    """Gives the creatures whose level no source gave the one Wowhead's list has for them."""
+    for creature_id, creature in creatures.items():
+        listed = skinnable.get(creature_id)
+        low, high = (listed['low'], listed['high']) if listed else (0, 0)
+        if listed and not creature['level'] and 0 < low < NO_LEVEL and 0 < high < NO_LEVEL:
+            creature['level'] = (min(low, high), max(low, high))
+
+
+def join_listed(creatures, skinnable, families, models, areas):
+    """The creatures on Wowhead's list of the skinnable in WoW Forever that nothing has added yet,
+    as records like the original's: name, level and zones are Wowhead's; model, rank and family are
+    the creature table's where it has the creature."""
+    joined = {}
+    for npc, listed in sorted(skinnable.items()):
+        if npc in creatures:
+            continue
+        model = models.get(npc) or {}
+        rank = model['rank'] if model.get('rank') is not None else listed['rank']
+        flags = 0
+        if rank in RANK_RARE:
+            flags |= FLAG_RARE
+        if rank in RANK_ELITE:
+            flags |= FLAG_ELITE
+        # A boss's level the list does not give is the creature table's, where it has the creature.
+        # The list gives one creature its levels the wrong way round.
+        low, high = listed['low'], listed['high']
+        level = (min(low, high), max(low, high)) if 0 < low < NO_LEVEL and 0 < high < NO_LEVEL else None
+        if level is None and model.get('low'):
+            level = (model['low'], model['high'])
+        joined[npc] = {
+            'id': npc, 'name': listed['name'], 'family': families.get(model.get('family') or 0) or None,
+            'zones': sorted({areas[area] for area in listed['areas'] if area in areas}),
             'level': level, 'model': model.get('model') or 0, 'flags': flags,
         }
     return joined

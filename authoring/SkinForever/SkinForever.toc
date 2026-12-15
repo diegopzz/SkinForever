@@ -4,7 +4,7 @@
 ## Title-esES: Skin Forever
 ## Notes-esES: Áreas de desuello en el mapa y el minimapa: lo que da cada desuelle, de dónde sale un cuero, dónde subir tu habilidad y dónde aprender el siguiente rango.
 ## Author: Skin Forever contributors
-## Version: 2.8.0
+## Version: 2.8.1
 ## Category: Map
 ## IconTexture: Interface\AddOns\SkinForever\assets\icon.tga
 ## X-License: GPL-3.0-or-later

@@ -1,11 +1,14 @@
 """Emits the add-on's Lua data files from the original add-on's tables and the client map tables.
 
 Usage: python -I build_data.py <original-addon-folder> <wago-dir> <addon-output-folder> <client-build>
-       [optional: <pfquest-units.lua> <pfquest-esES-units.lua> <skin-to-win-Data.lua> <cmangos-full.sql.gz>]
+       [optional: <pfquest-units.lua> <pfquest-esES-units.lua> <skin-to-win-Data.lua> <cmangos-full.sql.gz>
+                  [<wowhead-skinnable.json>]]
 
-With the last four, all or none: the skinnable creatures the original add-on did not list are
-added, every creature gets the spawn points pfQuest holds for it today, and data/Skins.lua is
-written with what a skin of each creature gives.
+With the first four, all or none: the skinnable creatures the original add-on did not list are
+added, every creature gets the spawn points pfQuest holds for it today, data/Skins.lua is written
+with what a skin of each creature gives, and the creatures of the original's lists that WoW Forever
+has no skin of on record are left out. With the fifth as well, what can be skinned in WoW Forever
+is Wowhead's own list of it: the creatures on that list that nothing else added are added too.
 
 <wago-dir> holds UiMapAssignment.csv and AreaTable.<locale>.csv exported from wago.tools for
 <client-build> (for example 1.60.1.70205).
@@ -13,6 +16,7 @@ written with what a skin of each creature gives.
 Writes <addon-output-folder>/data/{Creatures,Spots,Zones}.lua and prints what it did,
 including every spawn group the cleaning step removed.
 """
+import collections
 import os
 import re
 import sys
@@ -178,7 +182,7 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
     version = source_version(addon)
     zone_maps = skdata.load_zone_maps(wago_dir, LOCALES)
     names = skdata.zone_name_map(zone_maps)
-    extra = skdata.read_extra(wago_dir, *extra_paths) if len(extra_paths) == 4 else None
+    extra = skdata.read_extra(wago_dir, *extra_paths) if len(extra_paths) in (4, 5) else None
     SOURCES = SOURCES_TEXT if extra else ''
     report = skdata.build(os.path.join(addon, 'data', 'HunterSeed.lua'),
                           os.path.join(addon, 'data', 'HunterSeed_esES.lua'), zone_maps, extra=extra)
@@ -211,8 +215,15 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
     if extra:
         placed = [cid for cid in report['joined'] if cid in report['shown']]
         print('joined: %d more creatures known to be skinnable, %d of them placed on the map' % (len(report['joined']), len(placed)))
+        if report.get('listed'):
+            print("from Wowhead's list of the skinnable in WoW Forever: %d more creatures, %d of them placed on the map" % (
+                len(report['listed']), sum(1 for cid in report['listed'] if cid in report['shown'])))
         print('spawn points refreshed from pfQuest: %d groups grew by %d points' % report['refreshed'])
         print('what a skin gives: %d creatures, %d items' % (len(report['skins']), len(report['items'])))
+        families = collections.Counter(family or 'no family' for _, _, family, _ in report['unskinnable'])
+        if families:
+            print('left out: %d beasts the original listed, of which WoW Forever has no skin on record: %s' % (
+                len(report['unskinnable']), ', '.join('%s %d' % pair for pair in families.most_common())))
     if skipped_capitals:
         print('WARNING: no map ID for capitals: %s' % ', '.join(skipped_capitals))
     for name, (size, count) in sizes.items():
@@ -221,4 +232,4 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
 
 
 if __name__ == '__main__':
-    sys.exit(main(*sys.argv[1:9]))
+    sys.exit(main(*sys.argv[1:10]))
