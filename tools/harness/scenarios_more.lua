@@ -1,5 +1,6 @@
--- What 2.8.0 adds: the find box in the settings, the line said on entering a zone, where to learn
--- the next rank of Skinning, and sharing a place.
+-- What 2.8.0 adds: the line said on entering a zone, where to learn the next rank of Skinning,
+-- and sharing a place. Its find box went in 2.9.0 with the panel it stood in: a name is looked up
+-- with /skinf where, which is what the box did.
 local W, ns = WOW_STUB.world, NS
 local L = ns.L
 
@@ -45,67 +46,30 @@ local function Leathers(mapID)
 	return #names > 0 and ": " .. table.concat(names, ", ") or ""
 end
 
-TEST("the find box in the settings looks a name up as /skinf where does, and gives the keyboard back", function()
+TEST("a name is looked up with /skinf where as it was written, without the spaces round it", function()
 	local before = skill(300)
-	local panel = PANEL()
-	local box = panel.find
-	EQUAL(box.autoFocus, false, "the box never takes the keyboard by itself")
-	EQUAL(box.maxLetters, 60, "and takes no more letters than a line of chat has room for")
-	CHECK(box.instructions:IsShown(), "and says what to write while it is empty")
-	EQUAL(box.instructions:GetText(), L.panel.findHint, "a beast, a zone or a leather")
-	EQUAL(panel.findButton:GetText(), L.panel.find, "the button beside it is named for what it does")
-
-	-- A name with spaces round it, asked for by Enter: what the command prints for the name alone.
-	box:SetText("  boar  ")
-	box:SetFocus()
 	WorldMapFrame:Hide()
 	local from = #WOW_STUB.chat
-	WOW_STUB.Run(box, "OnEnterPressed")
-	local byBox = said(from)
-	CHECK(#byBox >= 3, "the lookup answered")
-	CHECK(not box:HasFocus(), "and the keyboard is back with the game")
-	EQUAL(box:GetText(), "  boar  ", "what was written is left as it was, to be changed")
+	WOW_STUB.Slash("where   boar  ")
+	local withSpaces = said(from)
+	CHECK(#withSpaces >= 3, "the lookup answered")
 	WorldMapFrame:Hide()
 	from = #WOW_STUB.chat
 	WOW_STUB.Slash("where boar")
-	local byCommand = said(from)
-	EQUAL(#byBox, #byCommand, "as many lines as the command prints for that name")
-	for index = 1, #byBox do
-		EQUAL(byBox[index], byCommand[index], "line " .. index .. ": the same as the command's")
+	local plain = said(from)
+	EQUAL(#withSpaces, #plain, "as many lines as without the spaces")
+	for index = 1, #withSpaces do
+		EQUAL(withSpaces[index], plain[index], "line " .. index .. ": the same")
 	end
-
-	box:SetText("   ")
 	from = #WOW_STUB.chat
-	WOW_STUB.Run(box, "OnEnterPressed")
-	EQUAL(#said(from), 1, "nothing but spaces written: one line")
+	WOW_STUB.Slash("where   ")
+	EQUAL(#said(from), 1, "nothing but spaces after where: one line")
 	EQUAL(said(from)[1], SAID .. L.find.ask, "saying what can be looked up")
-
-	box:SetText("Durotar")
-	WOW_STUB.Run(box, "OnEditFocusLost")
-	CHECK(not box.instructions:IsShown(), "the what-to-write is gone once something is written")
-	box:SetText("")
-	WOW_STUB.Run(box, "OnEditFocusLost")
-	CHECK(box.instructions:IsShown(), "and back when the box is emptied")
-	box:SetText("Durotar")
-	from = #WOW_STUB.chat
-	WOW_STUB.Run(panel.findButton, "OnClick")
-	EQUAL(said(from)[1], SAID .. L.find.zoneHeading:format("Durotar"), "the button beside the box asks for what the box holds, as it was written")
-
-	WOW_STUB.Run(box, "OnEnter")
-	local explained = false
-	for _, line in ipairs(GameTooltip.lines) do
-		if line[1] == L.panel.hints.find then
-			explained = true
-		end
-	end
-	CHECK(explained, "the box explains itself to the mouse")
-	WOW_STUB.Run(box, "OnLeave")
 	skill(before)
 end)
 
 TEST("entering a zone says in chat its areas within the skill and the leather there, once, and nothing where there are none", function()
 	local before = skill(300)
-	local panel = PANEL()
 	-- From a map that has no areas, so that every zone below is entered afresh.
 	WOW_STUB.Zone(2600, 0.5, 0.5)
 	-- Two zones with areas: the first with many, and the next one.
@@ -122,7 +86,7 @@ TEST("entering a zone says in chat its areas within the skill and the leather th
 	end
 	CHECK(first ~= nil and second ~= nil, "two zones with areas")
 	EQUAL(ns.db.announce, true, "on unless switched off")
-	EQUAL(panel.announce:GetChecked(), true, "and the switch says so")
+	EQUAL(WOW_STUB.options.settings[ns.OPTION.announce].read(), true, "and the settings page's switch says so")
 
 	local from = #WOW_STUB.chat
 	WOW_STUB.Zone(first, 0.5, 0.5)
@@ -154,14 +118,13 @@ TEST("entering a zone says in chat its areas within the skill and the leather th
 	EQUAL(said(from)[1], SAID .. ns.ZoneLine(second), "that zone's own line")
 	CHECK(said(from)[1] ~= lines[1], "its own, not the one before")
 
-	panel.announce:SetChecked(false)
-	WOW_STUB.Run(panel.announce, "OnClick")
+	-- The switch on the settings page, as the command has none of its own.
+	SET_OPTION("announce", false)
 	EQUAL(ns.db.announce, false, "the switch is saved")
 	from = #WOW_STUB.chat
 	WOW_STUB.Zone(first, 0.5, 0.5)
 	EQUAL(#said(from), 0, "nothing with the switch off")
-	panel.announce:SetChecked(true)
-	WOW_STUB.Run(panel.announce, "OnClick")
+	SET_OPTION("announce", true)
 	EQUAL(ns.db.announce, true, "and back on")
 
 	skill(nil)

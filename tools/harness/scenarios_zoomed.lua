@@ -284,20 +284,17 @@ TEST("the world map is read aright however the client reports it", function()
 	end
 end)
 
-TEST("the dots for zoomed-out maps can be switched off from the panel", function()
-	local panel = PANEL()
+TEST("the dots for zoomed-out maps can be switched off from the settings page", function()
 	OPEN_MAP(1414)
 	CHECK(#dots() > 0, "dots on the continent map")
-	panel.zoomedOut:SetChecked(false)
-	WOW_STUB.Run(panel.zoomedOut, "OnClick")
+	SET_OPTION("zoomedOut", false)
 	EQUAL(ns.db.zoomedOut, false, "the setting is off")
 	EQUAL(#dots(), 0, "no dots on the continent map")
 	OPEN_MAP(947)
 	EQUAL(#dots(), 0, "and none on the world map")
 	OPEN_MAP(ns.zoneIDs[1])
 	CHECK(countView("zone") > 0, "a zone map still has its icons")
-	panel.zoomedOut:SetChecked(true)
-	WOW_STUB.Run(panel.zoomedOut, "OnClick")
+	SET_OPTION("zoomedOut", true)
 	OPEN_MAP(1414)
 	CHECK(#dots() > 0, "and they are back")
 end)
@@ -355,20 +352,19 @@ TEST("dots are reused from view to view, and a zone map gets its icons back", fu
 	EQUAL(#dots() - countView("zone"), 0, "and no dot is left over")
 end)
 
-TEST("the add-on's round button stands in the map's column of them, and the settings open beside it", function()
-	local panel = PANEL()
-	-- The map opened afresh: the settings closed, whatever the tests before left open.
+TEST("the add-on's round button stands in the map's column of them, and opens the game's options", function()
+	local button = MAP_BUTTON()
+	-- The map opened afresh.
 	WorldMapFrame:Hide()
 	OPEN_MAP(ns.zoneIDs[1])
-	CHECK(panel.toggle:IsVisible(), "the button is on the map")
-	CHECK(not panel:IsShown(), "and the settings are not: nothing else is on the map")
+	CHECK(button:IsVisible(), "the button is on the map")
 
 	-- A member of the stack the other add-ons' round buttons stand in, after them: the map's own
 	-- pin button, one from another add-on, then this one, a button's height apart.
 	local stack = LibStub("Krowi_WorldMapButtons-1.4")
-	EQUAL(stack.Buttons[#stack.Buttons], panel.toggle, "the last of the stack")
+	EQUAL(stack.Buttons[#stack.Buttons], button, "the last of the stack")
 	EQUAL(#stack.Buttons, 3, "after the map's pin button and another add-on's")
-	local point, relativeTo, relativePoint, x, y = panel.toggle:GetPoint(1)
+	local point, relativeTo, relativePoint, x, y = button:GetPoint(1)
 	EQUAL(point, "TOPLEFT", "by its top left corner")
 	EQUAL(relativeTo, WorldMapFrame:GetCanvasContainer(), "on the map's canvas")
 	EQUAL(relativePoint, "TOPLEFT", "at the map's top left corner")
@@ -380,26 +376,26 @@ TEST("the add-on's round button stands in the map's column of them, and the sett
 	EQUAL(#ns.db.errors, errors, "without an error")
 
 	-- Measured in the client, where the other round buttons stand beside it.
-	EQUAL(panel.toggle:GetWidth(), 32, "32 pixels across")
-	EQUAL(panel.toggle:GetHeight(), 32, "and down")
+	EQUAL(button:GetWidth(), 32, "32 pixels across")
+	EQUAL(button:GetHeight(), 32, "and down")
 	local function placed(region, width, height, px, py, what)
 		EQUAL(region:GetWidth(), width, what .. ": width")
 		EQUAL(region:GetHeight(), height, what .. ": height")
 		local _, parent, _, ox, oy = region:GetPoint(1)
-		EQUAL(parent, panel.toggle, what .. ": on the button")
+		EQUAL(parent, button, what .. ": on the button")
 		EQUAL(ox, px, what .. ": from its left")
 		EQUAL(oy, py, what .. ": from its top")
 	end
-	placed(panel.toggle.rim, 54, 54, 0, 0, "the ring")
-	EQUAL(panel.toggle.rim:GetTexture(), 136430, "the ring the client draws round its tracking buttons")
-	placed(panel.toggle.ground, 20, 20, 7, -6, "the dark ground")
-	EQUAL(panel.toggle.ground:GetTexture(), 136467, "the minimap's own")
-	placed(panel.toggle.icon, 20, 20, 7, -6, "the icon, as wide as the ring's opening")
-	EQUAL(panel.toggle.icon:GetTexture(), C_Spell.GetSpellTexture(8613), "the client's own icon for Skinning")
-	EQUAL(panel.toggle:GetHighlightTexture(), 136477, "and the minimap buttons' shine under the mouse")
-	EQUAL(panel.toggle.highlightMode, "ADD", "added to what is drawn, as Questie's is")
-	EQUAL(panel.toggle:GetFrameLevel(), 9000, "above every pin on the map")
-	EQUAL(panel.toggle.clicks[1], "LeftButtonUp", "it takes a left click")
+	placed(button.rim, 54, 54, 0, 0, "the ring")
+	EQUAL(button.rim:GetTexture(), 136430, "the ring the client draws round its tracking buttons")
+	placed(button.ground, 20, 20, 7, -6, "the dark ground")
+	EQUAL(button.ground:GetTexture(), 136467, "the minimap's own")
+	placed(button.icon, 20, 20, 7, -6, "the icon, as wide as the ring's opening")
+	EQUAL(button.icon:GetTexture(), C_Spell.GetSpellTexture(8613), "the client's own icon for Skinning")
+	EQUAL(button:GetHighlightTexture(), 136477, "and the minimap buttons' shine under the mouse")
+	EQUAL(button.highlightMode, "ADD", "added to what is drawn, as Questie's is")
+	EQUAL(button:GetFrameLevel(), 9000, "above every pin on the map")
+	EQUAL(button.clicks[1], "LeftButtonUp", "it takes a left click")
 
 	-- Where the client names no icon for the spell, the button wears a wolf pelt.
 	local named = C_Spell.GetSpellTexture
@@ -419,115 +415,55 @@ TEST("the add-on's round button stands in the map's column of them, and the sett
 		CHECK(type(path) == "string" and #path > 0, what .. ": a path")
 		CHECK(not path:find(BS .. BS, 1, true) and not path:find("/", 1, true), what .. ": single separators, not " .. tostring(path))
 	end
-	loads("the button's icon", panel.toggle.icon:GetTexture())
+	loads("the button's icon", button.icon:GetTexture())
 	loads("the wolf pelt", pelt)
-	loads("the settings' background", panel.backdrop.bgFile)
-	loads("the settings' border", panel.backdrop.edgeFile)
-	loads("the key's ring", panel.key.light.swatch:GetTexture())
 
 	-- Hovering it says what it is and what it does, under it, as the column's other buttons do.
-	WOW_STUB.Run(panel.toggle, "OnEnter")
+	WOW_STUB.Run(button, "OnEnter")
 	EQUAL(GameTooltip.anchor, "ANCHOR_NONE", "placed by hand")
 	local tpoint, tto, tcorner, tdx, tdy = GameTooltip:GetPoint(1)
 	EQUAL(tpoint, "TOPRIGHT", "the tooltip by its top right corner")
-	EQUAL(tto, panel.toggle, "on the button")
+	EQUAL(tto, button, "on the button")
 	EQUAL(tcorner, "BOTTOMRIGHT", "by the button's lower right corner")
 	EQUAL(tdx + tdy, 0, "right under it")
 	EQUAL(GameTooltip.lines[1][1], ns.L.title, "named after the add-on")
 	local whatItDoes = nil
 	for _, line in ipairs(GameTooltip.lines) do
-		if line[1] == ns.L.panel.toggle then
+		if line[1] == ns.L.button.click then
 			whatItDoes = true
 		end
 	end
 	CHECK(whatItDoes, "and it says what it does")
-	EQUAL(GameTooltip.lines[2][1], ns.L.panel.yourSkill:format(ns.skill), "after the character's skill, and the zone before that")
-	WOW_STUB.Run(panel.toggle, "OnLeave")
+	EQUAL(GameTooltip.lines[2][1], ns.L.button.yourSkill:format(ns.skill), "after the character's skill, and the zone before that")
+	WOW_STUB.Run(button, "OnLeave")
 	EQUAL(GameTooltip:IsShown(), false, "and gone with the mouse")
 
-	-- The settings open at the top of the map, right of the column: not dragged, not placed by hand.
-	local spoint, on, corner, dx, dy = panel:GetPoint(1)
-	EQUAL(spoint, "TOPLEFT", "the settings by their top left corner")
-	EQUAL(on, WorldMapFrame:GetCanvasContainer(), "on the map, where the column begins")
-	EQUAL(corner, "TOPLEFT", "at its top left corner")
-	EQUAL(dx, 43, "right of the column: a button's width and a gap in")
-	EQUAL(dy, -4, "just under the top of the map's own pin button")
-	EQUAL(panel:GetNumPoints(), 1, "and anchored nowhere else")
-	-- Measured in the client, in the map window as it was: the box it keeps along its bottom edge
-	-- begins 389 pixels under the column's top. The settings end above it, key and all.
-	CHECK(-dy + panel:GetHeight() <= 389, "the key clears what the map keeps along its bottom edge")
-	EQUAL(panel:GetParent(), WorldMapFrame, "on the map")
-	EQUAL(panel:GetHeight(), 368, "as tall as their switches, the find box and the key together, and no taller")
-	-- The find box and its button share a row over the key, and fill its width with the margins
-	-- the rest of the settings keep.
-	local _, boxIn, _, boxX, boxY = panel.find:GetPoint(1)
-	EQUAL(boxIn, panel, "the find box inside the settings")
-	EQUAL(boxX, 11, "at the settings' left margin")
-	CHECK(boxY <= -216 and boxY - panel.find:GetHeight() >= -276, "in a row between the last switch and the key's heading")
-	EQUAL(panel.find:GetWidth() + panel.findButton:GetWidth() + 11 + 4 + 10, panel:GetWidth(), "the box and its button fill the row")
-	EQUAL(panel.find:GetHeight(), panel.findButton:GetHeight(), "and are of a height")
-	EQUAL(select(1, panel.findButton:GetPoint(1)), "TOPRIGHT", "the button at the right end of the row")
-	EQUAL(select(5, panel.findButton:GetPoint(1)), boxY, "level with the box")
-	-- A slider's name stands left of its slider, and its value right of it: neither over it.
-	for _, pair in ipairs({ { panel.sizeSlider, ns.L.panel.iconSize, panel.sizeValue }, { panel.opacitySlider, ns.L.panel.opacity, panel.opacityValue } }) do
-		local slider, name, value = pair[1], pair[2], pair[3]
-		local _, _, _, sliderX, sliderY = slider:GetPoint(1)
-		CHECK(sliderX >= 84 and sliderX + slider:GetWidth() <= 216, "the slider keeps to the middle of its row")
-		EQUAL(select(5, value:GetPoint(1)), sliderY - 1, "its value level with it, at the right")
-		local label = nil
-		for _, region in ipairs(panel.regions) do
-			if region.GetText and region:GetText() == name then
-				label = region
+	-- Pressing it asks the client's options for the add-on's page, and puts nothing on the map:
+	-- no panel, no legend, nothing lit.
+	local asked = WOW_STUB.options.opened
+	WOW_STUB.Run(button, "OnClick")
+	EQUAL(WOW_STUB.options.opened, asked + 2, "pressing the button asks for the add-on's page")
+	EQUAL(WOW_STUB.options.lastOpened, WOW_STUB.options.addonCategory.ID, "and for no other")
+	CHECK(button:IsVisible(), "and leaves the button where it is")
+	EQUAL(button.locked, nil, "with nothing lit: nothing of the add-on's is open on the map")
+	local drawn = 0
+	for _, frame in ipairs(WOW_STUB.frames) do
+		local node = frame.parent
+		while node do
+			if node == WorldMapFrame then
+				-- The map's own frames, the stack's buttons and the pins are all that stand on it.
+				if frame.backdrop or frame.key or frame.find then
+					drawn = drawn + 1
+				end
+				break
 			end
+			node = node.parent
 		end
-		CHECK(label ~= nil, "the slider's name is written: " .. name)
-		CHECK(label and select(5, label:GetPoint(1)) == sliderY - 1, "level with it, at the left")
-		CHECK(label and 11 + label:GetStringWidth() + 4 <= sliderX, "and clear of it: " .. name)
 	end
-	CHECK(panel.keyTitle:GetText():find(ns.L.panel.key, 1, true), "the key has its heading")
-	local entries = 0
-	for tier, colour in pairs(ns.TIER_COLORS) do
-		local entry = panel.key[tier]
-		CHECK(entry ~= nil, "the key has an entry for " .. tier)
-		local r, g, b = entry.swatch:GetVertexColor()
-		EQUAL(r, colour[1], "the swatch of " .. tier .. " has the ring's colour")
-		EQUAL(g, colour[2], "green of " .. tier)
-		EQUAL(b, colour[3], "blue of " .. tier)
-		EQUAL(entry.text:GetText(), ns.L.ringLegend[tier], "and the label for " .. tier)
-		local _, parent, _, ex, ey = entry:GetPoint(1)
-		EQUAL(parent, panel, "inside the settings themselves")
-		CHECK(ex >= 0 and ex + entry:GetWidth() <= panel:GetWidth(), "the entry for " .. tier .. " fits the width")
-		CHECK(ey <= -246 and ey - entry:GetHeight() >= -panel:GetHeight(), "the entry for " .. tier .. " sits under the switches")
-		-- Measured in the client, in its small font: "Supera tu habilidad" is 94 pixels wide.
-		CHECK(entry:GetWidth() - 17 >= 96, "room for the longest label")
-		entries = entries + 1
-	end
-	EQUAL(entries, 7, "five leathers and two other rings")
-
-	WOW_STUB.Run(panel.toggle, "OnClick")
-	CHECK(panel:IsVisible(), "pressing the button opens the settings")
-	CHECK(panel.toggle:IsVisible(), "and leaves the button where it is")
-	CHECK(panel.toggle.locked == true, "the button stays lit while they are open")
-	WOW_STUB.Run(panel.toggle, "OnClick")
-	CHECK(not panel:IsShown(), "pressing it again closes them")
-	CHECK(panel.toggle.locked == false, "and it goes dark again")
-	WOW_STUB.Run(panel.toggle, "OnClick")
-	WOW_STUB.Run(panel.close, "OnClick")
-	CHECK(not panel:IsShown(), "so does the close cross of the settings")
-	CHECK(panel.toggle.locked == false, "dark again by that way too")
-	WOW_STUB.Run(panel.toggle, "OnClick")
-	CHECK(panel:IsVisible(), "opened once more")
-	panel.zoomedOut:SetChecked(false)
-	WOW_STUB.Run(panel.zoomedOut, "OnClick")
-	EQUAL(ns.db.zoomedOut, false, "a switch in the settings changes its setting")
-	panel.zoomedOut:SetChecked(true)
-	WOW_STUB.Run(panel.zoomedOut, "OnClick")
-	EQUAL(ns.db.zoomedOut, true, "and back")
+	EQUAL(drawn, 0, "and nothing of the settings is drawn on the map")
 	WorldMapFrame:Hide()
-	CHECK(not panel:IsShown(), "closing the map closes the settings")
-	CHECK(panel.toggle.locked == false, "and puts the button's light out")
 	OPEN_MAP(ns.zoneIDs[1])
-	CHECK(panel.toggle:IsVisible() and not panel:IsShown(), "and the map coming back brings the button alone")
+	CHECK(button:IsVisible(), "and the map coming back brings the button")
 end)
 
 TEST("with the client's own world map, the numbers read from it are the map library's own", function()

@@ -66,12 +66,18 @@ ns.CHOICES = {
 -- ---------------------------------------------------------------------------------------------
 -- strings
 -- ---------------------------------------------------------------------------------------------
+-- A table for every language the client can be in. Each falls back on English, string by string;
+-- a language with no table of its own gets the nearest one first, as the Mexican Spanish client
+-- gets the Spanish one.
+local NEAREST = { esMX = "esES" }
 local locales = ns.Locales or { enUS = {} }
 local english = locales.enUS
-if locales.esES then
-	setmetatable(locales.esES, { __index = english })
+for locale, strings in pairs(locales) do
+	if locale ~= "enUS" then
+		setmetatable(strings, { __index = locales[NEAREST[locale] or ""] or english })
+	end
 end
-local active = locales[ns.Locale] or (ns.Locale:match("^es") and locales.esES) or english
+local active = locales[ns.Locale] or locales[NEAREST[ns.Locale] or ""] or english
 for key, value in pairs(english) do
 	if type(value) == "table" and type(active[key]) == "table" then
 		if active[key] ~= value then
@@ -82,7 +88,7 @@ end
 -- The English tables are not chained to themselves: a missing string is then simply nil,
 -- instead of a lookup that never ends.
 if active ~= english then
-	setmetatable(active, { __index = english })
+	setmetatable(active, { __index = locales[NEAREST[ns.Locale] or ""] or english })
 end
 ns.L = active
 

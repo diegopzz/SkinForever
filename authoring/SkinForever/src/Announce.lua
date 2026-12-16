@@ -23,7 +23,7 @@ local function Leathers(zone)
 	local names = {}
 	for _, tier in ipairs(ns.TIERS) do
 		if set[tier] then
-			names[#names + 1] = L.leather[tier]
+			names[#names + 1] = ns.LeatherName(tier)
 		end
 	end
 	return table.concat(names, ", ")

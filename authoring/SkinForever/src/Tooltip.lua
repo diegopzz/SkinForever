@@ -22,7 +22,7 @@ local function Append(tooltip, data)
 	tooltip:AddLine(C.accent .. L.title .. "|r")
 	tooltip:AddDoubleLine(L.level, ns.LevelText(creature), 1, 0.82, 0.24, 1, 1, 1)
 	if creature.required then
-		tooltip:AddDoubleLine(L.skill, tostring(creature.required), 1, 0.82, 0.24, 1, 1, 1)
+		tooltip:AddDoubleLine(ns.SkillName(), tostring(creature.required), 1, 0.82, 0.24, 1, 1, 1)
 		tooltip:AddDoubleLine(L.material, ns.SkinText(creature, 3), 1, 0.82, 0.24, 1, 0.83, 0.42)
 	end
 	tooltip:AddLine(ns.StatusText(creature, ns.skill))

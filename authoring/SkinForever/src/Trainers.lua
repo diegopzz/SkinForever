@@ -64,22 +64,32 @@ local function Called(mapID, key)
 	return false
 end
 
+-- A trainer's name as the character reads it: as the names of this language have it, by the
+-- trainer's number in the data; on a Spanish client, as the data has it in Spanish; and else in
+-- English.
+function ns.TrainerName(npcID, entry)
+	local names = ns.TrainerNames and ns.TrainerNames[ns.Locale]
+	local name = names and names[npcID]
+	if not name and ns.Locale:match("^es") then
+		name = entry[2]
+	end
+	return name or entry[1]
+end
+
 -- The trainers that stand in a zone whose name has `word` in it, every one where `word` is
 -- empty: those of the character's own side first, then by the zone's name and the trainer's.
 -- Each is { name, mapID, x, y, zone, mine }.
 function ns.FindTrainers(word)
 	local key = ns.Key(word or "")
 	local side = ns.PlayerFaction()
-	-- The trainer's name as the client's language has it: the Spanish one on a Spanish client.
-	local spanish = ns.Locale:match("^es")
 	local found = {}
-	for _, entry in pairs(ns.Trainers) do
+	for npcID, entry in pairs(ns.Trainers) do
 		for _, place in ipairs(entry[4]) do
 			local mapID = place[1]
 			if key == "" or Called(mapID, key) then
 				local zone = ns.ZoneDisplayName(mapID)
 				found[#found + 1] = {
-					name = spanish and entry[2] or entry[1], mapID = mapID, x = place[2], y = place[3],
+					name = ns.TrainerName(npcID, entry), mapID = mapID, x = place[2], y = place[3],
 					zone = zone, mine = side == nil or side == entry[3],
 				}
 			end
@@ -122,13 +132,13 @@ function ns.WhereToTrain(word)
 		if not skill then
 			ns.Print(L.find.noSkill)
 		end
-		ns.Print(L.find.trainerFirst:format(L.rank[ns.Ranks[1].spell]))
+		ns.Print(L.find.trainerFirst:format(ns.RankName(ns.Ranks[1].spell)))
 	elseif not next then
 		ns.Print(L.find.trainerAll:format(skill))
 	elseif next.level > 0 then
-		ns.Print(L.find.trainerNextLevel:format(skill, L.rank[previous.spell], L.rank[next.spell], next.need, next.level))
+		ns.Print(L.find.trainerNextLevel:format(skill, ns.RankName(previous.spell), ns.RankName(next.spell), next.need, next.level))
 	else
-		ns.Print(L.find.trainerNextSkill:format(skill, L.rank[previous.spell], L.rank[next.spell], next.need))
+		ns.Print(L.find.trainerNextSkill:format(skill, ns.RankName(previous.spell), ns.RankName(next.spell), next.need))
 	end
 	ns.Print(L.find.trainerList)
 	-- The character's own side where it has trainers there; else whoever stands there.
@@ -163,7 +173,7 @@ function ns.CheckTraining()
 		return
 	end
 	ns.toldTraining = next.spell
-	ns.Print(L.chat.canTrain:format(L.rank[next.spell]))
+	ns.Print(L.chat.canTrain:format(ns.RankName(next.spell)))
 end
 
 -- The words that ask for a trainer.

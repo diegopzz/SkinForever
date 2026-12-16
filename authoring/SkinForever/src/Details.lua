@@ -81,7 +81,7 @@ local function FillRow(row, entry)
 	row.name:SetText(C.white .. name .. "|r")
 	row.level:SetText(C.white .. L.level .. " " .. ns.LevelText(creature) .. "|r")
 	if creature.required then
-		row.skinning:SetText(C.gold .. L.skill .. " " .. creature.required .. "|r   " .. ns.StatusText(creature, ns.skill))
+		row.skinning:SetText(C.gold .. ns.SkillName() .. " " .. creature.required .. "|r   " .. ns.StatusText(creature, ns.skill))
 		row.material:SetText(C.dim .. L.material .. ":|r " .. C.leather .. ns.SkinText(creature, 2) .. "|r")
 	else
 		row.skinning:SetText(ns.StatusText(creature, ns.skill))
@@ -228,7 +228,7 @@ function ns.ShowDetails(spot)
 	if skins then
 		summary[#summary + 1] = C.leather .. skins .. "|r"
 	elseif spot.best then
-		summary[#summary + 1] = C.leather .. L.leather[spot.best.tier] .. "|r"
+		summary[#summary + 1] = C.leather .. ns.LeatherName(spot.best.tier) .. "|r"
 	end
 	summary[#summary + 1] = L.spawns:format(spot.count)
 	f.spot = spot

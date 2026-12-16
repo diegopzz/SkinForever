@@ -167,76 +167,152 @@ TEST("the tooltip of a beast in the world says whether it can be skinned", funct
 	EQUAL(#GameTooltip.lines, 0, "a player gets nothing added")
 end)
 
-TEST("the settings' controls change the settings", function()
-	local panel = PANEL()
-	OPEN_MAP(ns.zoneIDs[1])
-	CHECK(panel.toggle:IsVisible(), "the add-on's button is on the map")
-	CHECK(not panel:IsShown(), "and nothing else: the settings wait for the button")
-	WOW_STUB.Run(panel.toggle, "OnClick")
-	CHECK(panel:IsVisible(), "which opens them")
-	EQUAL(panel.icons:GetChecked(), true, "the icons box is ticked")
-	EQUAL(panel.onlySkinnable:GetChecked(), true, "the filter box is ticked")
-	EQUAL(panel.minimap:GetChecked(), true, "the minimap box is ticked")
-	panel.icons:SetChecked(false)
-	WOW_STUB.Run(panel.icons, "OnClick")
+TEST("the settings page stands in the game's options, in three parts, with only what is useful", function()
+	local S = WOW_STUB.options
+	EQUAL(#S.categories, 1, "one page, and no page more")
+	local shape = {}
+	for _, row in ipairs(S.rows) do
+		shape[#shape + 1] = row.heading and "heading" or row.kind
+	end
+	EQUAL(table.concat(shape, " "),
+		"heading checkbox checkbox slider slider checkbox checkbox heading dropdown dropdown heading checkbox",
+		"Map: six controls. Route: two dropdowns. Messages: one switch")
+	local page = S.addonCategory
+	CHECK(page ~= nil, "it is registered with the client")
+	EQUAL(page.name, ns.L.title, "under the add-on's name")
+	EQUAL(S.rows[1].heading, ns.L.options.map, "the first part is named")
+	EQUAL(S.rows[8].heading, ns.L.options.route, "the second")
+	EQUAL(S.rows[11].heading, ns.L.options.messages, "and the third")
+	-- Every setting is the client's own control, and there is no legend, no box to write in and
+	-- no button of the add-on's among them.
+	for _, control in ipairs(S.controls) do
+		CHECK(control.kind == "checkbox" or control.kind == "slider" or control.kind == "dropdown", "a control of the client's own: " .. control.variable)
+		CHECK(control.variable:find("^SkinForever%."), control.variable .. " is known to the client under the add-on's name")
+		CHECK(type(control.label) == "string" and #control.label > 0, control.variable .. " is named")
+		CHECK(type(control.tooltip) == "string" and #control.tooltip > 0, control.variable .. " says what it does")
+	end
+	EQUAL(#S.controls, 9, "nine settings")
+	-- What the rings mean is said where the icons are switched, in the client's own tooltip:
+	-- nowhere on the map.
+	for _, tier in ipairs({ "light", "medium", "heavy", "thick", "rugged" }) do
+		local word = ns.L.leather[tier]:match("^(%S+)")
+		CHECK(ns.L.options.hints.icons:find(word, 1, true), "the hint of the icons speaks of the " .. word .. " leather")
+	end
+end)
+
+TEST("the settings page's controls change the settings, and read back what was saved", function()
+	local S = WOW_STUB.options
+	local zone = ns.zoneIDs[1]
+	W.player.skill = 100
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	OPEN_MAP(zone)
+	CHECK(#WOW_STUB.MapIcons() > 0, "icons on the map")
+	SET_OPTION("mapIcons", false)
 	CHECK(not ns.db.enabled and not ns.db.mapIcons, "unticking the box turns the icons off")
 	EQUAL(#WOW_STUB.MapIcons(), 0, "they are gone from the map")
-	panel.icons:SetChecked(true)
-	WOW_STUB.Run(panel.icons, "OnClick")
+	SET_OPTION("mapIcons", true)
 	CHECK(#WOW_STUB.MapIcons() > 0, "and back")
-	panel.onlySkinnable:SetChecked(false)
-	WOW_STUB.Run(panel.onlySkinnable, "OnClick")
+	-- The commands keep the two switches apart; the page reads them together, and sets both.
+	WOW_STUB.Slash("map")
+	EQUAL(S.settings[ns.OPTION.mapIcons].read(), false, "the map's switch alone, off, reads as off")
+	SET_OPTION("mapIcons", true)
+	CHECK(ns.db.enabled and ns.db.mapIcons, "and ticking the box sets both")
+	SET_OPTION("filter", false)
 	EQUAL(ns.db.filter, "all", "the filter box shows everything")
-	panel.onlySkinnable:SetChecked(true)
-	WOW_STUB.Run(panel.onlySkinnable, "OnClick")
+	SET_OPTION("filter", true)
 	EQUAL(ns.db.filter, "skinnable", "and back to what can be skinned")
-	panel.minimap:SetChecked(false)
-	WOW_STUB.Run(panel.minimap, "OnClick")
+	SET_OPTION("minimap", false)
 	EQUAL(ns.db.minimap, false, "the minimap box switches the icons off")
-	panel.minimap:SetChecked(true)
-	WOW_STUB.Run(panel.minimap, "OnClick")
+	SET_OPTION("minimap", true)
 	EQUAL(ns.db.minimap, true, "and on")
+	SET_OPTION("zoomedOut", false)
+	EQUAL(ns.db.zoomedOut, false, "the box for the zoomed-out maps")
+	SET_OPTION("zoomedOut", true)
+	EQUAL(ns.db.zoomedOut, true, "and back")
+	SET_OPTION("announce", false)
+	EQUAL(ns.db.announce, false, "the switch for the line on entering a zone")
+	SET_OPTION("announce", true)
+	EQUAL(ns.db.announce, true, "and back")
 
-	ns.db.routeMode = "off"
-	for _, expected in ipairs({ "skill", "leather", "off" }) do
-		WOW_STUB.Run(panel.routeButton, "OnClick")
-		EQUAL(ns.db.routeMode, expected, "the route button steps through its modes")
-		EQUAL(panel.routeButton:GetText(), ({ off = ns.L.panel.routeOff, skill = ns.L.panel.routeSkill, leather = ns.L.panel.routeLeather })[expected], "and is labelled")
+	-- The dropdowns set a value, and show the word of the value that is saved.
+	local routeWords = { off = ns.L.options.routeOff, skill = ns.L.options.routeSkill, leather = ns.L.options.routeLeather }
+	for _, mode in ipairs({ "skill", "leather", "off" }) do
+		SET_OPTION("routeMode", mode)
+		EQUAL(ns.db.routeMode, mode, "the route dropdown sets the mode")
+		EQUAL(OPTION_CONTROL("routeMode"):Text(), routeWords[mode], "and shows it")
 	end
-	CHECK(panel.leatherButton:IsEnabled(), "the leather can be chosen at any time: Where? looks it up")
-	WOW_STUB.Run(panel.routeButton, "OnClick")
-	WOW_STUB.Run(panel.routeButton, "OnClick")
-	CHECK(ns.db.routeMode == "leather" and panel.leatherButton:IsEnabled(), "and with a leather route it is the leather that route follows")
-	WOW_STUB.Run(panel.leatherButton, "OnClick")
-	local nextLeather = ns.db.routeLeather
-	CHECK(nextLeather ~= "rugged", "the leather button changes the leather")
-	EQUAL(panel.leatherButton:GetText(), nextLeather == "auto" and ns.L.panel.leatherAuto or ns.L.leather[nextLeather], "and is labelled")
-	WOW_STUB.Slash("route off")
+	local leather = OPTION_CONTROL("routeLeather")
+	local choices = leather.choices()
+	EQUAL(#choices, 6, "the leather dropdown offers six")
+	local shown = {}
+	for _, choice in ipairs(choices) do
+		shown[choice.value] = choice.text
+	end
+	EQUAL(shown.auto, ns.L.options.leatherAuto, "the best available")
+	EQUAL(shown.rugged, ns.L.leather.rugged, "and each leather, by its name")
+	for _, tier in ipairs({ "light", "medium", "heavy", "thick", "rugged" }) do
+		SET_OPTION("routeLeather", tier)
+		EQUAL(ns.db.routeLeather, tier, "the leather dropdown sets " .. tier)
+		EQUAL(leather:Text(), ns.L.leather[tier], "and shows it")
+	end
+	SET_OPTION("routeLeather", "auto")
+	EQUAL(leather:Text(), ns.L.options.leatherAuto, "and back to the best available")
 
-	panel.sizeSlider:SetValue(1.25)
+	-- The sliders: their range, and the value shown beside them as a percentage.
+	local size = OPTION_CONTROL("iconScale")
+	EQUAL(size.min, 0.65, "the least the size slider offers")
+	EQUAL(size.max, 2.3, "and the most")
+	EQUAL(size.step, 0.05, "in steps of five percent")
+	SET_OPTION("iconScale", 1.25)
 	EQUAL(ns.db.iconScale, 1.25, "the size slider")
-	EQUAL(panel.sizeValue:GetText(), "125%", "shown as a percentage")
-	panel.sizeSlider:SetValue(2)
+	EQUAL(size.formatter(1.25), "125%", "shown as a percentage")
+	SET_OPTION("iconScale", 2)
 	EQUAL(ns.db.iconScale, 2, "twice the size can be chosen")
-	EQUAL(panel.sizeValue:GetText(), "200%", "shown as a percentage")
-	EQUAL(panel.sizeSlider.min, 0.65, "the least the slider offers")
-	EQUAL(panel.sizeSlider.max, 2.3, "and the most")
-	panel.sizeSlider:SetValue(1)
-	EQUAL(ns.db.iconScale, 1, "and back")
-	-- Seen in the client: anchored at both top corners, a value is stretched across the panel
-	-- and its text lands in the title row. It takes one anchor, at the right end of its row.
-	EQUAL(panel.sizeValue:GetNumPoints(), 1, "the size value has one anchor")
-	EQUAL(select(1, panel.sizeValue:GetPoint(1)), "TOPRIGHT", "on the right")
-	EQUAL(select(5, panel.sizeValue:GetPoint(1)), -125, "in the row of the size slider, beside it")
-	EQUAL(panel.opacityValue:GetNumPoints(), 1, "so has the opacity value")
-	EQUAL(select(5, panel.opacityValue:GetPoint(1)), -153, "in the row of the opacity slider, beside it")
-	panel.opacitySlider:SetValue(0.45)
+	EQUAL(size.formatter(2), "200%", "shown as a percentage")
+	SET_OPTION("iconScale", 1)
+	local opacity = OPTION_CONTROL("iconAlpha")
+	EQUAL(opacity.min, 0.3, "the least the opacity slider offers")
+	EQUAL(opacity.max, 1, "and the most")
+	SET_OPTION("iconAlpha", 0.45)
 	EQUAL(ns.db.iconAlpha, 0.45, "the opacity slider")
-	EQUAL(panel.opacityValue:GetText(), "45%", "shown as a percentage")
+	EQUAL(opacity.formatter(0.45), "45%", "shown as a percentage")
 	ns.db.iconScale, ns.db.iconAlpha = 1, 1
 	ns.ApplySettings()
 
-	EQUAL(panel:GetNumPoints(), 1, "the settings are tied to the button, and not dragged about")
+	-- Every setting is read as it was saved, whatever saved it, and its default is the add-on's.
+	WOW_STUB.Slash("leather heavy")
+	local saved = {
+		mapIcons = true, filter = true, iconScale = 1, iconAlpha = 1, minimap = true, zoomedOut = true,
+		routeMode = ns.db.routeMode, routeLeather = "heavy", announce = true,
+	}
+	for key, value in pairs(saved) do
+		local entry = S.settings[ns.OPTION[key]]
+		CHECK(entry ~= nil, key .. " is declared to the client")
+		EQUAL(entry.read(), value, key .. " is read as it was saved")
+	end
+	EQUAL(S.settings[ns.OPTION.routeLeather].default, ns.defaults.routeLeather, "and the client is told the default, to put back")
+	EQUAL(S.settings[ns.OPTION.filter].default, true, "the filter's, as a switch: only what can be skinned")
+	EQUAL(#ns.db.errors, 0, "and nothing went wrong")
+end)
+
+TEST("nothing of the settings is drawn on the map: only the add-on's button", function()
+	OPEN_MAP(ns.zoneIDs[1])
+	CHECK(MAP_BUTTON():IsVisible(), "the button is on the map")
+	local windows = {}
+	for _, frame in ipairs(WOW_STUB.frames) do
+		local node = frame.parent
+		while node do
+			if node == WorldMapFrame then
+				if frame.backdrop then
+					windows[#windows + 1] = frame
+				end
+				break
+			end
+			node = node.parent
+		end
+	end
+	EQUAL(#windows, 0, "no window of the add-on's: no panel, no legend")
+	EQUAL(ns.UpdatePanel, nil, "and nothing is left to bring a panel up to date")
 end)
 
 TEST("commands work in English and in Spanish", function()
@@ -271,7 +347,7 @@ TEST("commands work in English and in Spanish", function()
 	WOW_STUB.Slash("route")
 	EQUAL(ns.db.routeMode, "leather", "without an argument the route switches over")
 	WOW_STUB.Slash("route off")
-	EQUAL(PANEL().routeButton:GetText(), ns.L.panel.routeOff, "the panel follows a command")
+	EQUAL(OPTION_CONTROL("routeMode"):Text(), ns.L.options.routeOff, "the settings page's dropdown shows what a command set")
 	WOW_STUB.Slash("leather heavy")
 	EQUAL(ns.db.routeLeather, "heavy", "leather heavy")
 	WOW_STUB.Slash("cuero ligero")
@@ -320,7 +396,7 @@ TEST("status says what loaded, with nothing left blank", function()
 	for _ in pairs(ns.db.discoveries) do
 		discoveries = discoveries + 1
 	end
-	CHECK(text:find("2.8.1", 1, true), "the version")
+	CHECK(text:find("2.9.0", 1, true), "the version")
 	CHECK(text:find(ns.L.status.skill:format(ns.skill), 1, true), "the skill")
 	CHECK(text:find(tostring(total), 1, true), "the number of spots")
 	CHECK(text:find(tostring(discoveries), 1, true), "the number of discoveries")

@@ -23,10 +23,39 @@ for creatureID, entry in pairs(ns.Creatures) do
 end
 ns.Creatures = nil -- the raw table is not needed again
 
+local clientNames = {} -- creatureID -> the name the client gave it
+local unanswered = {} -- creatureID -> when it was last asked for and the client had no name
+local ASK_AGAIN = 2 -- seconds before a creature the client had no name for is asked for again
+
+-- The name the client gives a creature, in the character's own language. Nothing where the client
+-- has no such answer yet: it learns a creature the first time it is asked, so a creature it has
+-- no name for is asked for again, and a name is kept once it is given.
+function ns.ClientCreatureName(creatureID)
+	local name = clientNames[creatureID]
+	if name then
+		return name
+	end
+	local now = GetTime and GetTime() or 0
+	local asked = unanswered[creatureID]
+	if asked and now - asked < ASK_AGAIN then
+		return nil
+	end
+	unanswered[creatureID] = now
+	local info = C_CreatureInfo and C_CreatureInfo.GetCreatureInfo and C_CreatureInfo.GetCreatureInfo(creatureID)
+	name = type(info) == "table" and type(info.name) == "string" and info.name ~= "" and info.name or nil
+	if name then
+		clientNames[creatureID] = name
+		unanswered[creatureID] = nil
+	end
+	return name
+end
+
+-- The name of a creature as the character reads it: as the client showed it when it was
+-- discovered, as the client names it now, as the tables have it for this language, or as the
+-- data has it in English.
 function ns.CreatureName(creature)
-	local names = ns.CreatureNames and ns.CreatureNames[ns.Locale]
-	-- A discovered creature is named as the client showed it, in the player's own language.
-	return names and names[creature.id] or creature.localName or creature.name
+	return creature.localName or ns.ClientCreatureName(creature.id)
+		or (ns.CreatureNames and ns.CreatureNames[ns.Locale] or {})[creature.id] or creature.name
 end
 
 -- ---------------------------------------------------------------------------------------------

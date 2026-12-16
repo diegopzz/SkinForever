@@ -8,10 +8,9 @@ local L = ns.L
 
 local named = {} -- itemID -> its name in the character's language, once the client has told it
 
--- The name of an item as the client shows it, in the character's language. Where the client will
--- not say yet (it learns items one at a time), the English name from the data stands in, and
--- nothing is remembered, so that the client is asked again next time.
-function ns.ItemName(itemID)
+-- The name of an item as the client shows it, in the character's language: nothing until the
+-- client has told it, as it learns items one at a time. Told once, it is remembered.
+function ns.ClientItemName(itemID)
 	local name = named[itemID]
 	if name then
 		return name
@@ -26,7 +25,35 @@ function ns.ItemName(itemID)
 		named[itemID] = name
 		return name
 	end
-	return (ns.Items and ns.Items[itemID]) or tostring(itemID)
+	return nil
+end
+
+-- The name of an item as the character reads it: as the client shows it; where the client will
+-- not say yet, the English name from the data stands in, and nothing is remembered, so that the
+-- client is asked again next time.
+function ns.ItemName(itemID)
+	return ns.ClientItemName(itemID) or (ns.Items and ns.Items[itemID]) or tostring(itemID)
+end
+
+-- A leather by its tier, named as the character reads it: as the client shows the item, and where
+-- it has not said yet, as the strings have it in the character's language.
+function ns.LeatherName(tier)
+	return ns.ClientItemName(ns.LeatherItems[tier]) or L.leather[tier]
+end
+
+-- A rank of Skinning, named as the client has it, in the character's language; where the client
+-- says nothing, as the strings have it.
+function ns.RankName(spellID)
+	local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
+		or GetSpellInfo and GetSpellInfo(spellID)
+	return type(name) == "string" and name ~= "" and name or L.rank[spellID]
+end
+
+-- Skinning by the name the client gives the skill; where it says nothing, as the strings have it.
+function ns.SkillName()
+	local info = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and C_SkillInfo.GetSkillLineInfoByID(393)
+	local name = type(info) == "table" and info.name or nil
+	return type(name) == "string" and name ~= "" and name or L.skill
 end
 
 -- Asks the client for the name of every item the data knows. It learns them one at a time and
@@ -43,7 +70,7 @@ end
 function ns.SkinText(creature, limit)
 	local results = ns.Skins and ns.Skins[creature.id]
 	if not results then
-		return creature.tier and L.leather[creature.tier] or L.levelUnknown
+		return creature.tier and ns.LeatherName(creature.tier) or L.levelUnknown
 	end
 	local parts = {}
 	for index = 1, math.min(limit or #results, #results) do
@@ -111,33 +138,39 @@ function ns.SpotSkinText(spot)
 	return #parts > 0 and table.concat(parts, ", ") or nil
 end
 
--- The letters Spanish names are written with, each with its accent taken off, so that "dragon"
--- finds "Dragón" and "escorpido" finds "escórpido". In the way the client writes text each is two
--- bytes, and the second says which letter it is.
+-- The accented Latin letters names are written with, each with its accent taken off, so that
+-- "dragon" finds "Dragón" and "escorpido" finds "escórpido". In the way the client writes text each
+-- is two bytes, and the second says which letter it is.
 local PLAIN = {
-	[0x81] = "a", [0xA0] = "a", [0xA1] = "a", [0xA4] = "a", -- Á à á ä
+	[0x81] = "a", [0xA0] = "a", [0xA1] = "a", [0xA3] = "a", [0xA4] = "a", [0xA5] = "a", -- Á à á ã ä å
 	[0x89] = "e", [0xA8] = "e", [0xA9] = "e", [0xAB] = "e", -- É è é ë
 	[0x8D] = "i", [0xAC] = "i", [0xAD] = "i", [0xAF] = "i", -- Í ì í ï
-	[0x93] = "o", [0xB2] = "o", [0xB3] = "o", [0xB6] = "o", -- Ó ò ó ö
+	[0x93] = "o", [0xB2] = "o", [0xB3] = "o", [0xB5] = "o", [0xB6] = "o", [0xB8] = "o", -- Ó ò ó õ ö ø
 	[0x9A] = "u", [0xB9] = "u", [0xBA] = "u", [0xBC] = "u", -- Ú ù ú ü
 	[0x91] = "n", [0xB1] = "n", -- Ñ ñ
+	[0x87] = "c", [0xA7] = "c", -- Ç ç
 }
 
 -- `word` in small letters with its accents off, read byte by byte: the client's patterns do not
--- treat the bytes above 127 alike on every build. A letter the table does not have is left out,
--- the same on both sides of a comparison.
+-- treat the bytes above 127 alike on every build. A Latin letter of the table is written plain, a
+-- capital Cyrillic letter is written small, and every other letter is kept as it is written, in
+-- whatever language: a name in Russian, Korean or Chinese is looked for as it is spelled.
 local function Fold(word)
 	local out, index = {}, 1
 	while index <= #word do
 		local first, second = word:byte(index, index + 1)
-		local letter = first == 195 and PLAIN[second]
-		if letter then
-			out[#out + 1] = letter
+		if first == 195 and PLAIN[second] then
+			out[#out + 1] = PLAIN[second]
+			index = index + 2
+		elseif first == 208 and second and second >= 0x80 and second <= 0x9F then
+			-- А to Џ: the small letter is 16 on in the next range, or 32 on in this one.
+			out[#out + 1] = second < 0x90 and string.char(209, second + 16) or string.char(208, second + 32)
 			index = index + 2
 		elseif first < 128 then
 			out[#out + 1] = string.char(first >= 65 and first <= 90 and first + 32 or first)
 			index = index + 1
 		else
+			out[#out + 1] = string.char(first)
 			index = index + 1
 		end
 	end
@@ -146,9 +179,10 @@ end
 ns.Fold = Fold -- the commands fold their word the same way
 
 -- `text` as a word is looked for in names by: in small letters, its accents off, and without its
--- spaces and marks, so that "ungoro" finds "Un'Goro Crater".
+-- spaces and marks, so that "ungoro" finds "Un'Goro Crater". The marks are the writing's own; a
+-- letter of any language stays.
 local function Key(text)
-	return (Fold(text):gsub("[^%w]", ""))
+	return (Fold(text):gsub("[%s%p%c]", ""))
 end
 ns.Key = Key -- the trainers are looked for by a zone's name the same way
 
@@ -174,18 +208,28 @@ local function Note(span, creature)
 end
 
 
--- The words a leather's tier goes by, in English and in Spanish: "light" and "ligero" for the
--- light one. A word that is in the name of more than one leather, "Leather" itself, names none.
+-- The words a leather's tier goes by, in every language the add-on speaks: "light" and "ligero"
+-- for the light one, and each leather's whole name, for the languages that write it in one word.
+-- A word that is in the name of more than one leather, "Leather" itself, names none.
 local function TierWords()
 	local words = {}
-	for _, locale in ipairs({ "enUS", "esES" }) do
-		local leather = ns.Locales and ns.Locales[locale] and ns.Locales[locale].leather or {}
-		for tier in pairs(leather) do
-			for word in Fold(leather[tier]):gmatch("%a+") do
-				if words[word] == nil then
-					words[word] = tier
-				elseif words[word] ~= tier then
-					words[word] = false
+	local function learn(word, tier)
+		if words[word] == nil then
+			words[word] = tier
+		elseif words[word] ~= tier then
+			words[word] = false
+		end
+	end
+	for _, strings in pairs(ns.Locales or {}) do
+		local leather = rawget(strings, "leather")
+		if type(leather) == "table" then
+			for tier, name in pairs(leather) do
+				local whole = Fold(name)
+				if whole ~= "" then
+					learn(whole, tier)
+				end
+				for word in whole:gmatch("%a+") do
+					learn(word, tier)
 				end
 			end
 		end
@@ -193,13 +237,13 @@ local function TierWords()
 	return words
 end
 
--- What `query` asks for: the items, and what to call them. A leather by its tier in either
--- language ("light", "ligero"), or else every item whose name has the query in it ("devilsaur").
--- One item is named, more are counted: a line of chat has little room. Nothing when nothing is.
+-- What `query` asks for: the items, and what to call them. A leather by its tier in any language
+-- ("light", "ligero"), or else every item whose name has the query in it ("devilsaur"). One item
+-- is named, more are counted: a line of chat has little room. Nothing when nothing is.
 local function What(query)
 	local tier = TierWords()[Fold(query)]
 	if tier and ns.LeatherItems[tier] then
-		return { ns.LeatherItems[tier] }, L.leather[tier]
+		return { ns.LeatherItems[tier] }, ns.LeatherName(tier)
 	end
 	local items, name = {}, nil
 	for itemID in pairs(ns.Items or {}) do
@@ -308,10 +352,10 @@ end
 
 
 -- Where beasts live: those whose name has `query` in it, as the client shows it, as the data
--- has it in English or in Spanish; or, when `query` is a creature, that one alone. Returns the zones that hold them, the
--- ones with the most areas first (each with mapID, name, low, high, areas, within and beasts),
--- and the beasts themselves. Nothing for a word too short, a beast that is not, or one that is
--- placed in no zone.
+-- has it in English or in Spanish, as the commands take a word in either language; or, when
+-- `query` is a creature, that one alone. Returns the zones that hold them, the ones with the most
+-- areas first (each with mapID, name, low, high, areas, within and beasts), and the beasts
+-- themselves. Nothing for a word too short, a beast that is not, or one that is placed in no zone.
 function ns.FindBeasts(query)
 	local one = type(query) == "table" and query.id or nil
 	local word = not one and Key(query) or ""

@@ -1,4 +1,4 @@
--- Easier to use and to understand: the help, the explanations of the settings, "Where?", where to
+-- Easier to use and to understand: the help, the explanations of the settings, where to
 -- raise the skill, the names in chat as links, and what the map's button says.
 local W, ns = WOW_STUB.world, NS
 local L, C = ns.L, ns.C
@@ -60,21 +60,19 @@ TEST("the help is short, in the player's own language, and every line says what 
 	CHECK(ns.L.help[#ns.L.help]:find("Spanish", 1, true), "and the last line says the other language works too")
 end)
 
-TEST("every control of the settings explains itself to the mouse", function()
-	OPEN_MAP(ns.zoneIDs[1])
-	local panel = PANEL()
-	local hints = L.panel.hints
-	local controls = { panel.icons, panel.onlySkinnable, panel.routeButton, panel.leatherButton, panel.whereButton, panel.sizeSlider, panel.opacitySlider, panel.minimap, panel.zoomedOut }
-	local expected = { hints.icons, hints.onlySkinnable, hints.route, hints.leather, hints.where, hints.iconSize, hints.opacity, hints.minimap, hints.zoomedOut }
+TEST("every control of the settings page says what it does to the mouse, a sentence to a line", function()
+	local hints = L.options.hints
+	local written = { hints.icons, hints.onlySkinnable, hints.iconSize, hints.opacity, hints.minimap, hints.zoomedOut, hints.route, hints.leather, hints.announce }
+	local controls = WOW_STUB.options.controls
+	EQUAL(#controls, #written, "as many controls as hints written for them")
 	for index, control in ipairs(controls) do
-		CHECK(type(expected[index]) == "string" and #expected[index] > 20, "control " .. index .. " has a sentence for it")
-		WOW_STUB.Run(control, "OnEnter")
-		CHECK(GameTooltip:IsOwned(control), "control " .. index .. ": the tooltip belongs to it")
-		EQUAL(GameTooltip.anchor, "ANCHOR_RIGHT", "control " .. index .. ": and stands beside the mouse")
-		EQUAL(GameTooltip.lines[1][1], expected[index], "control " .. index .. ": and says what it does")
-		CHECK(GameTooltip.lines[1].wrap == true, "control " .. index .. ": and the client wraps a line too long for the screen")
-		-- A sentence a line: where the client does not wrap, no line is wider than seventy letters.
-		for line in expected[index]:gmatch("[^\n]+") do
+		local expected = written[index]
+		EQUAL(control.tooltip, expected, "control " .. index .. ": the hint is its tooltip")
+		CHECK(type(expected) == "string" and #expected > 20, "control " .. index .. " has a sentence for it")
+		CHECK(not expected:find("\n\n", 1, true) and expected:sub(1, 1) ~= "\n" and expected:sub(-1) ~= "\n", "control " .. index .. ": no empty line")
+		-- A sentence a line, and no line wider than seventy letters, as the client's tooltips
+		-- wrap only where they are told to.
+		for line in expected:gmatch("[^\n]+") do
 			local letters = 0
 			for position = 1, #line do
 				if line:byte(position) < 192 then
@@ -83,68 +81,11 @@ TEST("every control of the settings explains itself to the mouse", function()
 			end
 			CHECK(letters <= 70, "control " .. index .. ": a line of at most seventy letters, not " .. letters)
 		end
-		WOW_STUB.Run(control, "OnLeave")
-		CHECK(not GameTooltip:IsShown(), "control " .. index .. ": and goes away with the mouse")
 	end
-end)
-
-TEST("a switch takes the mouse over its label too", function()
-	OPEN_MAP(ns.zoneIDs[1])
-	local panel = PANEL()
-	WOW_STUB.Run(panel.toggle, "OnClick")
-	CHECK(panel:IsShown(), "the settings are open, so their labels are measured")
-	for _, box in ipairs({ panel.icons, panel.onlySkinnable, panel.minimap, panel.zoomedOut }) do
-		local width = box.text:GetStringWidth()
-		CHECK(width > 0, box.text:GetText() .. ": its label has a width")
-		local insets = box.hitInsets
-		CHECK(insets ~= nil, box.text:GetText() .. ": the box says how far in the mouse counts")
-		EQUAL(insets[1] + insets[3] + insets[4], 0, box.text:GetText() .. ": on the other three sides, from its own edge")
-		CHECK(insets[2] <= -(width + 3), box.text:GetText() .. ": and out as far as its label goes")
+	-- Nothing else is explained by the add-on on the map: the client's own controls do that.
+	for _, frame in ipairs(WOW_STUB.frames) do
+		EQUAL(frame.hint, nil, "no control of the add-on's carries a tooltip of its own")
 	end
-	WOW_STUB.Run(panel.toggle, "OnClick")
-end)
-
-TEST("Where? beside the leather says where it comes from, and with Best available where to raise the skill", function()
-	local before = skill(300)
-	local route, leather = ns.db.routeMode, ns.db.routeLeather
-	ns.db.routeMode = "off"
-	OPEN_MAP(ns.zoneIDs[1])
-	local panel = PANEL()
-	EQUAL(panel.whereButton:GetText(), L.panel.where, "labelled")
-	CHECK(panel.whereButton:IsEnabled(), "always there")
-	local point, _, corner, dx = panel.whereButton:GetPoint(1)
-	EQUAL(point, "TOPRIGHT", "by its top right corner")
-	EQUAL(corner, "TOPLEFT", "to the left of the leather's button")
-	EQUAL(dx, -4, "four pixels off it")
-	local leatherPoint, _, _, leatherX = panel.leatherButton:GetPoint(1)
-	EQUAL(leatherPoint, "TOPRIGHT", "which stands by its own top right corner")
-	local whereLeft = panel:GetWidth() + leatherX - panel.leatherButton:GetWidth() + dx - panel.whereButton:GetWidth()
-	CHECK(whereLeft > 11 + panel.leatherLabel:GetStringWidth(), "clear of the word Leather")
-	CHECK(panel.whereButton:GetWidth() >= 62, "wide enough for ¿Dónde?")
-
-	ns.db.routeLeather = "rugged"
-	ns.UpdatePanel()
-	WorldMapFrame:Hide()
-	local from = #WOW_STUB.chat
-	WOW_STUB.Run(panel.whereButton, "OnClick")
-	local lines = said(from)
-	local found, what = ns.FindSkins("rugged")
-	EQUAL(lines[1], SAID .. L.find.heading:format(what), "the lookup of that leather")
-	CHECK(#lines >= 3, "with its zones")
-	CHECK(lines[#lines]:find(L.find.showing:format(found[1].name), 1, true), "ending with the map it opened")
-	EQUAL(WorldMapFrame:GetMapID(), found[1].mapID, "that zone's map")
-	EQUAL(ns.db.routeMode, "off", "and no route was switched on for it")
-
-	ns.db.routeLeather = "auto"
-	ns.UpdatePanel()
-	from = #WOW_STUB.chat
-	WOW_STUB.Run(panel.whereButton, "OnClick")
-	lines = said(from)
-	EQUAL(lines[1], SAID .. L.find.skillHeading:format(300), "with Best available: where to raise the skill")
-	ns.db.routeLeather = leather
-	ns.db.routeMode = route
-	ns.UpdatePanel()
-	skill(before)
 end)
 
 TEST("where skill names the zones whose beasts teach the most, and the one that comes next", function()
@@ -265,33 +206,33 @@ TEST("the map's button says the character's skill and how much of the zone lies 
 	local before = skill(100)
 	local zone = ns.zoneIDs[1]
 	OPEN_MAP(zone)
-	local panel = PANEL()
-	WOW_STUB.Run(panel.toggle, "OnEnter")
+	local button = MAP_BUTTON()
+	WOW_STUB.Run(button, "OnEnter")
 	EQUAL(GameTooltip.lines[1][1], L.title, "named after the add-on")
-	EQUAL(GameTooltip.lines[2][1], L.panel.yourSkill:format(100), "the skill")
+	EQUAL(GameTooltip.lines[2][1], L.button.yourSkill:format(100), "the skill")
 	local within = 0
 	for _, spot in ipairs(ns.zones[zone].spots) do
 		if spot.skinnable > 0 then
 			within = within + 1
 		end
 	end
-	EQUAL(GameTooltip.lines[3][1], L.panel.zoneAreas:format(ns.ZoneDisplayName(zone), within, #ns.zones[zone].spots), "and the zone")
-	CHECK(hasLine(L.panel.toggle) and hasLine(L.panel.rightClick), "and still what a click and a right click do")
-	WOW_STUB.Run(panel.toggle, "OnLeave")
+	EQUAL(GameTooltip.lines[3][1], L.button.zoneAreas:format(ns.ZoneDisplayName(zone), within, #ns.zones[zone].spots), "and the zone")
+	CHECK(hasLine(L.button.click) and hasLine(L.button.rightClick), "and still what a click and a right click do")
+	WOW_STUB.Run(button, "OnLeave")
 
 	skill(nil)
-	WOW_STUB.Run(panel.toggle, "OnEnter")
+	WOW_STUB.Run(button, "OnEnter")
 	EQUAL(GameTooltip.lines[2][1], L.noSkill, "without Skinning learned, that is said")
-	WOW_STUB.Run(panel.toggle, "OnLeave")
+	WOW_STUB.Run(button, "OnLeave")
 	skill(before)
 
 	-- On a continent's map there is no one zone to speak of.
 	skill(100)
 	OPEN_MAP(1414)
-	WOW_STUB.Run(panel.toggle, "OnEnter")
-	EQUAL(GameTooltip.lines[2][1], L.panel.yourSkill:format(100), "the skill")
-	EQUAL(GameTooltip.lines[3][1], L.panel.toggle, "and no zone: the map is of a continent")
-	WOW_STUB.Run(panel.toggle, "OnLeave")
+	WOW_STUB.Run(button, "OnEnter")
+	EQUAL(GameTooltip.lines[2][1], L.button.yourSkill:format(100), "the skill")
+	EQUAL(GameTooltip.lines[3][1], L.button.click, "and no zone: the map is of a continent")
+	WOW_STUB.Run(button, "OnLeave")
 	skill(before)
 end)
 
@@ -367,10 +308,10 @@ TEST("without Skinning learned, the rings still say what leather an area gives, 
 
 	local zone = ns.zoneIDs[1]
 	OPEN_MAP(zone)
-	local panel = PANEL()
-	WOW_STUB.Run(panel.toggle, "OnEnter")
-	EQUAL(GameTooltip.lines[3][1], L.panel.zoneAreasUnlearned:format(ns.ZoneDisplayName(zone), #ns.zones[zone].spots), "the button does not count areas within a skill the character has none of")
-	WOW_STUB.Run(panel.toggle, "OnLeave")
+	local button = MAP_BUTTON()
+	WOW_STUB.Run(button, "OnEnter")
+	EQUAL(GameTooltip.lines[3][1], L.button.zoneAreasUnlearned:format(ns.ZoneDisplayName(zone), #ns.zones[zone].spots), "the button does not count areas within a skill the character has none of")
+	WOW_STUB.Run(button, "OnLeave")
 	local icon = WOW_STUB.MapIcons()[1]
 	WOW_STUB.Run(icon, "OnEnter")
 	local text = {}
@@ -399,19 +340,20 @@ TEST("without Skinning learned, the rings still say what leather an area gives, 
 	skill(before)
 end)
 
-TEST("/skinf options opens the map and the settings", function()
+TEST("/skinf options opens the game's options on the add-on's page", function()
+	local S = WOW_STUB.options
+	local asked = S.opened
 	WorldMapFrame:Hide()
-	EQUAL(ns.OpenSettings(), true, "the settings open")
-	CHECK(WorldMapFrame:IsShown(), "with the map")
-	CHECK(PANEL():IsShown(), "and are shown")
+	EQUAL(ns.OpenSettings(), true, "the page opens")
+	EQUAL(S.opened, asked + 2, "asked for of the client twice: the first time in a session finds its window still being built")
+	EQUAL(S.lastOpened, S.addonCategory.ID, "on the add-on's page")
+	CHECK(not WorldMapFrame:IsShown(), "and the map is left as it was: the page is not on it")
 	ns.OpenSettings()
-	CHECK(PANEL():IsShown(), "a second time leaves them open")
-	WOW_STUB.Run(PANEL().toggle, "OnClick")
-	WorldMapFrame:Hide()
+	EQUAL(S.opened, asked + 4, "a second time asks again, and nothing else happens")
 	WOW_STUB.Slash("opciones")
-	CHECK(WorldMapFrame:IsShown() and PANEL():IsShown(), "by its Spanish name too")
-	WOW_STUB.Run(PANEL().toggle, "OnClick")
-	CHECK(not PANEL():IsShown(), "and the button still closes them")
+	EQUAL(S.opened, asked + 6, "by its Spanish name too")
+	WOW_STUB.Slash("settings")
+	EQUAL(S.opened, asked + 8, "and by its English one")
 	local listed = false
 	for _, line in ipairs(ns.L.help) do
 		listed = listed or plain(line):find("/skinf options", 1, true) ~= nil
@@ -419,7 +361,7 @@ TEST("/skinf options opens the map and the settings", function()
 	CHECK(listed, "the help lists it")
 end)
 
-TEST("the route says in chat how to end it, and the key speaks of an unknown level", function()
+TEST("the route says in chat how to end it", function()
 	local before = skill(300)
 	OPEN_MAP(ns.zoneIDs[1])
 	WOW_STUB.Slash("route skill")
@@ -429,8 +371,6 @@ TEST("the route says in chat how to end it, and the key speaks of an unknown lev
 	WOW_STUB.Slash("route off")
 	CHECK(not WOW_STUB.chat[#WOW_STUB.chat]:find("/skinf route off", 1, true), "and ending it does not offer to end it")
 	skill(before)
-	EQUAL(ns.L.ringLegend.unknown, "Level unknown", "the key says what it means")
-	CHECK(not ns.L.ringLegend.unknown:find("data", 1, true), "and not how the add-on came to not know")
 end)
 
 TEST("the minimap's icons are the size of the map's, and take the opacity setting too", function()
@@ -461,7 +401,7 @@ TEST("the minimap's icons are the size of the map's, and take the opacity settin
 	for _, pin in ipairs(pins) do
 		EQUAL(pin:GetAlpha(), alpha, "and back")
 	end
-	CHECK(ns.L.panel.hints.opacity:find("minimap", 1, true), "and its explanation says so")
+	CHECK(ns.L.options.hints.opacity:find("minimap", 1, true), "and its explanation says so")
 	skill(before)
 end)
 
@@ -470,30 +410,32 @@ TEST("not the first time: no line says where to begin", function()
 	CHECK(not table.concat(WOW_STUB.chat, "\n"):find(L.firstRun, 1, true), "and the first-time line was not printed")
 end)
 
-TEST("/skinf on its own opens the map and the settings, and prints nothing", function()
+TEST("/skinf on its own opens the add-on's page in the game's options, and prints nothing", function()
+	local S = WOW_STUB.options
 	WorldMapFrame:Hide()
-	local before = #WOW_STUB.chat
+	local asked, before = S.opened, #WOW_STUB.chat
 	WOW_STUB.Slash("")
-	CHECK(WorldMapFrame:IsShown(), "the map opens")
-	CHECK(PANEL():IsShown(), "and the settings with it")
+	EQUAL(S.opened, asked + 2, "the options are asked for the add-on's page")
+	EQUAL(S.lastOpened, S.addonCategory.ID, "that page")
 	EQUAL(#WOW_STUB.chat, before, "and nothing is printed")
+	CHECK(not WorldMapFrame:IsShown(), "and the map is left as it was")
 	CHECK(ns.L.loaded:find("/skinf", 1, true), "as the line on loading says it does")
-	WOW_STUB.Run(PANEL().toggle, "OnClick")
-	CHECK(not PANEL():IsShown(), "the button closes them again")
-	WorldMapFrame:Hide()
 	before = #WOW_STUB.chat
 	WOW_STUB.Slash("help")
-	EQUAL(#WOW_STUB.chat - before, #ns.L.help, "the list is still had for the asking")
-	CHECK(plain(ns.L.help[1]):find("alone opens the map and the settings", 1, true), "and its first line says what /skinf alone does")
+	EQUAL(#WOW_STUB.chat - before, #ns.L.help, "and the list is still had for the asking")
+	CHECK(plain(ns.L.help[1]):find("alone opens the add-on's settings", 1, true), "its first line says what /skinf alone does")
 	CHECK(plain(ns.L.unknownCommand):find("/skinf help", 1, true), "as an unknown command is told where the list is")
 	CHECK(table.concat(ns.L.help, "\n"):find("boar", 1, true), "and the list says a beast can be looked up")
 end)
 
-TEST("in combat nothing tries to open the map, and the chat says why", function()
+TEST("in combat nothing tries to open the options or the map, and the chat says why", function()
+	local S = WOW_STUB.options
 	WorldMapFrame:Hide()
+	local asked = S.opened
 	local before = #WOW_STUB.chat
 	W.inCombat = true
 	EQUAL(ns.OpenSettings(), "combat", "the settings are left closed")
+	EQUAL(S.opened, asked, "the client's options are not asked for them")
 	CHECK(not WorldMapFrame:IsShown(), "and the map with them")
 	EQUAL(ns.OpenZone(ns.zoneIDs[1]), false, "a zone's map too, as from a link in chat")
 	CHECK(not WorldMapFrame:IsShown(), "and nothing was opened")
@@ -506,13 +448,12 @@ TEST("in combat nothing tries to open the map, and the chat says why", function(
 	WOW_STUB.Slash("where light")
 	local answered = said(from)
 	CHECK(#answered >= 3, "a lookup still answers")
-	EQUAL(answered[#answered], SAID .. L.chat.inCombat, "and ends by saying that the map stays closed")
+	EQUAL(answered[#answered], SAID .. L.chat.inCombat, "and ends by saying that nothing was opened")
 	CHECK(not WorldMapFrame:IsShown(), "and nothing was opened")
 	W.inCombat = false
 	EQUAL(ns.OpenSettings(), true, "out of combat they open again")
-	CHECK(WorldMapFrame:IsShown(), "with the map")
-	WOW_STUB.Run(PANEL().toggle, "OnClick")
-	WorldMapFrame:Hide()
+	EQUAL(S.opened, asked + 2, "on the add-on's page")
+	CHECK(not WorldMapFrame:IsShown(), "and the map is still as it was")
 end)
 
 -- The levels of a zone as a line of the lookup writes them.
@@ -712,52 +653,24 @@ TEST("in an area's window, a click on a beast says where it lives, and the windo
 	skill(before)
 end)
 
-TEST("in the settings, a right click on Route or on Leather steps back, and a left click steps on", function()
-	OPEN_MAP(ns.zoneIDs[1])
-	local panel = PANEL()
-	ns.SetRouteMode("off")
-	WOW_STUB.Run(panel.routeButton, "OnClick", "RightButton")
-	EQUAL(ns.db.routeMode, "leather", "back from Off is the last of them")
-	EQUAL(panel.routeButton:GetText(), L.panel.routeLeather, "and the button says so")
-	WOW_STUB.Run(panel.routeButton, "OnClick", "LeftButton")
-	EQUAL(ns.db.routeMode, "off", "and on again, round the end")
-	ns.SetRouteMode("off")
-	ns.SetLeather("auto")
-	WOW_STUB.Run(panel.leatherButton, "OnClick", "RightButton")
-	EQUAL(ns.db.routeLeather, "rugged", "back from the first leather is the last")
-	EQUAL(panel.leatherButton:GetText(), L.leather.rugged, "and the button says so")
-	WOW_STUB.Run(panel.leatherButton, "OnClick", "LeftButton")
-	EQUAL(ns.db.routeLeather, "auto", "and on again")
-	local order = { "auto", "light", "medium", "heavy", "thick", "rugged" }
-	for step = 1, 6 do
-		WOW_STUB.Run(panel.leatherButton, "OnClick", "LeftButton")
-		EQUAL(ns.db.routeLeather, order[step % 6 + 1], "a left click takes the next one, step " .. step)
-	end
-	ns.SetLeather("auto")
-	CHECK(L.panel.hints.route:find("right-click", 1, true), "and the explanation of the route says so")
-	CHECK(L.panel.hints.leather:find("right-click", 1, true), "and the leather's")
-end)
-
 TEST("with Control held, a click on the map's button points the way to the nearest area", function()
 	local zone = ns.zoneIDs[1]
 	local before = skill(100)
 	OPEN_MAP(zone)
-	local panel = PANEL()
-	if panel:IsShown() then
-		WOW_STUB.Run(panel.toggle, "OnClick")
-	end
+	local button = MAP_BUTTON()
+	local asked = WOW_STUB.options.opened
 	WOW_STUB.Zone(zone, 0.43, 0.57)
 	W.waypoint = nil
 	W.controlDown = true
 	local from = #WOW_STUB.chat
-	WOW_STUB.Run(panel.toggle, "OnClick", "LeftButton")
+	WOW_STUB.Run(button, "OnClick", "LeftButton")
 	W.controlDown = false
 	CHECK(W.waypoint ~= nil and W.waypoint.mapID == zone, "a waypoint is set in this zone")
-	CHECK(not panel:IsShown(), "and the settings stay closed")
+	EQUAL(WOW_STUB.options.opened, asked, "and the settings are not opened")
 	CHECK(said(from)[1]:find(L.waypointSet:match("^%S+"), 1, true), "and said in chat")
-	WOW_STUB.Run(panel.toggle, "OnEnter")
-	CHECK(hasLine(L.panel.controlClick), "and the button's tooltip says so")
-	WOW_STUB.Run(panel.toggle, "OnLeave")
+	WOW_STUB.Run(button, "OnEnter")
+	CHECK(hasLine(L.button.controlClick), "and the button's tooltip says so")
+	WOW_STUB.Run(button, "OnLeave")
 	skill(before)
 end)
 
@@ -783,7 +696,7 @@ TEST("the icon size setting reaches the minimap's icons", function()
 		local _, _, _, right = pin.ring:GetPoint(2)
 		EQUAL(right - left, 6, "in a ring still six pixels larger")
 	end
-	CHECK(ns.L.panel.hints.iconSize:find("minimap", 1, true), "and its explanation says so")
+	CHECK(ns.L.options.hints.iconSize:find("minimap", 1, true), "and its explanation says so")
 	ns.db.iconScale, ns.db.iconAlpha = scale, alpha
 	ns.RefreshPinAppearance()
 	for _, pin in ipairs(pins) do
