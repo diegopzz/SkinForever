@@ -8,8 +8,8 @@ description if you want the page to show what is new.)
 | Field | What to enter |
 |---|---|
 | Game | World of Warcraft |
-| Project name | Skin Forever |
-| URL | `skin-forever` (CurseForge says if that is taken; `skin-forever-wow` would do as well) |
+| Project name | SkinForever, as the project was created; the add-on itself is titled Skin Forever |
+| URL | `skinforever`: <https://www.curseforge.com/wow/addons/skinforever> (project 1874220, its files under `/files`) |
 | Summary | Skinning areas on the world map and minimap: what each skin gives, where a leather comes from and where to raise your skill. |
 | Categories | Map & Minimap; Professions or Miscellaneous as a second one if it is offered |
 | Licence | GNU General Public License version 3 or later (GPL-3.0-or-later) |
