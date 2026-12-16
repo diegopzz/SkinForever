@@ -10,11 +10,11 @@ ns.Locales = ns.Locales or {}
 ns.Locales.frFR = {
 	title = "Skin Forever",
 	loaded = "%s prêt : %d secteurs de dépeçage dans %d zones. Écrivez /skinf pour voir les options.",
-	firstRun = "Première fois : ouvrez la carte et cliquez sur le bouton de Dépeçage de son bord gauche pour voir les options ; |cff6ed1ff/skinf|r seul les ouvre aussi. /skinf where boar dit où vit une bête.",
+	firstRun = "Première fois : ouvrez la carte et cliquez, sur son bord gauche, sur le bouton de Dépeçage pour voir les options ; |cff6ed1ff/skinf|r seul les ouvre aussi. /skinf where boar dit où vit une bête.",
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mis à jour en %s : les options sont maintenant une page des options du jeu lui-même, dans Options puis Addons, et rien de plus n'est dessiné sur la carte pour elles. L'addon parle toutes les langues du jeu.",
+	updated = "Mis à jour en %s : les noms de Dépeçage, de ses rangs et des cuirs sont maintenant, dans chaque langue, ceux du jeu lui-même, et chaque traduction a été relue.",
 
 	skill = "Dépeçage",
 	level = "Niveau",
@@ -67,9 +67,9 @@ ns.Locales.frFR = {
 	share = "Secteur de dépeçage à %s : %s",
 	sharePlain = "Secteur de dépeçage à %s",
 	rank = {
-		[8615] = "Dépeçage d'apprenti",
-		[8619] = "Dépeçage de compagnon",
-		[8620] = "Dépeçage d'expert",
+		[8615] = "Dépeçage (Apprenti)",
+		[8619] = "Dépeçage (compagnon)",
+		[8620] = "Dépeçage (expert)",
 		[10769] = "Artisan dépeceur",
 	},
 
@@ -142,7 +142,7 @@ ns.Locales.frFR = {
 		trainerNextSkill = "Votre Dépeçage est de %d. %s est appris ; %s demande %d de compétence.",
 		trainerNextLevel = "Votre Dépeçage est de %d. %s est appris ; %s demande %d de compétence et le niveau %d.",
 		trainerAll = "Votre Dépeçage est de %d et tous les rangs sont appris : aucun entraîneur n'a plus à enseigner.",
-		trainerList = "Entraîneurs de Dépeçage, un par ligne. Cliquez pour ouvrir la carte où il est.",
+		trainerList = "Entraîneurs de Dépeçage, un par ligne. Cliquez sur l'un d'eux pour ouvrir la carte où il se trouve.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... et %d de l'autre camp, non listés.",
 		trainerNoZone = "Aucun entraîneur de Dépeçage ne se trouve dans une zone nommée « %s ».",
@@ -157,7 +157,7 @@ ns.Locales.frFR = {
 		mapHidden = "Icônes de la carte éteintes.",
 		minimapOn = "Icônes de la minicarte allumées.",
 		minimapOff = "Icônes de la minicarte éteintes.",
-		refreshed = "Carte mise à jour.",
+		refreshed = "Actualisé.",
 		inCombat = "En combat, le jeu ne laisse pas un addon ouvrir ses fenêtres, la carte et les options comprises. Redemandez-le après le combat.",
 		canTrain = "Vous pouvez apprendre %s. Un entraîneur l'enseigne : /skinf where trainer dit où.",
 		routeOff = "Itinéraire éteint.",

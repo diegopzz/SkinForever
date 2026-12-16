@@ -15,7 +15,7 @@ ns.Locales.deDE = {
 	zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Gebiete sind daher verborgen: %s",
 	noLibrary = "Die Kartenbibliothek (HereBeDragons-Pins) wurde nicht geladen. Die Symbole bleiben aus, bis das AddOn neu installiert wird.",
 	-- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-	updated = "Aktualisiert auf %s: Die Optionen sind nun eine Seite in den Optionen des Spiels, unter Optionen und dann AddOns. Auf der Karte wird dafür nichts mehr gezeichnet. Das AddOn spricht jede Sprache des Spiels.",
+	updated = "Aktualisiert auf %s: Die Namen von Kürschnerei, ihren Rängen und den Ledern sind nun in jeder Sprache die des Spiels selbst, und jede Übersetzung wurde noch einmal gelesen.",
 
 	skill = "Kürschnerei",
 	level = "Stufe",
@@ -26,7 +26,7 @@ ns.Locales.deDE = {
 	material = "Wahrscheinliches Material",
 	noSkill = "Kürschnerei nicht gelernt",
 	canSkin = "Kürschnern möglich",
-	needSkill = "%d mehr Fertigkeit nötig",
+	needSkill = "Noch %d Fertigkeit nötig",
 	rare = "Selten",
 	elite = "Elite",
 	skillUp = {
@@ -46,7 +46,7 @@ ns.Locales.deDE = {
 	creature = "1 Kreatur",
 	creatures = "%d Kreaturen",
 	moreCreatures = "und %d weitere - Linksklick zeigt alle",
-	spotHint = "Linksklick: Details    Rechtsklick: Wegpunkt    Umschalt + Rechtsklick: teilen",
+	spotHint = "Linksklick: Details    Rechtsklick: Wegpunkt    Shift + Rechtsklick: teilen",
 	waypoint = "Wegpunkt",
 	waypointSet = "Wegpunkt gesetzt: %s (%d, %d)",
 	waypointUnavailable = "Dieser Client erlaubt AddOns nicht, Wegpunkte auf der Karte zu setzen.",
@@ -110,7 +110,7 @@ ns.Locales.deDE = {
 			zoomedOut = "Auf der Karte eines Kontinents und auf der Weltkarte\ndieselben Gebiete als kleine farbige Punkte.",
 			route = "Eine Linie auf der Karte durch die Gebiete einer Zone.\nZum Steigern Eurer Fertigkeit verbindet sie die schwersten Bestien,\ndie Ihr kürschnern könnt.\nZu einem Leder verbindet sie die Gebiete eines Leders.",
 			leather = "Das Leder, dem eine Route folgt, wenn sie Zu einem Leder geht.",
-			announce = "Eine Zeile im Chat beim Betreten einer Zone mit Kürschnerei-Gebieten:\nwie viele Eure Fertigkeit haben und welches Leder dort ist.",
+			announce = "Eine Zeile im Chat beim Betreten einer Zone mit Kürschnerei-Gebieten:\nwie viele in Eurer Fertigkeit liegen und welches Leder dort ist.",
 		},
 	},
 	noOptions = "Dieser Client hat kein Optionenfenster für AddOns. Die Befehle sind:",
@@ -190,9 +190,9 @@ ns.Locales.deDE = {
 	},
 
 	help = {
-		"|cff6ed1ff/skinf|r allein öffnet die Optionen des AddOns; /skinforever ist dasselbe. Klickt den Namen einer Zone im Chat, um ihre Karte zu öffnen.",
+		"|cff6ed1ff/skinf|r allein öffnet die Optionen des AddOns; /skinforever ist dasselbe. Klickt auf den Namen einer Zone im Chat, um ihre Karte zu öffnen.",
 		H("show | hide", "Symbole auf der Karte ein oder aus"),
-		H("filter all | skinnable", "jede Bestie oder nur, was Ihr kürschnern könnt"),
+		H("filter all | skinnable", "jede Bestie oder nur das, was Ihr kürschnern könnt"),
 		H("route skill | leather | off", "eine Route durch die Gebiete dieser Zone"),
 		H("leather light | medium | heavy | thick | rugged | auto", "welchem Leder die Route folgt"),
 		H("where skill | trainer", "wo Ihr Eure Fertigkeit steigert oder den nächsten Rang lernt"),

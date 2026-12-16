@@ -14,7 +14,7 @@ ns.Locales.zhCN = {
 	zonesUnresolved = "这些区域不存在于此客户端，因此其剥皮区已隐藏：%s",
 	noLibrary = "地图库（HereBeDragons-Pins）未加载。在重新安装插件之前，图标将保持关闭。",
 	-- 只对上次游玩时使用旧版本的角色说一次。每个版本都会重新改写。
-	updated = "已更新至 %s：设置现在是游戏自身选项中的一页，位于“选项”→“插件”，地图上也不再为它绘制任何东西。本插件支持游戏的所有语言。",
+	updated = "已更新至 %s：剥皮、其等级和皮革的名称现在在各语言中都与游戏本身一致，所有翻译都已重新校对。",
 
 	skill = "剥皮",
 	level = "等级",
@@ -22,7 +22,7 @@ ns.Locales.zhCN = {
 	levelRange = "%d-%d",
 	levelUnknown = "?",
 	statusMissing = "未加载",
-	material = "可能材料",
+	material = "可能的材料",
 	noSkill = "尚未学习剥皮",
 	canSkin = "你可以剥它的皮",
 	needSkill = "还需 %d 点技能",
@@ -54,7 +54,7 @@ ns.Locales.zhCN = {
 	creaturesHeading = "生物与剥皮",
 	clickBeast = "点击野兽：查看它住在哪里",
 	showAll = "显示全部 (%d)",
-	showLess = "显示较少",
+	showLess = "显示更少",
 	discoveredSpot = "已发现的生物",
 	discovered = "已保存新的可剥皮生物：%s（等级 %s），位于 %s。",
 	discoverNothing = "请先选中一只死亡的野兽，或对野兽进行剥皮。",

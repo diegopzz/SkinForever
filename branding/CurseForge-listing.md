@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.9.0.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.9.1.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -120,6 +120,12 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
 each skin gives, where a leather comes from, where a beast lives, and where to raise your skill.
 In every language of the game.
+
+### 2.9.1
+
+- The names of the profession, its ranks and the leathers are spelled as the game itself spells
+  them in each language.
+- Every translation read again, language by language.
 
 ### 2.9.0
 

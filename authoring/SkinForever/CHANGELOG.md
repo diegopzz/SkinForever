@@ -1,5 +1,21 @@
 # Changes
 
+## 2.9.1
+
+### Fixed
+
+- The names of the profession, of its four ranks and of the five leathers are spelled as the game
+  itself spells them in each language, read from the client's own tables, which differ from
+  Wowhead's pages in a few: Mexican Spanish has "Desuello" where 2.9.0 said "Desuelle", the
+  Spanish skill list says "Desollar", the French and the Russian rank names take another form, the
+  Brazilian names are capitalised as the game does, and Italian Rugged Leather is "Cuoio Duro".
+  In the game the client's own names came first all along, so what changed for players is the
+  words of the tooltips and of the lookups.
+- Every translation read again, language by language: a few wrong terms, slips and clumsy
+  sentences corrected, among them a German hint that said "have your skill" for "within your
+  skill", Spanish lines that named the beasts of a place in the masculine, and "Refreshed." said
+  of the map alone in four languages.
+
 ## 2.9.0
 
 ### Added

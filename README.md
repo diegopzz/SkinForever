@@ -26,7 +26,7 @@ Copy `authoring/SkinForever` into the Forever client's `Interface/AddOns` folder
 |---|---|
 | `authoring/SkinForever` | The add-on: descriptor, data tables, source, locales, textures, libraries, README, changelog, licence and notices. |
 | `tools/harness` | A stand-in for the game client, and the 206 scenarios the add-on is run against. |
-| `tools/*.py` | The checks and the packaging; the scripts that built the data tables (`build_data.py`, `build_trainers.py` for the trainers of Skinning and `build_names.py` for the names of creatures and trainers in eight languages); the makers of the textures, the icon, the logo and the banner. |
+| `tools/*.py` | The checks and the packaging; the scripts that built the data tables (`build_data.py`, `build_trainers.py` for the trainers of Skinning and `build_names.py` for the names of creatures and trainers in eight languages); `check_game_names.py`, which holds the strings' names of the profession, its ranks and the leathers against the client's own tables; the makers of the textures, the icon, the logo and the banner. |
 | `branding` | Icon, logo, banner, and the text of the CurseForge page. |
 
 ## Check and build

@@ -10,11 +10,11 @@ ns.Locales = ns.Locales or {}
 ns.Locales.ptBR = {
 	title = "Skin Forever",
 	loaded = "%s pronto: %d áreas de esfolamento em %d zonas. Digite /skinf para ver as opções.",
-	firstRun = "Primeira vez: abra o mapa e clique no botão de Esfolamento da borda esquerda dele para ver as opções; só |cff6ed1ff/skinf|r também as abre. /skinf where boar diz onde uma fera vive.",
+	firstRun = "Primeira vez: abra o mapa e clique no botão de Esfolamento na borda esquerda dele para ver as opções; só |cff6ed1ff/skinf|r também as abre. /skinf where boar diz onde uma fera vive.",
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s: as opções agora são uma página das opções do próprio jogo, em Opções e depois Addons, e nada mais é desenhado no mapa por causa delas. O addon fala todos os idiomas do jogo.",
+	updated = "Atualizado para %s: os nomes de Esfolamento, de seus níveis e dos couros agora são os do próprio jogo em cada idioma, e cada tradução foi relida.",
 
 	skill = "Esfolamento",
 	level = "Nível",
@@ -34,11 +34,11 @@ ns.Locales.ptBR = {
 		little = "Sobe pouco ou nada",
 	},
 	leather = {
-		light = "Couro leve",
-		medium = "Couro médio",
-		heavy = "Couro pesado",
-		thick = "Couro grosso",
-		rugged = "Couro rústico",
+		light = "Couro Leve",
+		medium = "Couro Médio",
+		heavy = "Couro Pesado",
+		thick = "Couro Grosso",
+		rugged = "Couro Rústico",
 	},
 
 	spawns = "%d pontos de aparecimento",
@@ -57,7 +57,7 @@ ns.Locales.ptBR = {
 	showLess = "Mostrar menos",
 	discoveredSpot = "Criatura descoberta",
 	discovered = "Salva mais uma criatura que você pode esfolar: %s (nível %s) em %s.",
-	discoverNothing = "Antes selecione uma fera morta, ou esfole uma.",
+		discoverNothing = "Antes, selecione uma fera morta, ou esfole uma.",
 	discoverKnown = "Essa criatura já está no mapa desta região.",
 	noSpot = "Não há nesta zona nenhuma área de esfolamento para marcar.",
 
@@ -67,10 +67,10 @@ ns.Locales.ptBR = {
 	share = "Área de esfolamento em %s: %s",
 	sharePlain = "Área de esfolamento em %s",
 	rank = {
-		[8615] = "Esfolamento de aprendiz",
-		[8619] = "Esfolamento profissional",
-		[8620] = "Esfolamento de perito",
-		[10769] = "Esfolamento de artífice",
+		[8615] = "Esfolamento de Aprendiz",
+		[8619] = "Esfolamento Profissional",
+		[8620] = "Esfolamento de Perito",
+		[10769] = "Esfolamento de Artífice",
 	},
 
 	-- O que o botão do mapa diz de si e da zona.
@@ -93,7 +93,7 @@ ns.Locales.ptBR = {
 		iconSize = "Tamanho dos ícones",
 		opacity = "Opacidade dos ícones",
 		minimap = "Ícones no minimapa",
-		zoomedOut = "Também em continentes e mapa-múndi",
+		zoomedOut = "Também em mapas de continente e no mapa-múndi",
 		routeOff = "Desligada",
 		routeSkill = "Para subir sua habilidade",
 		routeLeather = "Até um couro",
@@ -101,7 +101,7 @@ ns.Locales.ptBR = {
 		leatherAuto = "O melhor disponível",
 		announce = "Ao entrar numa zona, dizer as áreas dela",
 		hints = {
-			icons = "Um ícone para cada área de esfolamento da zona.\nA cor do anel é o couro que você pode esfolar ali:\nclaro, Couro leve; verde, Couro médio; azul, Couro pesado;\nlaranja, Couro grosso; vermelho, Couro rústico.\nDesligado, nada é desenhado no mapa nem no minimapa.",
+			icons = "Um ícone para cada área de esfolamento da zona.\nA cor do anel é o couro que você pode esfolar ali:\nclaro, Couro Leve; verde, Couro Médio; azul, Couro Pesado;\nlaranja, Couro Grosso; vermelho, Couro Rústico.\nDesligado, nada é desenhado no mapa nem no minimapa.",
 			onlySkinnable = "Esconde as áreas cujas feras exigem mais Esfolamento que o seu.\nDesligado, elas também aparecem, em cinza.",
 			iconSize = "Quanto os ícones ocupam, no mapa e no minimapa.",
 			opacity = "Quão opacos são os ícones, no mapa e no minimapa.",
@@ -129,7 +129,7 @@ ns.Locales.ptBR = {
 		none = 'Nada se chama "%s". Diga uma fera, uma zona, um couro (leve, médio, pesado, grosso, rústico), "skill" para saber onde subir sua habilidade, ou parte do nome de um item.',
 		ask = 'Diga uma fera, uma zona, um couro (leve, médio, pesado, grosso, rústico), "skill" para saber onde subir sua habilidade, ou parte do nome de um item.',
 		showing = "Mostrando %s no mapa.",
-		elites = "Só feras elite e raras o dão, por isso elas contam aqui.",
+		elites = "Só feras de elite e raras o dão, por isso elas contam aqui.",
 		locked = "Nenhuma fera que o dá está ao seu alcance ainda, por isso todas contam aqui.",
 		nowhere = "Nenhuma fera dos mapas dá %s.",
 		several = '%d itens com "%s" no nome',
@@ -157,7 +157,7 @@ ns.Locales.ptBR = {
 		mapHidden = "Ícones do mapa ocultos.",
 		minimapOn = "Ícones do minimapa ativados.",
 		minimapOff = "Ícones do minimapa ocultos.",
-		refreshed = "Mapa atualizado.",
+		refreshed = "Atualizado.",
 		inCombat = "Em combate o jogo não deixa um addon abrir suas janelas, entre elas o mapa e as opções. Peça de novo quando o combate acabar.",
 		canTrain = "Você já pode aprender %s. Um instrutor ensina: /skinf where trainer diz onde.",
 		routeOff = "Rota desligada.",
@@ -165,7 +165,7 @@ ns.Locales.ptBR = {
 		routeLeather = "Rota de couro ligada: %s. /skinf route off a desliga.",
 
 		imported = "Importadas %d criaturas descobertas do Skinning Forever.",
-		worldMapUnavailable = "O cliente não disse como seu mapa-múndi é montado, então as áreas aparecem só em zonas e continentes.",
+		worldMapUnavailable = "O cliente não disse como seu mapa-múndi é montado, então as áreas aparecem só em mapas de zona e de continente.",
 		errorsNone = "Nenhum erro guardado.",
 		errorsCleared = "Registro de erros apagado.",
 	},
