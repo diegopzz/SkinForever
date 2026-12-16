@@ -171,11 +171,82 @@ function C_SkillInfo.GetSkillLineInfo(index)
 	local line = C_SkillInfo.GetSkillLineInfoByID(393)
 	return index == 1 and line or nil
 end
+-- The names of spells as the client has them in its language: English, and Spanish on a Spanish
+-- client. A test may give others, for another language.
+WOW_STUB.spellNames = {
+	enUS = {
+		[8613] = "Skinning", [8617] = "Skinning", [8618] = "Skinning", [10768] = "Skinning",
+		[8615] = "Apprentice Skinning", [8619] = "Journeyman Skinning", [8620] = "Expert Skinning",
+		[10769] = "Artisan Skinning",
+	},
+	esES = {
+		[8613] = "Desollar", [8617] = "Desollar", [8618] = "Desollar", [10768] = "Desollar",
+		[8615] = "Aprendiz desollador", [8619] = "Oficial desollador", [8620] = "Experto desollador",
+		[10769] = "Desuello artesanal",
+	},
+	esMX = {
+		[8613] = "Desuelle", [8617] = "Desuelle", [8618] = "Desuelle", [10768] = "Desuelle",
+		[8615] = "Aprendiz de desuelle", [8619] = "Oficial de desuelle", [8620] = "Desuelle experto",
+		[10769] = "Artesano de desuelle",
+	},
+	deDE = {
+		[8613] = "Kürschnerei", [8617] = "Kürschnerei", [8618] = "Kürschnerei", [10768] = "Kürschnerei",
+		[8615] = "Kürschnerlehrling", [8619] = "Kürschnergeselle", [8620] = "Kürschnerexperte",
+		[10769] = "Kürschnereifachmann",
+	},
+	frFR = {
+		[8613] = "Dépeçage", [8617] = "Dépeçage", [8618] = "Dépeçage", [10768] = "Dépeçage",
+		[8615] = "Dépeçage d'apprenti", [8619] = "Dépeçage de compagnon", [8620] = "Dépeçage d'expert",
+		[10769] = "Artisan dépeceur",
+	},
+	ptBR = {
+		[8613] = "Esfolamento", [8617] = "Esfolamento", [8618] = "Esfolamento", [10768] = "Esfolamento",
+		[8615] = "Esfolamento de aprendiz", [8619] = "Esfolamento profissional", [8620] = "Esfolamento de perito",
+		[10769] = "Esfolamento de artífice",
+	},
+	ruRU = {
+		[8613] = "Снятие шкур", [8617] = "Снятие шкур", [8618] = "Снятие шкур", [10768] = "Снятие шкур",
+		[8615] = "Снятие шкур: ученик", [8619] = "Снятие шкур: подмастерье", [8620] = "Снятие шкур: эксперт",
+		[10769] = "Снятие шкур: искусник",
+	},
+	koKR = {
+		[8613] = "무두질", [8617] = "무두질", [8618] = "무두질", [10768] = "무두질",
+		[8615] = "초급 무두질", [8619] = "수습 무두질", [8620] = "숙련 무두질",
+		[10769] = "전문 무두질",
+	},
+	zhCN = {
+		[8613] = "剥皮", [8617] = "剥皮", [8618] = "剥皮", [10768] = "剥皮",
+		[8615] = "初级剥皮", [8619] = "中级剥皮", [8620] = "高级剥皮",
+		[10769] = "大师级剥皮",
+	},
+	zhTW = {
+		[8613] = "剝皮", [8617] = "剝皮", [8618] = "剝皮", [10768] = "剝皮",
+		[8615] = "初級剝皮", [8619] = "中級剝皮", [8620] = "高級剝皮",
+		[10769] = "專家級剝皮",
+	},
+}
 local SKINNING_ICON = "Interface" .. string.char(92) .. "Icons" .. string.char(92) .. "INV_Skinning_Knife"
 C_Spell = {
-	GetSpellName = function(id) return SKINNING[id] and "Skinning" or ("Spell " .. id) end,
+	GetSpellName = function(id)
+		local names = WOW_STUB.spellNames[WOW_STUB.locale or "enUS"] or WOW_STUB.spellNames.enUS
+		-- A test says the client knows no name for a spell by giving false for it.
+		if names[id] == false then
+			return nil
+		end
+		return names[id] or ("Spell " .. id)
+	end,
 	-- Built, not written with escapes: a path is what it is, with single separators.
 	GetSpellTexture = function(id) return SKINNING[id] and SKINNING_ICON or nil end,
+}
+-- A creature's name as the client has it, in its language: nothing until a test gives it one,
+-- as a client would when asked.
+WOW_STUB.creatureNames, WOW_STUB.creatureAsks = {}, 0
+C_CreatureInfo = {
+	GetCreatureInfo = function(id)
+		WOW_STUB.creatureAsks = WOW_STUB.creatureAsks + 1
+		local name = WOW_STUB.creatureNames[id]
+		return name and { name = name } or nil
+	end,
 }
 -- Items: the client knows an item's name once it has asked the server for it, which GetItemInfo
 -- does. A test fills WOW_STUB.itemNames, as the server's answers would.
@@ -185,7 +256,7 @@ function GetItemInfo(id)
 	WOW_STUB.itemRequests[#WOW_STUB.itemRequests + 1] = id
 	return WOW_STUB.itemNames[id]
 end
-C_AddOns = { GetAddOnMetadata = function(addon, field) return addon == WOW_STUB.addon and field == "Version" and "2.8.1" or nil end }
+C_AddOns = { GetAddOnMetadata = function(addon, field) return addon == WOW_STUB.addon and field == "Version" and "2.9.0" or nil end }
 GetSpellInfo = C_Spell.GetSpellName
 
 local CVARS = { rotateMinimap = "0", minimapZoom = "0", minimapInsideZoom = "0" }

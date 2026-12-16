@@ -13,6 +13,7 @@ local LEATHERS = {
 local ROUTE_CYCLE = { "off", "skill", "leather" }
 local LEATHER_CYCLE = { "auto", "light", "medium", "heavy", "thick", "rugged" }
 local LIBRARIES = { "LibStub", "CallbackHandler-1.0", "HereBeDragons-2.0", "HereBeDragons-Pins-2.0" }
+local OPENS_OPTIONS = { options = true, opciones = true, settings = true, ajustes = true }
 
 local function Help()
 	for _, line in ipairs(L.help) do
@@ -26,14 +27,12 @@ local function SetFilter(filter)
 	ns.Print(filter == "skinnable" and L.chat.filterSkinnable or L.chat.filterAll)
 end
 
--- The leather the settings and the commands choose: a By leather route follows it, and Where?
--- looks it up.
+-- The leather the settings and the commands choose: a By leather route follows it.
 function ns.SetLeather(leather)
 	ns.db.routeLeather = leather
 	ns.UpdateRoute()
-	ns.UpdatePanel()
 	if ns.route then
-		ns.Print(L.chat.routeLeather:format(L.leather[ns.route.tier]))
+		ns.Print(L.chat.routeLeather:format(ns.LeatherName(ns.route.tier)))
 	elseif ns.db.routeMode == "leather" then
 		ns.Print(L.routeNone)
 	end
@@ -227,17 +226,6 @@ function ns.WhereIs(query)
 	Show(found[1])
 end
 
--- The lookup of the settings' "Where?": where the chosen leather comes from or, with "Best
--- available", where to raise the skill now.
-function ns.FindLeather(key)
-	if key == "auto" or not key then
-		WhereSkill()
-	else
-		ns.WhereIs(key)
-	end
-end
-
-
 -- Points the client's waypoint at the closest spot shown in the player's zone.
 function ns.WaypointToNearest()
 	local mapID = ns.playerMapID
@@ -353,10 +341,10 @@ SlashCmdList.SKINFOREVER = ns.Guard("command", function(message)
 	local command = ns.Fold and ns.Fold(word) or ns.Lower(word)
 	if command == "help" or command == "ayuda" then
 		Help()
-	elseif command == "" then
-		-- As the line on loading says it does: /skinf on its own opens the map and the settings.
-		local opened = ns.OpenSettings()
-		if opened == false then
+	elseif command == "" or OPENS_OPTIONS[command] then
+		-- As the line on loading says it does: /skinf on its own opens the add-on's page in the
+		-- game's options. On a client that has no such page, the commands are listed instead.
+		if ns.OpenSettings() == false then
 			Help()
 		end
 	elseif command == "show" or command == "mostrar" then
@@ -389,8 +377,6 @@ SlashCmdList.SKINFOREVER = ns.Guard("command", function(message)
 		ns.WhereIs(typed)
 	elseif ns.AsksForTrainer(command) then
 		ns.WhereToTrain(typed)
-	elseif command == "options" or command == "opciones" or command == "settings" or command == "ajustes" then
-		ns.OpenSettings()
 	elseif command == "status" or command == "estado" then
 		Status()
 	elseif command == "errors" or command == "errores" then

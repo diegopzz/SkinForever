@@ -105,13 +105,23 @@ TEST("a line is cropped to the part of the zone on screen", function()
 	EQUAL(ns.ClipSegment(1.2, 0.2, 1.4, 0.3, 0, 1, 0, 1), nil, "outside on the right: nothing to draw")
 end)
 
--- The panel on the world map.
-function PANEL()
-	for _, frame in ipairs(WOW_STUB.frames) do
-		if frame.routeButton then
-			return frame
+-- The add-on's button on the world map.
+function MAP_BUTTON()
+	return ns.mapButton
+end
+
+-- The control the settings page has for a setting: what it shows, and what it says to the mouse.
+function OPTION_CONTROL(key)
+	for _, control in ipairs(WOW_STUB.options.controls) do
+		if control.variable == ns.OPTION[key] then
+			return control
 		end
 	end
+end
+
+-- Changes a setting as its control on the page does.
+function SET_OPTION(key, value)
+	WOW_STUB.SetOption(ns.OPTION[key], value)
 end
 
 function SHOWN_IN(mapID)
@@ -197,7 +207,7 @@ TEST("a skill route is drawn as one line from the character through its stops", 
 	for _, s in ipairs(route.stops or {}) do
 		CHECK(s.shown and s.skinnable > 0, "every stop can be skinned")
 	end
-	EQUAL(PANEL().routeButton:GetText(), ns.L.panel.routeSkill, "the panel shows the mode")
+	EQUAL(OPTION_CONTROL("routeMode"):Text(), ns.L.options.routeSkill, "the settings page's dropdown shows the mode")
 	WOW_STUB.Tick(0.1)
 	local legs, outlines = drawnLegs()
 	EQUAL(#legs, #route.stops, "one leg per stop")
@@ -214,9 +224,16 @@ TEST("switching the route off removes the line; leather mode picks the best leat
 	local route = ns.route
 	CHECK(route ~= nil and route.mode == "leather", "leather mode, also by its Spanish name")
 	EQUAL(route and route.tier, ns.RouteTier(ns.zones[1411]), "with the leather chosen automatically")
-	EQUAL(PANEL().routeButton:GetText(), ns.L.panel.routeLeather, "the panel shows the mode")
-	CHECK(PANEL().leatherButton:IsEnabled(), "the leather can now be chosen")
+	EQUAL(OPTION_CONTROL("routeMode"):Text(), ns.L.options.routeLeather, "the settings page's dropdown shows the mode")
+	EQUAL(OPTION_CONTROL("routeLeather"):Text(), ns.L.options.leatherAuto, "and the leather's shows the automatic choice")
 	EQUAL(ns.db.routeLeather, "auto", "still on automatic")
+	-- The leather is chosen on the page as the command chooses it, and the chat says the same.
+	SET_OPTION("routeLeather", "rugged")
+	EQUAL(ns.db.routeLeather, "rugged", "the page writes the setting")
+	EQUAL(OPTION_CONTROL("routeLeather"):Text(), ns.L.leather.rugged, "and its dropdown shows it")
+	CHECK(table.concat(WOW_STUB.chat, "\n", #WOW_STUB.chat):find(ns.L.routeNone, 1, true), "nothing of that leather here: said in chat, as the command says it")
+	SET_OPTION("routeLeather", "auto")
+	EQUAL(ns.db.routeLeather, "auto", "and back")
 end)
 
 TEST("a leather route can go for any one leather", function()
@@ -247,7 +264,7 @@ TEST("a leather route can go for any one leather", function()
 	EQUAL(ns.db.routeLeather, "rugged", "remembered")
 end)
 
-TEST("in a capital the map stays put and the panel offers the route outside", function()
+TEST("in a capital the map stays put, and the route outside is drawn when that zone's map opens", function()
 	local capital, exit = nil, nil
 	for id, e in pairs(ns.CapitalExits) do
 		if e[1] == 1411 then
@@ -261,16 +278,9 @@ TEST("in a capital the map stays put and the panel offers the route outside", fu
 	WOW_STUB.Slash("route skill")
 	EQUAL(WorldMapFrame:GetMapID(), capital, "the map did not jump to another zone")
 	EQUAL(ns.route, nil, "there is no route inside the city")
-	local panel = PANEL()
-	CHECK(panel.openRoute:IsShown(), "the panel offers to open the zone outside")
-	CHECK(panel.openRoute:GetText():find(ns.ZoneDisplayName(1411), 1, true), "named after that zone")
-	CHECK(not panel.find:IsShown() and not panel.findButton:IsShown(), "and the row of the find box is the button's while it is offered")
-	local height = panel:GetHeight()
-	WOW_STUB.Run(panel.openRoute, "OnClick")
-	EQUAL(WorldMapFrame:GetMapID(), 1411, "the button opens the zone outside")
-	CHECK(not panel.openRoute:IsShown(), "the offer disappears once there")
-	CHECK(panel.find:IsShown() and panel.findButton:IsShown(), "and the find box has its row back")
-	EQUAL(panel:GetHeight(), height, "the settings as tall as before: the offer never made them taller")
+	-- The zone outside opens as any zone does, from a link in chat; then its route is drawn.
+	CHECK(ns.OpenZone(1411), "the zone outside opens")
+	EQUAL(WorldMapFrame:GetMapID(), 1411, "the zone outside")
 	WOW_STUB.Tick(0.1)
 	CHECK(ns.route ~= nil, "the route of that zone is drawn")
 	CHECK(ns.route ~= nil and same(ns.route.startX, ns.route.startY, exit[2], exit[3]), "beginning at the city's gate")

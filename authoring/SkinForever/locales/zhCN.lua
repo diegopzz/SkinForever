@@ -1,0 +1,210 @@
+-- 用户界面字符串，简体中文。插件显示的每一个字符串都存于此文件或同目录的语言文件；此处缺少的字符串会改用英文。
+local ADDON, ns = ...
+
+-- 命令列表中的一行：先是命令词语，其后补上空白以对齐，再接说明，全部对齐同一列。
+local function H(words, what)
+	return "|cff6ed1ff/skinf|r " .. words .. string.rep(" ", math.max(3, 48 - #words)) .. "- " .. what
+end
+ns.Locales = ns.Locales or {}
+
+ns.Locales.zhCN = {
+	title = "Skin Forever",
+	loaded = "%s 已就绪：共有 %d 个剥皮区，分布于 %d 个区域。输入 /skinf 查看选项。",
+	firstRun = "第一次使用：打开地图，点击其左侧边缘的剥皮按钮即可打开设置；单独输入 |cff6ed1ff/skinf|r 也可以。/skinf where boar 可告诉你野兽住在哪里。",
+	zonesUnresolved = "这些区域不存在于此客户端，因此其剥皮区已隐藏：%s",
+	noLibrary = "地图库（HereBeDragons-Pins）未加载。在重新安装插件之前，图标将保持关闭。",
+	-- 只对上次游玩时使用旧版本的角色说一次。每个版本都会重新改写。
+	updated = "已更新至 %s：设置现在是游戏自身选项中的一页，位于“选项”→“插件”，地图上也不再为它绘制任何东西。本插件支持游戏的所有语言。",
+
+	skill = "剥皮",
+	level = "等级",
+	levelValue = "%s级",
+	levelRange = "%d-%d",
+	levelUnknown = "?",
+	statusMissing = "未加载",
+	material = "可能材料",
+	noSkill = "尚未学习剥皮",
+	canSkin = "你可以剥它的皮",
+	needSkill = "还需 %d 点技能",
+	rare = "稀有",
+	elite = "精英",
+	skillUp = {
+		best = "最能提升技能",
+		some = "略能提升技能",
+		little = "几乎无法提升",
+	},
+	leather = {
+		light = "轻皮",
+		medium = "中皮",
+		heavy = "重皮",
+		thick = "厚皮",
+		rugged = "硬甲皮",
+	},
+
+	spawns = "%d 个刷新点",
+	creature = "1 只生物",
+	creatures = "%d 只生物",
+	moreCreatures = "还有 %d 只 - 左键点击查看全部",
+	spotHint = "左键点击：详细信息    右键点击：路径点    Shift+右键点击：分享",
+	waypoint = "路径点",
+	waypointSet = "路径点已设置：%s (%d, %d)",
+	waypointUnavailable = "此客户端不允许插件在地图上设置路径点。",
+
+	spot = "剥皮区",
+	creaturesHeading = "生物与剥皮",
+	clickBeast = "点击野兽：查看它住在哪里",
+	showAll = "显示全部 (%d)",
+	showLess = "显示较少",
+	discoveredSpot = "已发现的生物",
+	discovered = "已保存新的可剥皮生物：%s（等级 %s），位于 %s。",
+	discoverNothing = "请先选中一只死亡的野兽，或对野兽进行剥皮。",
+	discoverKnown = "那只生物已记录在这一带的地图上了。",
+	noSpot = "这个区域内没有可设置路径点的剥皮区。",
+
+	-- 在聊天中对分享的地点所说的话。
+	place = "%s (%d, %d)",
+	share = "剥皮区位于 %s：%s",
+	sharePlain = "剥皮区位于 %s",
+
+	-- 剥皮的各个等级，以学习该等级的法术编号区分。游戏本身会先说出这些名称。
+	rank = {
+		[8615] = "初级剥皮",
+		[8619] = "中级剥皮",
+		[8620] = "高级剥皮",
+		[10769] = "大师级剥皮",
+	},
+
+	-- 地图上的按钮对自己与对所在区域的说明。
+	button = {
+		click = "点击：打开插件的设置。",
+		rightClick = "右键点击：开启或关闭地图图标。",
+		controlClick = "Ctrl+点击：在所在区域最近的剥皮区设置路径点。",
+		yourSkill = "你的剥皮技能：%d",
+		zoneAreas = "%s：你的技能范围内有 %d / %d 个剥皮区",
+		zoneAreasUnlearned = "%s：%d 个剥皮区，学会剥皮后即可使用",
+	},
+
+	-- 插件在游戏选项中的页面：三个部分，以及每个设置的作用。
+	options = {
+		map = "地图",
+		route = "路线",
+		messages = "消息",
+		icons = "地图上的图标",
+		onlySkinnable = "只显示我能剥皮的",
+		iconSize = "图标大小",
+		opacity = "图标透明度",
+		minimap = "小地图上的图标",
+		zoomedOut = "同时显示于大陆与世界地图",
+		routeOff = "关闭",
+		routeSkill = "用来提升技能",
+		routeLeather = "前往某种皮革",
+		leather = "皮革",
+		leatherAuto = "最佳可用",
+		announce = "进入区域时报告该区的剥皮区",
+		hints = {
+			icons = "区域内的每个剥皮区各有一个图标。\n圆环的颜色代表你在该处可剥得的皮革：\n淡色为轻皮、绿色为中皮、蓝色为重皮、\n橙色为厚皮、红色为硬甲皮。\n关闭后，地图与小地图都不会绘制任何图标。",
+			onlySkinnable = "隐藏野兽需要更高剥皮技能的剥皮区。\n关闭后仍会显示，但以灰色呈现。",
+			iconSize = "图标在地图与小地图上的大小。",
+			opacity = "图标在地图与小地图上的不透明程度。",
+			minimap = "你所在区域的剥皮区。",
+			zoomedOut = "在大陆地图与世界地图上，\n以彩色小点显示相同的剥皮区。",
+			route = "在地图上画出一条经过区域内剥皮区的路线。\n“用来提升技能”会连接你能剥皮的最难野兽。\n“前往某种皮革”会连接产出同一种皮革的剥皮区。",
+			leather = "路线设为“前往某种皮革”时，路线所追随的皮革。",
+			announce = "进入有剥皮区的区域时，在聊天窗口显示一行消息：\n多少剥皮区在你的技能范围内，以及当地的皮革。",
+		},
+	},
+	noOptions = "此客户端没有插件专用的设置窗口。可用命令如下：",
+	routeNone = "这个区域内没有符合当前路线的剥皮区。",
+
+	find = {
+		heading = "剥皮获得 %s 的地点：产出它的比例，以及剥皮区的数量",
+		line = "%d. %s   %d%%   等级 %s   %s",
+		more = "... 还有 %d 个区域",
+		oneBeast = "%s 的栖息地：剥皮区最多的区域排在前面",
+		beasts = "%d 只名称含“%s”的生物：剥皮区最多的区域排在前面",
+		andMore = "以及其他 %d 只",
+		zoneHeading = "名称含“%s”的区域：其剥皮区，以及其中多少个在你的技能范围内",
+		placeLine = "%d. %s   等级 %s   %s，%d 个在你的技能范围内",
+		areaOne = "1 个剥皮区",
+		areas = "%d 个剥皮区",
+		none = "没有名为“%s”的东西。可输入野兽、区域、皮革（轻皮、中皮、重皮、厚皮、硬甲皮）或物品名称的一部分，或输入 \"skill\" 查询提升技能的地点。",
+		ask = "可输入野兽、区域、皮革（轻皮、中皮、重皮、厚皮、硬甲皮）或物品名称的一部分，或输入 \"skill\" 查询提升技能的地点。",
+		showing = "已在地图上显示 %s。",
+		elites = "只有精英与稀有的野兽会产出它，因此在此一并计入。",
+		locked = "产出它的野兽目前都不在你的技能范围内，因此全部计入。",
+		nowhere = "所有地图上都没有野兽会产出 %s。",
+		several = "%d 件名称含“%s”的物品",
+		skillHeading = "提升剥皮技能的地点（目前为 %d）：最能让你提升的剥皮区排在前面",
+		skillLine = "%d. %s   等级 %s   %s",
+		skillSome = "（%d 个最适合你的等级）",
+		beyond = "技能达到 %d 之后还有：%s（等级 %s）",
+		noSkill = "你还没有学会剥皮。",
+		trainerFirst = "训练师可以教你 %s。",
+		trainerNextSkill = "你的剥皮技能为 %d。已学会 %s；%s 需要 %d 点技能。",
+		trainerNextLevel = "你的剥皮技能为 %d。已学会 %s；%s 需要 %d 点技能与等级 %d。",
+		trainerAll = "你的剥皮技能为 %d，且所有等级都已学会：没有训练师能教你更多了。",
+		trainerList = "剥皮训练师列表，每位一行。点击即可打开该训练师所在地点的地图。",
+		trainerLine = "%d. %s",
+		trainerHidden = "... 另有 %d 位对立阵营的训练师，未列出。",
+		trainerNoZone = "没有剥皮训练师位于名称含“%s”的区域。",
+	},
+
+	chat = {
+		shown = "图标已启用。",
+		hidden = "图标已停用。",
+		filterSkinnable = "只显示你能剥皮的生物。",
+		filterAll = "显示所有生物。",
+		mapShown = "地图图标已开启。",
+		mapHidden = "地图图标已关闭。",
+		minimapOn = "小地图图标已开启。",
+		minimapOff = "小地图图标已关闭。",
+		refreshed = "已刷新。",
+		inCombat = "战斗中，游戏会阻止插件打开窗口，地图与设置也在其中。请在战斗结束后再试一次。",
+		canTrain = "你现在可以学习 %s 了。可向训练师学习：输入 /skinf where trainer 查询地点。",
+		routeOff = "路线已关闭。",
+		routeSkill = "提升技能路线已开启：这个区域中你能剥皮的最难野兽。输入 /skinf route off 可结束。",
+		routeLeather = "皮革路线已开启：%s。输入 /skinf route off 可结束。",
+
+		imported = "已从 Skinning Forever 导入 %d 条发现记录。",
+		worldMapUnavailable = "客户端未提供世界地图的布局信息，因此剥皮区仅显示于区域与大陆地图上。",
+		errorsNone = "没有错误记录。",
+		errorsCleared = "错误记录已清除。",
+	},
+
+	zone = {
+		entered = "%s：你的技能范围内有 %d / %d 个剥皮区",
+		enteredNone = "%s：%d 个剥皮区，目前没有任何一个在你的技能范围内",
+		enteredUnlearned = "%s：%d 个剥皮区，学会剥皮后即可使用",
+	},
+
+	status = {
+		version = "版本 %s，客户端语言 %s",
+		skill = "你的剥皮技能：%d",
+		noSkill = "剥皮：尚未学习",
+		zones = "区域：已加载 %d 个，共 %d 个剥皮区，%d 个在此客户端上找不到",
+		spots = "当前地图：显示 %d / %d 个剥皮区",
+		libraries = "库：%s",
+		statusMissing = "未加载",
+		discoveries = "已保存的发现记录：%d",
+		errors = "错误记录：%d 条。输入 /skinf errors 可查看。",
+	},
+
+	help = {
+		"|cff6ed1ff/skinf|r 单独输入即可打开插件的设置；/skinforever 亦同。点击聊天消息中的区域名称即可打开该区域的地图。",
+		H("show | hide", "开启或关闭地图上的图标"),
+		H("filter all | skinnable", "显示所有野兽，或只显示你能剥皮的"),
+		H("route skill | leather | off", "在这个区域的剥皮区之间画出一条路线"),
+		H("leather light | medium | heavy | thick | rugged | auto", "选择该路线追随的皮革"),
+		H("where skill | trainer", "到哪里提升技能，或到哪里学习下一个等级"),
+		H("where rugged | devilsaur | boar | Durotar", "查询皮革来源、野兽栖息地，或某个区域的剥皮区"),
+		H("minimap", "开启或关闭小地图上的图标"),
+		H("waypoint", "在所在区域最近的剥皮区设置路径点"),
+		H("discover", "把你当前选中的野兽标记到地图上"),
+		H("status | errors", "加载了什么，以及出了什么错"),
+		H("refresh", "重新读取所有数据"),
+		H("options", "打开插件的设置"),
+		H("help", "显示此列表。英文命令也可以使用"),
+	},
+
+	unknownCommand = "未知的命令。输入 |cff6ed1ff/skinf|r help 以查看命令列表。",
+}

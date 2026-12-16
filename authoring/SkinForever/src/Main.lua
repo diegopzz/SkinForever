@@ -74,7 +74,7 @@ local function Start()
 	if WorldMapFrame and hooksecurefunc and WorldMapFrame.OnMapChanged then
 		hooksecurefunc(WorldMapFrame, "OnMapChanged", ns.Guard("OnMapChanged", CheckViewedMap))
 	end
-	ns.CreateMapPanel()
+	ns.CreateMapButton()
 	ns.SetupCreatureTooltips()
 	CheckViewedMap()
 

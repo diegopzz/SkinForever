@@ -2,7 +2,7 @@
 
 An add-on for **World of Warcraft: Forever** that shows where skinnable beasts live: one icon per
 skinning area on the world map and the minimap, with each creature's level, the Skinning skill it
-needs and what its skin gives. English and Spanish.
+needs and what its skin gives. In every language of the game.
 
 - 991 skinnable creatures in 1,612 areas across 41 zones; each is checked against WoW Forever's own
   data, so nothing that cannot be skinned there is shown.
@@ -10,7 +10,7 @@ needs and what its skin gives. English and Spanish.
   orange Thick, red Rugged; grey and dimmed when it is above your skill.
 - `/skinf where <leather or item>` says which zones give it. `/skinf where skill` says where to
   raise your skill now.
-- A round button on the world map opens the settings and the key to the colours.
+- A round button on the world map opens the add-on's page in the game's own options.
 
 Everything is described in the add-on's own README:
 [authoring/SkinForever/README.md](authoring/SkinForever/README.md).
@@ -25,8 +25,8 @@ Copy `authoring/SkinForever` into the Forever client's `Interface/AddOns` folder
 | Path | What it holds |
 |---|---|
 | `authoring/SkinForever` | The add-on: descriptor, data tables, source, locales, textures, libraries, README, changelog, licence and notices. |
-| `tools/harness` | A stand-in for the game client, and the 108 scenarios the add-on is run against. |
-| `tools/*.py` | The checks and the packaging; the scripts that built the data tables (`build_data.py`, and `build_trainers.py` for the trainers of Skinning); the makers of the textures, the icon, the logo and the banner. |
+| `tools/harness` | A stand-in for the game client, and the 206 scenarios the add-on is run against. |
+| `tools/*.py` | The checks and the packaging; the scripts that built the data tables (`build_data.py`, `build_trainers.py` for the trainers of Skinning and `build_names.py` for the names of creatures and trainers in eight languages); the makers of the textures, the icon, the logo and the banner. |
 | `branding` | Icon, logo, banner, and the text of the CurseForge page. |
 
 ## Check and build
@@ -38,7 +38,7 @@ The checks need Python 3 (written on 3.11) with `lupa`, the Lua 5.1 runtime the 
 Then, from the root of the repository:
 
     python -I tools/lint_lua.py authoring/SkinForever     # every file compiles as Lua 5.1, and the add-on's own rules hold
-    python -I tools/run_tests.py authoring/SkinForever    # 108 scenarios against the stand-in client
+    python -I tools/run_tests.py authoring/SkinForever    # 206 scenarios against the stand-in client, in every language of the game
     python -I tools/package.py authoring/SkinForever dist/SkinForever-<version>.zip
 
 The checks need nothing else. The tools that make the textures and the branding need Pillow.

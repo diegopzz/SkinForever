@@ -23,7 +23,7 @@ TEST("the interface follows the client's language", function()
 	CHECK(WOW_PROJECT_ID == WOW_PROJECT_CLASSIC, "and calls itself Classic")
 	CHECK(ns.L.loaded:find("listo", 1, true), "the strings are the Spanish ones")
 	CHECK(WOW_STUB.chat[1]:find("listo", 1, true), "the message at login is in Spanish")
-	EQUAL(ns.L.panel.title, "SKIN FOREVER", "the panel's heading")
+	EQUAL(ns.L.options.route, "Ruta", "the settings page's parts are named in Spanish")
 	CHECK(ns.L.leather.heavy ~= "", "the leathers are named")
 end)
 
@@ -201,49 +201,62 @@ TEST("the lookup answers in Spanish, from a Spanish word or from the client's ow
 	WOW_STUB.Fire("SKILL_LINES_CHANGED")
 end)
 
-TEST("the add-on's button, the settings and the key speak the client's language", function()
+TEST("the add-on's button and its settings page speak the client's language", function()
 	openMap(ns.zoneIDs[1])
-	local panel = nil
-	for _, frame in ipairs(WOW_STUB.frames) do
-		if frame.toggle then
-			panel = frame
-		end
-	end
-	CHECK(panel ~= nil, "the map has the add-on's button")
-	CHECK(not panel:IsShown(), "with the settings closed")
-	EQUAL(panel.toggle:GetWidth(), 32, "a round button, as the map's own")
-	WOW_STUB.Run(panel.toggle, "OnEnter")
-	EQUAL(GameTooltip.lines[1][1], ns.L.title, "named after the add-on, in the client's language")
+	local button = ns.mapButton
+	CHECK(button ~= nil, "the map has the add-on's button")
+	EQUAL(button:GetWidth(), 32, "a round button, as the map's own")
+	WOW_STUB.Run(button, "OnEnter")
+	EQUAL(GameTooltip.lines[1][1], ns.L.title, "named after the add-on")
 	local whatItDoes = nil
 	for _, line in ipairs(GameTooltip.lines) do
-		if line[1] == ns.L.panel.toggle then
+		if line[1] == ns.L.button.click then
 			whatItDoes = line[1]
 		end
 	end
 	CHECK(whatItDoes ~= nil, "and says what it does")
 	CHECK(whatItDoes:find("ajustes", 1, true), "in Spanish")
-	CHECK(not whatItDoes:find("Click", 1, true), "and not in English")
+	CHECK(not whatItDoes:find("Click:", 1, true), "and not in English")
 	CHECK(GameTooltip.lines[2][1]:find("Desuello", 1, true), "the character's skill is said first, in Spanish")
-	WOW_STUB.Run(panel.toggle, "OnClick")
-	CHECK(panel:IsVisible(), "it opens the settings")
-	CHECK(panel.keyTitle:GetText():find("Colores del anillo", 1, true), "the key has its heading in Spanish")
-	local key = panel.key
-	EQUAL(key.light.text:GetText(), "Cuero ligero", "a leather is named in Spanish")
-	EQUAL(key.locked.text:GetText(), "Supera tu habilidad", "so is the ring for what is above the skill")
-	CHECK(key.locked.text:GetText() ~= "Above your skill", "and not left in English")
-	local colour = ns.TIER_COLORS.heavy
-	local r, g, b = key.heavy.swatch:GetVertexColor()
-	CHECK(r == colour[1] and g == colour[2] and b == colour[3], "the swatches wear the same colours as the rings")
-	CHECK(ns.L.panel.key == "Colores del anillo", "the key has a heading in Spanish")
-	-- Measured in the client: "El mejor disponible" is 119 pixels wide in a button's font, and
-	-- in 1.1.0 it ran past both ends of its 110-pixel button.
-	CHECK(panel.leatherButton:GetWidth() >= 124, "the leather button is wide enough for its longest name")
-	CHECK(panel.routeButton:GetWidth() == panel.leatherButton:GetWidth(), "and as wide as the one above it")
-	EQUAL(panel.whereButton:GetText(), "¿Dónde?", "Where? is in Spanish")
-	CHECK(panel.whereButton:GetWidth() >= panel.whereButton:GetStringWidth() + 8, "and wide enough for its accents and marks")
-	CHECK(ns.L.panel.hints.route:find("Dibuja una línea", 1, true), "the explanations are in Spanish")
-	CHECK(not ns.L.panel.hints.route:find("Draw a line", 1, true), "and not in English")
+	WOW_STUB.Run(button, "OnClick")
+	local S = WOW_STUB.options
+	EQUAL(S.lastOpened, S.addonCategory.ID, "it opens the add-on's page in the game's options")
 
+	-- The page: its parts, and every control's name and explanation, in Spanish.
+	EQUAL(S.rows[1].heading, "Mapa", "the first part")
+	EQUAL(S.rows[8].heading, "Ruta", "the second")
+	EQUAL(S.rows[11].heading, "Mensajes", "and the third")
+	local words = {
+		[ns.OPTION.mapIcons] = "Iconos en el mapa",
+		[ns.OPTION.filter] = "Solo lo que puedo desollar",
+		[ns.OPTION.iconScale] = "Tamaño de los iconos",
+		[ns.OPTION.iconAlpha] = "Opacidad de los iconos",
+		[ns.OPTION.minimap] = "Iconos en el minimapa",
+		[ns.OPTION.zoomedOut] = "También en continentes y mapa mundial",
+		[ns.OPTION.routeMode] = "Ruta",
+		[ns.OPTION.routeLeather] = "Cuero",
+		[ns.OPTION.announce] = "Decir las áreas de una zona al entrar",
+	}
+	for _, control in ipairs(S.controls) do
+		EQUAL(control.label, words[control.variable], control.variable .. " is named in Spanish")
+		CHECK(type(control.tooltip) == "string" and #control.tooltip > 20, control.variable .. " is explained")
+		CHECK(control.tooltip:find("[\195\128-\191]") ~= nil or control.variable == ns.OPTION.routeLeather, control.variable .. ": the explanation is Spanish, and reads as such")
+	end
+	EQUAL(S.controls[1].tooltip,
+		"Un icono por cada área de desuello de la zona.\nEl color del anillo es el cuero que puedes desollar allí:\nclaro, Cuero ligero; verde, Cuero medio; azul, Cuero pesado;\nnaranja, Cuero grueso; rojo, Cuero basto.\nApagado, no se dibuja nada en el mapa ni en el minimapa.",
+		"the explanation of the icons, in Spanish")
+	CHECK(ns.L.options.hints.route:find("Una línea en el mapa", 1, true), "the explanations are in Spanish")
+	CHECK(not ns.L.options.hints.route:find("A line on the map", 1, true), "and not in English")
+	local route = {}
+	for _, choice in ipairs(S.controls[7].choices()) do
+		route[choice.value] = choice.text
+	end
+	EQUAL(route.off, "No", "the route's choices in Spanish: off")
+	EQUAL(route.skill, "Para subir tu habilidad", "for the skill")
+	EQUAL(route.leather, "Hacia un cuero", "for a leather")
+	local leathers = S.controls[8].choices()
+	EQUAL(leathers[1].text, "El mejor disponible", "the leather's first choice")
+	EQUAL(leathers[2].text, "Cuero ligero", "and the leathers, by their names")
 	CHECK(ns.L.chat.worldMapUnavailable:find("El cliente", 1, true), "and so has the one message about the world map")
 end)
 
@@ -310,7 +323,7 @@ TEST("a beast and a zone are looked up in Spanish, with the accent or without", 
 	CHECK(table.concat(ns.L.help, "\n"):find("jabalí", 1, true), "and the list says so, in Spanish")
 end)
 
-TEST("in Spanish: where to learn the next rank, the line on entering a zone, and the find box", function()
+TEST("in Spanish: where to learn the next rank, the line on entering a zone, and its switch in the settings", function()
 	local said = ns.C.accent .. ns.L.title .. ":|r "
 	local skill, spells, faction = W.player.skill, W.spells, W.player.faction
 	ns.toldTraining = true -- the line about a rank that can be learned is looked at below
@@ -368,17 +381,14 @@ TEST("in Spanish: where to learn the next rank, the line on entering a zone, and
 	CHECK(ns.ZoneLine(zone):find("áreas", 1, true), "and it speaks of áreas")
 	CHECK(#ns.ZoneLine(zone) < 255, "and it fits in a line of chat")
 
-	-- The find box, and the sliders' names left of their sliders.
-	local panel = _G.SkinForeverSettings
-	EQUAL(panel.findButton:GetText(), "Buscar", "the button says Find, in Spanish")
-	EQUAL(panel.find.instructions:GetText(), ns.L.panel.findHint, "and the box says what to write")
-	EQUAL(panel.announce.text:GetText(), ns.L.panel.announce, "the switch for the zone's line")
-	for _, name in ipairs({ ns.L.panel.iconSize, ns.L.panel.opacity }) do
-		CHECK(#name * 6 + 11 + 4 <= 84, '"' .. name .. '" fits left of its slider')
-	end
-	for _, hint in ipairs({ ns.L.panel.hints.find, ns.L.panel.hints.announce }) do
-		for line in hint:gmatch("[^\n]+") do
-			CHECK(#line <= 70, "an explanation a sentence a line: " .. line)
+	-- The settings page: what is said on entering a zone is switched there, in Spanish, and
+	-- every explanation is a sentence to a line.
+	local S = WOW_STUB.options
+	EQUAL(S.controls[9].label, "Decir las áreas de una zona al entrar", "the switch for the zone's line")
+	CHECK(S.controls[9].tooltip:find("Una línea en el chat", 1, true), "explained in Spanish")
+	for _, control in ipairs(S.controls) do
+		for line in control.tooltip:gmatch("[^\n]+") do
+			CHECK(#line <= 76, "an explanation a sentence a line: " .. line)
 		end
 	end
 	W.player.skill, W.spells, W.player.faction = skill, spells, faction

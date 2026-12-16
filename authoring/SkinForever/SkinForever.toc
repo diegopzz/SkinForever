@@ -1,14 +1,32 @@
 ## Interface: 16001
 ## Title: Skin Forever
 ## Notes: Skinning areas on the world map and minimap: what each skin gives, where a leather comes from, where to raise your skill and where to learn its next rank.
+## Title-deDE: Skin Forever
+## Notes-deDE: Kürschnerei-Gebiete auf der Weltkarte und der Minimap: was jede Haut gibt, woher ein Leder kommt, wo Ihr Eure Fertigkeit steigert und wo Ihr den nächsten Rang lernt.
 ## Title-esES: Skin Forever
 ## Notes-esES: Áreas de desuello en el mapa y el minimapa: lo que da cada desuelle, de dónde sale un cuero, dónde subir tu habilidad y dónde aprender el siguiente rango.
+## Title-esMX: Skin Forever
+## Notes-esMX: Áreas de desuelle en el mapa y el minimapa: lo que da cada desuelle, de dónde sale un cuero, dónde subir tu habilidad y dónde aprender el siguiente rango.
+## Title-frFR: Skin Forever
+## Notes-frFR: Secteurs de dépeçage sur la carte du monde et la minicarte : ce que donne chaque peau, d'où vient un cuir, où monter votre compétence et où apprendre le rang suivant.
+## Title-itIT: Skin Forever
+## Notes-itIT: Aree di scuoiatura sulla mappa del mondo e sulla minimappa: cosa dà ogni scuoiamento, da dove viene un cuoio, dove aumentare la tua abilità e dove imparare il grado successivo.
+## Title-koKR: Skin Forever
+## Notes-koKR: 세계 지도와 미니맵에 무두질 장소 표시: 어떤 가죽을 얻을 수 있는지, 가죽이 어디서 나오는지, 숙련도를 어디서 올리고 다음 단계를 어디서 배우는지 알려 줍니다.
+## Title-ptBR: Skin Forever
+## Notes-ptBR: Áreas de esfolamento no mapa-múndi e no minimapa: o que cada esfolamento dá, de onde vem um couro, onde subir sua habilidade e onde aprender a próxima graduação.
+## Title-ruRU: Skin Forever
+## Notes-ruRU: Места снятия шкур на карте мира и мини-карте: что дает каждая шкура, откуда взять кожу, где поднять навык и где изучить следующий ранг.
+## Title-zhCN: Skin Forever
+## Notes-zhCN: 在世界地图和小地图上标出剥皮区：每次剥皮得到什么、某种皮革从哪来、去哪里提升技能、去哪里学习下一个等级。
+## Title-zhTW: Skin Forever
+## Notes-zhTW: 在世界地圖和小地圖上標出剝皮區：每次剝皮得到什麼、某種皮革從哪裡來、去哪裡提升技能、去哪裡學習下一個階級。
 ## Author: Skin Forever contributors
-## Version: 2.8.1
+## Version: 2.9.0
 ## Category: Map
 ## IconTexture: Interface\AddOns\SkinForever\assets\icon.tga
 ## X-License: GPL-3.0-or-later
-## X-Credits: Data from Skinning Forever by ELcomePiedrasVolador, Skin to Win, cMaNGOS classic-db and pfQuest. Ships LibStub, CallbackHandler-1.0 and HereBeDragons.
+## X-Credits: Data from Skinning Forever by ELcomePiedrasVolador, Skin to Win, cMaNGOS classic-db and pfQuest. Creature and trainer names in seven languages from pfQuest. Game names checked against Wowhead. Ships LibStub, CallbackHandler-1.0 and HereBeDragons.
 ## SavedVariables: SkinForeverDB
 
 Libs\LibStub\LibStub.lua
@@ -17,8 +35,24 @@ Libs\HereBeDragons\HereBeDragons-2.0.lua
 Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
 
 locales\enUS.lua
+locales\deDE.lua
 locales\esES.lua
+locales\esMX.lua
+locales\frFR.lua
+locales\itIT.lua
+locales\koKR.lua
+locales\ptBR.lua
+locales\ruRU.lua
+locales\zhCN.lua
+locales\zhTW.lua
 locales\creatures_esES.lua
+locales\creatures_deDE.lua
+locales\creatures_frFR.lua
+locales\creatures_koKR.lua
+locales\creatures_ptBR.lua
+locales\creatures_ruRU.lua
+locales\creatures_zhCN.lua
+locales\creatures_zhTW.lua
 
 data\Creatures.lua
 data\Spots.lua
@@ -36,7 +70,8 @@ src\MapPins.lua
 src\Minimap.lua
 src\Announce.lua
 src\Details.lua
-src\MapPanel.lua
+src\MapButton.lua
+src\Options.lua
 src\Tooltip.lua
 src\Discovery.lua
 src\Slash.lua

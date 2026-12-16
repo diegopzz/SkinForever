@@ -41,7 +41,7 @@ function ns.ShowSpotTooltip(owner, spot, anchor)
 	if skins then
 		summary[#summary + 1] = C.leather .. skins .. "|r"
 	elseif spot.best then
-		summary[#summary + 1] = C.leather .. L.leather[spot.best.tier] .. "|r"
+		summary[#summary + 1] = C.leather .. ns.LeatherName(spot.best.tier) .. "|r"
 	end
 	if spot.discovered then
 		summary[#summary + 1] = L.discoveredSpot
@@ -64,7 +64,7 @@ function ns.ShowSpotTooltip(owner, spot, anchor)
 		end
 		local detail = C.dim .. L.levelValue:format(ns.LevelText(creature))
 		if creature.required then
-			detail = detail .. "   " .. L.skill .. " " .. creature.required .. "|r   " .. C.leather .. ns.SkinText(creature, 2)
+			detail = detail .. "   " .. ns.SkillName() .. " " .. creature.required .. "|r   " .. C.leather .. ns.SkinText(creature, 2)
 			if row.status == "locked" and ns.skill then
 				detail = detail .. "|r   " .. C.bad .. L.needSkill:format(creature.required - ns.skill)
 			end

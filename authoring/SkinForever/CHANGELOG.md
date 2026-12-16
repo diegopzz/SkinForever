@@ -1,5 +1,32 @@
 # Changes
 
+## 2.9.0
+
+### Added
+
+- Every language of the game: English, German, Spanish (of Spain and of Mexico), French, Italian,
+  Korean, Portuguese, Russian and Chinese, Simplified and Traditional. All the add-on says is in the
+  client's language: the chat, the tooltips, the list of commands, the settings page and the
+  add-on's own line in the add-on list.
+- The game's names come first. A creature is named as the client names it, a leather as the client
+  names the item, the profession and its ranks as the client names their spells. Where the client
+  does not answer, the add-on's own names stand in: for eight languages it carries the names of
+  874 of its creatures, and in seven of them of its 15 trainers, from pfQuest.
+- `/skinf where` finds a leather by its name in every language of the game.
+
+### Changed
+
+- The settings are a page of the game's own options, where every add-on's are: Options, Add-ons,
+  Skin Forever. They are checkboxes, sliders and dropdowns of the client's own, each saying what it
+  does under the mouse. `/skinf` on its own, and the add-on's button on the map, open that page.
+- A name written in Cyrillic, in Hangul or in Chinese letters is looked for as it is written.
+
+### Removed
+
+- The settings that were drawn on the map, the key to the ring colours under them, the box to find
+  a beast by name and its "Where?" button. The tooltip of the settings' first switch tells the
+  colours of the rings, and `/skinf where` answers what the box did.
+
 ## 2.8.1
 
 ### Fixed

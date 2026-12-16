@@ -467,14 +467,13 @@ end)
 
 TEST("a right click on the map's button switches the icons off and on, and leaves the settings shut", function()
 	OPEN_MAP(ns.zoneIDs[1])
-	local panel = PANEL()
-	local toggle = panel.toggle
-	local click = {}
+	local toggle = MAP_BUTTON()
+	local answers = {}
 	for _, name in ipairs(toggle.clicks) do
-		click[name] = true
+		answers[name] = true
 	end
-	CHECK(click.LeftButtonUp and click.RightButtonUp, "the button answers both mouse buttons")
-	CHECK(not panel:IsShown(), "the settings are shut")
+	CHECK(answers.LeftButtonUp and answers.RightButtonUp, "the button answers both mouse buttons")
+	local asked = WOW_STUB.options.opened
 	local shown = #WOW_STUB.MapIcons()
 	CHECK(shown > 0, "and the icons are on the map")
 
@@ -483,43 +482,51 @@ TEST("a right click on the map's button switches the icons off and on, and leave
 	EQUAL(ns.db.mapIcons, false, "off")
 	EQUAL(#WOW_STUB.MapIcons(), 0, "and gone from the map")
 	EQUAL(said(from)[1], C.accent .. L.title .. ":|r " .. L.chat.mapHidden, "said in chat")
-	CHECK(not panel:IsShown(), "the settings did not open")
+	EQUAL(WOW_STUB.options.opened, asked, "the settings were not asked for")
 	WOW_STUB.Run(toggle, "OnClick", "RightButton")
 	EQUAL(ns.db.mapIcons, true, "and on again")
 	EQUAL(#WOW_STUB.MapIcons(), shown, "back on the map")
 	CHECK(WOW_STUB.chat[#WOW_STUB.chat]:find(L.chat.mapShown, 1, true), "said in chat")
-	CHECK(not panel:IsShown(), "the settings are still shut")
+	EQUAL(WOW_STUB.options.opened, asked, "nor then")
 	WOW_STUB.Run(toggle, "OnClick", "LeftButton")
-	CHECK(panel:IsShown(), "a left click still opens the settings")
-	WOW_STUB.Run(toggle, "OnClick", "LeftButton")
+	EQUAL(WOW_STUB.options.opened, asked + 2, "a left click opens the add-on's page in the game's options")
+	EQUAL(WOW_STUB.options.lastOpened, WOW_STUB.options.addonCategory.ID, "that page, and no other")
+	-- The page is the client's own window: the add-on shows and hides nothing on the map for it.
+	CHECK(WorldMapFrame:IsShown(), "and the map stays as it was")
 
 	WOW_STUB.Run(toggle, "OnEnter")
 	EQUAL(GameTooltip.anchor, "ANCHOR_NONE", "the tooltip is placed by hand, as Questie's")
 	EQUAL(GameTooltip.lines[1][1], L.title, "named after the add-on")
-	local click, rightClick = false, false
+	local click, rightClick, control = false, false, false
 	for _, line in ipairs(GameTooltip.lines) do
-		click = click or line[1] == L.panel.toggle
-		rightClick = rightClick or line[1] == L.panel.rightClick
+		click = click or line[1] == L.button.click
+		rightClick = rightClick or line[1] == L.button.rightClick
+		control = control or line[1] == L.button.controlClick
 	end
 	CHECK(click, "says what a click does")
 	CHECK(rightClick, "and what a right click does")
+	CHECK(control, "and what Control with a click does")
 	WOW_STUB.Run(toggle, "OnLeave")
 end)
 
-TEST("Escape closes the settings, and the map stays", function()
+TEST("the game's options close by themselves: the add-on has no settings window of its own to close", function()
 	OPEN_MAP(ns.zoneIDs[1])
-	local panel = PANEL()
-	local listed = false
+	-- The details window of a place is the add-on's, and is listed as any window is; nothing of
+	-- the settings is: their page is the client's own.
+	local listed = {}
 	for _, entry in ipairs(UISpecialFrames) do
-		listed = listed or entry == "SkinForeverSettings"
+		local name = type(entry) == "string" and entry or (entry.GetName and entry:GetName())
+		listed[#listed + 1] = tostring(name)
 	end
-	CHECK(listed, "the settings are among the windows the client closes on Escape, by name")
-	WOW_STUB.Run(panel.toggle, "OnClick")
-	CHECK(panel:IsShown() and panel.toggle.locked, "open, with the button lit")
-	EQUAL(WOW_STUB.Escape(), panel, "Escape hides them")
-	CHECK(not panel:IsShown() and not panel.toggle.locked, "closed, and the button's light out")
-	CHECK(WorldMapFrame:IsShown(), "the map itself stays open")
-	EQUAL(WOW_STUB.Escape(), nil, "a further Escape finds nothing else of the add-on to close")
+	for _, name in ipairs(listed) do
+		CHECK(name ~= "SkinForeverSettings", "no settings window of the add-on's is among the windows that close on Escape: " .. name)
+	end
+	local details = rawget(_G, "SkinForeverDetails")
+	if details and details:IsShown() then
+		EQUAL(WOW_STUB.Escape(), details, "Escape closes the details window, and")
+	end
+	EQUAL(WOW_STUB.Escape(), nil, "then finds nothing else of the add-on's to close")
+	CHECK(WorldMapFrame:IsShown(), "and the map itself stays open")
 end)
 
 TEST("the beasts added to the data: bosses at their level, and the families the first data left out", function()

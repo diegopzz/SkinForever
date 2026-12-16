@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.8.1.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.9.0.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -33,7 +33,7 @@ skin gives.
   41 zones, each checked against what can be skinned in Forever.
 - **Coloured rings.** The ring around an icon is the leather you can skin there right now: pale
   for Light, green for Medium, blue for Heavy, orange for Thick, red for Rugged. Grey and dimmed is
-  above your skill. The key to the colours is in the settings.
+  above your skill. The settings say what each colour stands for.
 - **What a skin gives.** From players' own loot counts: "Ruined Leather Scraps 60%, Light Leather
   40%".
 - **Hover** an icon for every creature there, its level, the skill it needs and what its skin
@@ -49,29 +49,32 @@ skin gives.
 - **Where do I learn the next rank?** `/skinf where trainer` says what the next rank takes and
   lists your side's trainers, each a link to where they stand. The chat tells you by itself when
   a rank can be learned.
-- **Find by name** in the settings: type a beast, a zone or a leather, press Enter.
+- **Settings** are a page of the game's own options (Options, Add-ons): switches, sliders and
+  dropdowns of the game's own, each saying what it does under the mouse. `/skinf` opens it.
 - **On entering a zone**, one line says how many areas are within your skill and what leather is
   there.
 - **Share a place**: Shift-right-click an icon to put it in the chat box as a map link anyone can
   click.
 - **Minimap icons**, and small dots of the same colours on the continent and world maps.
-- **English and Spanish.** Every command understands either language's words.
+- **Every language of the game**: English, German, Spanish, French, Italian, Korean, Portuguese,
+  Russian and Chinese, with the names the game itself gives. Every command understands English
+  and Spanish words.
 
 ### Getting started
 
 1. Install, then `/reload`. The first time the add-on loads, one line in chat says where to begin.
-2. Type `/skinf`: the map opens with the settings and the key to the ring colours. The add-on's
-   round button in the column at the map's left edge opens them too.
-3. Hover an icon for the beasts there, or type a name in the settings' find box, or type
-   `/skinf help` for every command.
+2. Type `/skinf`: the game's options open on the add-on's page. The add-on's round button in the
+   column at the map's left edge opens it too.
+3. Hover an icon for the beasts there, or type `/skinf where` and a name, or type `/skinf help`
+   for every command.
 
 No other add-on is needed. It can be installed next to the original Skinning Forever without
 conflict, and carries that add-on's saved discoveries over the first time it loads.
 
 ### Commands
 
-`/skinf` on its own opens the map and the settings; `/skinforever` is the same command. English
-and Spanish words both work in any language.
+`/skinf` on its own opens the add-on's page in the game's options; `/skinforever` is the same
+command. English and Spanish words both work, on a client in any language.
 
 | Command | Effect |
 |---|---|
@@ -97,7 +100,7 @@ and Spanish words both work in any language.
 | `/skinf where trainer` · `/skinf donde instructor` | where to learn the next rank of Skinning |
 | `/skinf trainer feralas` · `/skinf entrenador feralas` | the same, in a zone |
 | `/skinf refresh` · `/skinf actualizar` | read everything in again |
-| `/skinf options` · `/skinf opciones` | open the map and the settings |
+| `/skinf options` · `/skinf opciones` | open the add-on's page in the game's options |
 
 ### Credits
 
@@ -116,7 +119,16 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 ```markdown
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
 each skin gives, where a leather comes from, where a beast lives, and where to raise your skill.
-English and Spanish.
+In every language of the game.
+
+### 2.9.0
+
+- The settings are a page of the game's own options (Options, Add-ons), with the game's own
+  switches, sliders and dropdowns. `/skinf` and the map's button open it. The panel on the map,
+  its key to the colours and the find box are gone.
+- Every language of the game: English, German, Spanish, French, Italian, Korean, Portuguese,
+  Russian and Chinese. Names come from the game itself.
+- `/skinf where` finds a leather by its name in any language.
 
 ### 2.8.1
 

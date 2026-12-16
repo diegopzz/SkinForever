@@ -8,13 +8,15 @@ ELcomePiedrasVolador, built on its data, added to from three more sources, and k
 same licence (GPL-3.0-or-later).
 
 **Status: checked offline.** Every file is compiled with Lua 5.1, the version the game uses, and
-108 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
+206 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
 where they sit on zone, continent and world maps, routes, the minimap, discoveries, tooltips, the
-settings and what each of them says to the mouse, the commands, what a skin gives, the lookups of
-a leather, a beast and a zone, the find box, the line said on entering a zone, the trainers and
-when a rank can be learned, sharing a place, the line said after an update, a count of one in the
+settings page and what each setting says to the mouse, the commands, what a skin gives, the
+lookups of a leather, a beast and a zone, the line said on entering a zone, the trainers and when a
+rank can be learned, sharing a place, the line said after an update, a count of one in the
 singular, the links in chat on a client that has link handlers and on one that has not, a
-character without Skinning, combat, and the error log, in English and in Spanish.
+character without Skinning, combat, and the error log, in English; then a session on a client in
+each of the ten other languages of the game, that every word comes from that language, that every
+line fits in a line of chat, and that the lookups, the page and the commands work in it.
 None of that is the real game, and the stand-in lays nothing out on screen, so it cannot show
 where a frame or a piece of text ends up. A checklist for trying it in game is at the end.
 
@@ -45,8 +47,7 @@ conflict, and the discoveries that one had saved are carried over the first time
   widely, so that it stands out on dark ground and on tan.
 - **Coloured rings.** The ring around an icon is the leather you can skin there right now: pale
   for Light, green Medium, blue Heavy, orange Thick, red Rugged. A grey, dimmed icon sits
-  entirely above your skill. The settings, opened from the add-on's button on the map, hold a
-  key to what each colour stands for.
+  entirely above your skill. The tooltip of the settings' first switch tells these colours.
 - **What a skin gives.** From players' own loot counts: a creature's line names the likeliest
   results with their chances ("Ruined Leather Scraps 60%, Light Leather 40%"), and a place's
   summary says what the skins there give on the whole. For the 22 creatures nothing is on record
@@ -62,7 +63,7 @@ conflict, and the discoveries that one had saved are carried over the first time
   settings, as the map's icons do.
 - **Zoomed out.** On a continent's map and on the world map the same areas are small dots in the
   colour of their leather, to take a whole continent in at a glance. They answer the mouse like
-  the icons do, and a switch on the panel turns them off.
+  the icons do, and a switch in the settings turns them off.
 
   Two zones are left out of the zoomed-out maps: Alterac Valley and Zephras Isle. The client keeps
   each of them in a space of its own, which the world map has no part for. Their areas are on
@@ -73,8 +74,8 @@ conflict, and the discoveries that one had saved are carried over the first time
 - **World tooltips.** Beasts you mouse over show level, required skill, the three likeliest
   results of skinning it and whether you can skin them.
 - **Where does it come from?** `/skinf where` ranks the zones by how much of a leather, or of
-  anything a skin gives, the beasts there give, and opens the map of the first. The settings have
-  a "Where?" button for it, beside the leather.
+  anything a skin gives, the beasts there give, and opens the map of the first. The leather is
+  named in any of the game's languages. `/skinf where` on its own says what a name can be.
 - **Where does a beast live?** `/skinf where boar` lists the zones that hold beasts with that in
   their name, the ones with the most areas first, and opens the map of the first. A zone answers
   to its name too: `/skinf where Durotar` says how many areas it has and how many are within your
@@ -85,8 +86,6 @@ conflict, and the discoveries that one had saved are carried over the first time
   takes and lists the trainers of your own side, a line each; every line is a link that opens the
   map where that trainer stands. `/skinf trainer feralas` names a zone. The chat says by itself,
   once a session, when a rank can be learned.
-- **Find by name.** The settings have a box: type a beast, a zone or a leather in it and press
-  Enter, and it answers as `/skinf where` does.
 - **On entering a zone**, one line in chat says how many of its areas lie within your skill and
   what leather is there. A switch in the settings turns it off.
 - **After an update**, one line in chat says what the new version brings.
@@ -101,34 +100,25 @@ Skinning is not learned, and the map's button says how many areas the zone has f
 
 Nothing of the add-on is on the map but a round button in the column at the map's left edge,
 among the round buttons of Questie, RareScanner and GatherLite. It wears the client's own icon
-for Skinning, filling its ring as those add-ons' icons fill theirs, and stays lit while the
-settings are open. Hovering it names the add-on, says your Skinning skill and how much of the
-zone on the map lies within it, and what its clicks do: a left click opens the settings, a right
-click switches the icons off and on, and a click with Control held puts a waypoint on the nearest
-area of the zone you are in.
+for Skinning, filling its ring as those add-ons' icons fill theirs. Hovering it names the add-on,
+says your Skinning skill and how much of the zone on the map lies within it, and what its clicks
+do: a left click opens the settings, a right click switches the icons off and on, and a click
+with Control held puts a waypoint on the nearest area of the zone you are in.
 
-Press it and the settings open at the top of the map, right of that column: map icons, "only
-what I can skin", the route, the leather, icon size and opacity with their names at the left of
-their sliders, minimap icons, the dots on continent and world maps, the switch for the line said
-on entering a zone, a box to find a beast, a zone or a leather by name, and at the bottom the key
-to the ring colours. The mouse over any of them shows what it does, a sentence a line; a switch
-takes the mouse over its label as well. On Route and on Leather a right click takes the choice
-before, and a left click the next.
+The settings are a page of the game's own options, where every other add-on's are: the game
+menu, Options, Add-ons, Skin Forever. `/skinf` on its own and `/skinf options` open the options
+on that page. Its controls are the client's own, in three parts:
 
-Beside the leather is "Where?". It lists the zones that give the leather chosen and opens the best
-one's map; with "Best available" it says where to raise your skill now.
+- **Map**: *Icons on the map*, *Only what I can skin*, the sliders *Icon size* and *Icon
+  opacity*, *Icons on the minimap*, *Also on continent and world maps*.
+- **Route**: a dropdown with *Off*, *To raise your skill* and *To a leather*, and *Leather*,
+  *Best available* or one of the five leathers, by the name the client gives them.
+- **Messages**: *Say a zone's areas on entering it*.
 
-The settings are tied to the map's corner, not to the button itself, which stands low in the
-column: opened level with it, they reached the boxes the map keeps along its bottom edge. They
-are kept clear of those as well: measured in the client, they begin 389 pixels under the top of
-the column, and the settings are never more than 385 tall. That is why the sliders have their
-names beside them, and why, in a capital with a route switched on, the row of the find box is
-given to the button that opens the zone outside.
-
-They close when the button is pressed again, by the cross at their top right, with the Escape
-key, or when the map is closed; the map always comes back with the button alone. `/skinf options`
-opens them. A right-click on the button does not open them: it switches the icons off the map and
-on again, and says so in chat. Escape closes the window a left-click opens on an area as well.
+The mouse over any of them shows what it does, a sentence a line; the first tells the colours of
+the rings. The two dropdowns change what `/skinf route` and `/skinf leather` change, and the chat
+says the same as the commands do. Nothing is drawn on the map for the settings: the map opens
+with the button alone.
 
 The button joins the stack those add-ons keep their round buttons in when the library that
 stacks them is loaded (it comes with Questie and with RareScanner), and stands just under the
@@ -136,8 +126,8 @@ map's own pin button when it is not.
 
 ## Commands
 
-`/skinf` on its own opens the map and the settings. `/skinforever` is the same command. English
-and Spanish words both work in any language.
+`/skinf` on its own opens the add-on's page in the game's options. `/skinforever` is the same
+command. English and Spanish words both work, on a client in any language.
 
 | Command | Effect |
 |---|---|
@@ -163,15 +153,15 @@ and Spanish words both work in any language.
 | `/skinf where trainer` · `/skinf donde instructor` | where to learn the next rank of Skinning |
 | `/skinf trainer feralas` · `/skinf entrenador feralas` | the same, in a zone |
 | `/skinf refresh` · `/skinf actualizar` | read everything in again |
-| `/skinf options` · `/skinf opciones` | open the map and the settings |
+| `/skinf options` · `/skinf opciones` | open the add-on's page in the game's options |
 
-The list the help prints is in the client's language. The other language's words work all the
-same.
-
-`where` takes the name of a leather (`light`, `medium`, `heavy`, `thick`, `rugged`, and their
-Spanish words) or part of the name of anything a skin gives (`devilsaur`, `turtle`, `scale`), as
-the client shows it in the character's language, with or without accents. `find` and `buscar` are
-the same command. It answers with the zones that give the most of it, up to eight, each with how
+The list the help prints is in the client's language, with the English and the Spanish words.
+`where` takes the name of a leather in every language of the game: written whole, `Light Leather`,
+`Cuero ligero`, `Leichtes Leder`, `Тонкая кожа`, `輕皮`, and where it is written in Latin
+letters, by its telling word alone (`light`, `ligero`, `leichtes`). Or it takes part of the name of
+anything a skin gives (`devilsaur`, `turtle`, `scale`), as the client shows it in the character's
+language, with or without accents. `find` and `buscar` are the same command. It answers with the
+zones that give the most of it, up to eight, each with how
 large a share of the skins there give it, the levels of the beasts that give it and in how many
 areas, and opens the map of the first. A zone's name in the chat is a link: click it to open that
 zone's map.
@@ -223,8 +213,8 @@ Five sources are joined, creature by creature and point by point:
 - **Wowhead's** own list of the skinnable in WoW Forever: what can be skinned there, which every
   creature is checked against, and 21 creatures that no other source has, with their levels and
   zones.
-- **pfQuest**: spawn coordinates per zone, the Spanish creature names, and where each trainer of
-  Skinning stands.
+- **pfQuest**: spawn coordinates per zone, the names of its creatures and trainers in eight
+  languages, and where each trainer of Skinning stands.
 - **cMaNGOS classic-db** and the Forever client's own tables (build 1.60.1.70205): levels, ranks,
   models, map IDs and zone names; and, from the database's trainer tables, who teaches Skinning,
   what each rank asks in skill and in level, and what it costs.
@@ -252,19 +242,26 @@ dots in the wrong places.
 
 Left without an argument, `filter`, `route` and `leather` each switch to their next setting.
 
-Creature names are English or Spanish. Zone names, and everything in the interface, follow the
-client's language for English and Spanish; other languages get English text.
+The interface speaks every language of the game: English, German, Spanish (of Spain and of
+Mexico), French, Italian, Korean, Portuguese, Russian and Chinese, Simplified and Traditional.
+Names come from the game first: a creature is named as the client names it, a leather as the
+client names the item, the profession and its ranks as the client names their spells. Where the
+client does not answer, the add-on's own names stand in: for eight languages it carries the names
+of 874 of its creatures, and in seven of them of its 15 trainers, from pfQuest; Italian and
+Mexican Spanish take English there. Zone names are always the client's.
 
 ## Trying it in game
 
 Written for WoW Forever (`Interface: 16001`). This is what to look at first, in this order;
 anything that goes wrong is worth a report with `/skinf status` and what the game printed.
 
-1. In the list of add-ons, Skin Forever has its own icon: a skinning knife in a ring of five
-   colours. After logging in, the chat says
-   `Skin Forever: 2.8.1 ready: 1612 skinning areas in 41 zones`, and nothing about zones that were
-   not found. `/skinf status` lists four libraries, each with a version number, and
-   `Errors on record: 0`.
+1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
+   colours, and its notes in the client's language. After logging in, the chat says
+   `Skin Forever: 2.9.0 ready: 1612 skinning areas in 41 zones. Type /skinf for options.`, and
+   nothing about zones that were not found; on a character that last played an earlier version,
+   one line more says what 2.9.0 brings. `/skinf status` begins `Version 2.9.0, client locale enUS`
+   (on a Spanish client, `Versión 2.9.0, idioma del cliente esES`), lists four libraries, each with
+   a version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area.
    Zoom and pan: the icons stay on their places.
@@ -278,23 +275,20 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
    a question no add-on had asked it before, so it is the first thing to look at.
 6. Skin a beast that is not in the data: the chat names it as discovered, and an icon appears.
    Change a setting, then `/reload`: the setting and the discovery are still there.
-7. In a capital city, open the map: it stays on the city, and with a route switched on the panel
-   offers `Show route in ...` for the zone outside.
+7. In a capital city, open the map: it stays on the city. With a route switched on, that of the
+   zone outside is drawn when that zone's map opens, from the city's gate.
 8. On the map's left edge, in the column of round buttons, there is one more, with the game's
    icon for Skinning, and nothing else of the add-on. Hovering it names the add-on, your Skinning
-   skill, and the zone as "38 of 42 areas within your skill". Press it: it
-   stays lit, and the settings open at the top of the map, right of the column, with their dark
-   background and border; each slider has its name at its left and its percentage at its right,
-   neither over it; under the switches a box says "A beast, a zone or a leather"; the three
-   buttons on the right hold their text, and the key to the ring colours is at the bottom, its
-   rings coloured, with every label inside the window. Move the size setting: the icons shrink
-   and grow. Press
-   the button again, the cross at the settings' top right, or Escape: the settings close and the
-   button's light goes out. Keep the mouse a moment over "Route", over "Where?", over a slider:
-   each says in a sentence what it does, in a tooltip beside it. Over the label of a switch, the
-   same, and a click there toggles it.
-9. Right-click that button: the icons leave the map and the chat says so; the settings do not
-   open. Right-click again: they are back.
+   skill, and the zone as "38 of 42 areas within your skill". Press it: the game's options open
+   on the add-on's page, among the other add-ons', with *Skin Forever* chosen at the left. The
+   page has three parts, Map, Route and Messages: six switches and sliders under Map, two
+   dropdowns under Route and one switch under Messages, each with its name at its left. Keep the
+   mouse a moment over each: a tooltip beside the control says in a sentence what it does, and
+   nothing of it is cut off by the edge of the screen. Move *Icon size*: the icons behind shrink
+   and grow. Close the options: the map is as it was, with the button alone.
+9. Right-click that button: the icons leave the map and the chat says so; the options do not
+   open. Right-click again: they are back. Hold Control and click it: a waypoint is set on the
+   nearest area of the zone, and the button's tooltip says so.
 10. Hover an icon: the second line of the tooltip says what the skins there give, with
     percentages, and each creature's line ends with what its skin gives. Level 1 hares are in
     the data: the client's loot tables let them be skinned on Forever, and players have. If they
@@ -308,36 +302,34 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
     gives Core Leather.
 12. `/skinf where skill` (Spanish `/skinf donde habilidad`): the chat names your skill, the zones
     whose beasts teach you most with their levels, and the zone that opens next with the skill it
-    takes, and opens the map of the first. Press "Where?" in the settings with the leather on
-    "Best available": the same list. Choose "Rugged Leather" and press it: where rugged leather
-    comes from.
+    takes, and opens the map of the first. `/skinf where` alone says what a name can be.
 13. `/skinf help`: fourteen lines, in the client's language, each saying what its command does.
-14. `/skinf opciones` opens the map and the settings. Left-click an area's icon for its window,
-    then press Escape: the window closes and the map stays. On a character without Skinning, the
-    rings are still in the colours of the leathers, the tooltips say "Skinning not learned", and
-    the key's last line reads "Level unknown".
+14. `/skinf opciones` opens the game's options on the add-on's page. Left-click an area's icon for
+    its window, then press Escape: the window closes and the map stays. On a character without
+    Skinning, the rings are still in the colours of the leathers, the tooltips say "Skinning not
+    learned", and the map's button says "N areas, for when you learn Skinning".
 15. A zone map with tan ground, the Barrens or Durotar: the pelt inside each icon is lighter than
-    the ground, with a dark rim. The mouse over "Route", over "Where?" and over "Leather": the
-    explanation stands beside the control, one sentence a line, and nothing of it is cut off by
-    the edge of the screen.
-16. `/skinf` on its own: the map opens with the settings, and nothing is printed. `/skinf help`
-    still prints the list.
+    the ground, with a dark rim.
+16. `/skinf` on its own: the game's options open on the add-on's page, and nothing is printed.
+    `/skinf help` still prints the list.
 17. `/skinf where boar`: the chat names the beasts found and lists the zones with the most areas
     first, and the map of the first opens. `/skinf where Durotar` answers with Durotar's areas. On
     a Spanish client, `/skinf donde jabalí` finds the boars by their Spanish name.
 18. Left-click an area's icon, then click a creature in the window: the window closes, the chat
     says where that creature lives, and the map of the zone with the most of it opens.
-19. In the settings, right-click "Route" and "Leather": each takes the choice before. Hold Control
-    and left-click the map's button: a waypoint is set on the nearest area of the zone, and the
-    button's tooltip says so.
-20. Open the settings: nothing of the key lies across the boxes the map keeps along its bottom
-    edge, and the sliders' names stand left of their sliders, clear of them. Click in the box
-    above the key, type `boar`, press Enter: the chat says where boars live and the map of the
-    first zone opens. Press Escape in the box, then `M`: the map closes, so the keyboard is back
-    with the game.
+19. With the map of a zone open, set *Route* in the options to *To a leather* and *Leather* to
+    *Rugged Leather*: the chat says `Leather route on: Rugged Leather. /skinf route off ends it.`,
+    and the route is drawn on the map. The leathers in that dropdown are named as the client
+    names the items.
+20. On a client that is not in English or Spanish: the line on loading, the tooltips, `/skinf help`
+    and the page in the options are all in the client's language, the names of the beasts in the
+    tooltips are the client's own, and `/skinf where` followed by a leather's name in that
+    language finds it. If a word of the add-on shows in English where it should not, `/skinf status`
+    names the client's locale in its first line, and that is worth a report.
 21. Walk into a zone that has skinning areas: one line in chat, like "Durotar: 32 of 42 areas
     within your skill: Light Leather, Medium Leather." Nothing is said at login, nor in a zone
-    without areas. Untick "Say a zone's areas on entering it": no line on the next zone.
+    without areas. Untick *Say a zone's areas on entering it* in the options: no line on the next
+    zone.
 22. `/skinf where trainer`: the first line says your skill and what the next rank takes; then the
     trainers of your side, one a line. Click one: the map opens where that trainer stands. This
     rests on the client's own links for places, the kind RareScanner sends to chat; if a click

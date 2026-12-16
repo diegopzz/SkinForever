@@ -22,13 +22,17 @@ be tamed: the 168 of them that cannot be skinned in WoW Forever were left out in
 - **Wowhead**'s own list of the skinnable in WoW Forever
   (<https://www.wowhead.com/forever/npcs?filter=10;1;0>), read on 2026-12-15: the 989 creatures
   that can be skinned there, which every creature is checked against, and the level and zones of
-  the 21 creatures that no other source has.
+  the 21 creatures that no other source has. The names of the five leathers, of Skinning and of
+  its four ranks, in each of the game's languages, were read there on 2026-12-16.
 - **cMaNGOS classic-db** (<https://github.com/cmangos/classic-db>), GPL-3.0: creature family,
   level, rank and model; and, from its trainer tables, who teaches Skinning, what each rank asks
   and what it costs, with each trainer's side, in `data/Trainers.lua`.
 - **pfQuest**, Copyright (c) 2017-2021 Eric Mauser / Shagu (<https://github.com/shagu/pfQuest>),
-  MIT License: spawn coordinates per zone, the Spanish creature names, and where each trainer of
-  Skinning stands.
+  MIT License: spawn coordinates per zone, where each trainer of Skinning stands, and the names
+  of 874 creatures in eight languages (German, Spanish, French, Korean, Portuguese, Russian,
+  Simplified and Traditional Chinese) and of the 15 trainers in seven of them, read from its
+  `units.lua` files at commit `104f35678ca39ab1fb78b655f815cc7016f5e0c8`. The game's own names
+  come first; these stand in where the game gives none.
 - **World of Warcraft: Forever** client tables, build 1.60.1.70205 (exported with
   <https://wago.tools>): map IDs and the zone names in every client language.
 

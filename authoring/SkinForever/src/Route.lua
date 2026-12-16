@@ -330,8 +330,8 @@ function ns.UpdateRoute()
 	updater:Show()
 end
 
--- Switches the route mode, says in chat what is drawn now and brings the map panel up to date.
--- Commands and the panel's own button both come through here.
+-- Switches the route mode and says in chat what is drawn now. The commands and the settings
+-- page both come through here.
 function ns.SetRouteMode(mode)
 	ns.db.routeMode = mode
 	ns.UpdateRoute()
@@ -343,9 +343,8 @@ function ns.SetRouteMode(mode)
 	elseif mode == "skill" then
 		ns.Print(L.chat.routeSkill)
 	else
-		ns.Print(L.chat.routeLeather:format(L.leather[ns.route.tier]))
+		ns.Print(L.chat.routeLeather:format(ns.LeatherName(ns.route.tier)))
 	end
-	ns.UpdatePanel()
 end
 
 ns.OnMessage("ViewedMapChanged", function()
