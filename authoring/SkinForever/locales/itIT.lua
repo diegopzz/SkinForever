@@ -14,7 +14,7 @@ ns.Locales.itIT = {
 	zonesUnresolved = "Queste zone non esistono su questo client, quindi le loro aree non sono mostrate: %s",
 	noLibrary = "La libreria delle mappe (HereBeDragons-Pins) non è stata caricata. Le icone restano spente finché non reinstalli l'addon.",
 	-- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-	updated = "Aggiornato alla %s: le opzioni sono ora una pagina delle opzioni del gioco stesso, in Opzioni e poi Addon, e sulla mappa non viene più disegnato nulla per loro. L'addon parla tutte le lingue del gioco.",
+	updated = "Aggiornato alla %s: i nomi di Scuoiatura, dei suoi gradi e dei cuoi sono ora in ogni lingua quelli del gioco stesso, e ogni traduzione è stata riletta.",
 
 	-- I gradi della Scuoiatura non sono ripetuti qui: il gioco stesso li nomina per primo.
 	skill = "Scuoiatura",
@@ -39,16 +39,16 @@ ns.Locales.itIT = {
 		medium = "Cuoio Medio",
 		heavy = "Cuoio Pesante",
 		thick = "Cuoio Spesso",
-		rugged = "Cuoio Resistente",
+		rugged = "Cuoio Duro",
 	},
 
 	spawns = "%d punti di apparizione",
 	creature = "1 creatura",
 	creatures = "%d creature",
 	moreCreatures = "e altre %d - clic sinistro per vederle tutte",
-	spotHint = "Clic sinistro: scheda    Clic destro: segnalino    Maiusc + clic destro: condividi",
+	spotHint = "Clic sinistro: dettagli    Clic destro: segnalino    Maiusc + clic destro: condividi",
 	waypoint = "Segnalino",
-	waypointSet = "Segnalino messo: %s (%d, %d)",
+	waypointSet = "Segnalino impostato: %s (%d, %d)",
 	waypointUnavailable = "Questo client non permette agli addon di mettere segnalini sulla mappa.",
 
 	spot = "Area di scuoiatura",
@@ -57,15 +57,15 @@ ns.Locales.itIT = {
 	showAll = "Mostra tutte (%d)",
 	showLess = "Mostra meno",
 	discoveredSpot = "Creatura scoperta",
-	discovered = "Salvata un'altra creatura che puoi scuoiare: %s (livello %s) in %s.",
+	discovered = "Salvata una nuova creatura che puoi scuoiare: %s (livello %s) in %s.",
 	discoverNothing = "Prima seleziona una bestia morta, o scuoiane una.",
 	discoverKnown = "Quella creatura è già sulla mappa da queste parti.",
 	noSpot = "In questa zona non c'è alcuna area di scuoiatura da segnare.",
 
 	-- Ciò che si dice in chat di un luogo condiviso.
 	place = "%s (%d, %d)",
-	share = "Area di scuoiatura a %s: %s",
-	sharePlain = "Area di scuoiatura a %s",
+	share = "Area di scuoiatura in %s: %s",
+	sharePlain = "Area di scuoiatura in %s",
 
 	-- Ciò che il pulsante della mappa dice di sé e della zona.
 	button = {
@@ -87,7 +87,7 @@ ns.Locales.itIT = {
 		iconSize = "Dimensione delle icone",
 		opacity = "Opacità delle icone",
 		minimap = "Icone sulla minimappa",
-		zoomedOut = "Anche su continenti e mappa del mondo",
+		zoomedOut = "Anche sulle mappe di continente e del mondo",
 		routeOff = "Disattivato",
 		routeSkill = "Per aumentare la tua abilità",
 		routeLeather = "Verso un cuoio",
@@ -95,7 +95,7 @@ ns.Locales.itIT = {
 		leatherAuto = "Il migliore disponibile",
 		announce = "Entrando in una zona, elenca le sue aree",
 		hints = {
-			icons = "Un'icona per ogni area di scuoiatura della zona.\nIl colore dell'anello è il cuoio che puoi scuoiare lì:\nchiaro, Cuoio Leggero; verde, Cuoio Medio; blu, Cuoio Pesante;\narancione, Cuoio Spesso; rosso, Cuoio Resistente.\nSpento, sulla mappa e sulla minimappa non viene disegnato nulla.",
+			icons = "Un'icona per ogni area di scuoiatura della zona.\nIl colore dell'anello è il cuoio che puoi scuoiare lì:\nchiaro, Cuoio Leggero; verde, Cuoio Medio; blu, Cuoio Pesante;\narancione, Cuoio Spesso; rosso, Cuoio Duro.\nSpento, sulla mappa e sulla minimappa non viene disegnato nulla.",
 			onlySkinnable = "Nasconde le aree le cui bestie richiedono più Scuoiatura della tua.\nSpento, vengono mostrate anche loro, in grigio.",
 			iconSize = "Quanto sono grandi le icone, sulla mappa e sulla minimappa.",
 			opacity = "Quanto sono opache le icone, sulla mappa e sulla minimappa.",
@@ -120,9 +120,9 @@ ns.Locales.itIT = {
 		placeLine = "%d. %s   livelli %s   %s, %d alla tua portata",
 		areaOne = "1 area",
 		areas = "%d aree",
-		none = 'Niente si chiama «%s». Dammi una bestia, una zona, un cuoio (leggero, medio, pesante, spesso, resistente), "skill" per sapere dove aumentare la tua abilità, o parte del nome di un oggetto.',
-		ask = 'Dammi una bestia, una zona, un cuoio (leggero, medio, pesante, spesso, resistente), "skill" per sapere dove aumentare la tua abilità, o parte del nome di un oggetto.',
-		showing = "%s è mostrato sulla mappa.",
+		none = 'Niente si chiama «%s». Dammi una bestia, una zona, un cuoio (leggero, medio, pesante, spesso, duro), "skill" per sapere dove aumentare la tua abilità, o parte del nome di un oggetto.',
+		ask = 'Dammi una bestia, una zona, un cuoio (leggero, medio, pesante, spesso, duro), "skill" per sapere dove aumentare la tua abilità, o parte del nome di un oggetto.',
+		showing = "Mostro %s sulla mappa.",
 		elites = "Lo danno solo bestie élite e rare, quindi qui vengono contate.",
 		locked = "Nessuna bestia che lo dà è ancora alla tua portata, quindi qui vengono contate tutte.",
 		nowhere = "Nessuna bestia delle mappe dà %s.",
@@ -151,7 +151,7 @@ ns.Locales.itIT = {
 		mapHidden = "Icone della mappa nascoste.",
 		minimapOn = "Icone della minimappa attivate.",
 		minimapOff = "Icone della minimappa nascoste.",
-		refreshed = "Mappa aggiornata.",
+		refreshed = "Aggiornato.",
 		inCombat = "In combattimento il gioco non lascia che un addon apra le sue finestre, mappa e opzioni comprese. Chiedilo di nuovo a combattimento finito.",
 		canTrain = "Ora puoi imparare %s. Lo insegna un istruttore: /skinf where trainer dice dove.",
 		routeOff = "Percorso disattivato.",
@@ -183,7 +183,7 @@ ns.Locales.itIT = {
 	},
 
 	help = {
-		"|cff6ed1ff/skinf|r da solo apre le opzioni dell'addon; /skinforever è lo stesso. Clicca il nome di una zona in chat per aprire la sua mappa.",
+		"|cff6ed1ff/skinf|r da solo apre le opzioni dell'addon; /skinforever fa la stessa cosa. Clicca il nome di una zona in chat per aprire la sua mappa.",
 		H("show | hide", "attiva o disattiva le icone della mappa"),
 		H("filter all | skinnable", "tutte le bestie, o solo quelle che puoi scuoiare"),
 		H("route skill | leather | off", "un percorso attraverso le aree di questa zona"),

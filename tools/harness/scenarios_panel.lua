@@ -396,7 +396,7 @@ TEST("status says what loaded, with nothing left blank", function()
 	for _ in pairs(ns.db.discoveries) do
 		discoveries = discoveries + 1
 	end
-	CHECK(text:find("2.9.0", 1, true), "the version")
+	CHECK(text:find("2.9.1", 1, true), "the version")
 	CHECK(text:find(ns.L.status.skill:format(ns.skill), 1, true), "the skill")
 	CHECK(text:find(tostring(total), 1, true), "the number of spots")
 	CHECK(text:find(tostring(discoveries), 1, true), "the number of discoveries")

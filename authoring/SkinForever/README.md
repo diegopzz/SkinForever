@@ -216,8 +216,9 @@ Five sources are joined, creature by creature and point by point:
 - **pfQuest**: spawn coordinates per zone, the names of its creatures and trainers in eight
   languages, and where each trainer of Skinning stands.
 - **cMaNGOS classic-db** and the Forever client's own tables (build 1.60.1.70205): levels, ranks,
-  models, map IDs and zone names; and, from the database's trainer tables, who teaches Skinning,
-  what each rank asks in skill and in level, and what it costs.
+  models, map IDs and zone names, and the names of Skinning, of its ranks and of the leathers in
+  every language, which the strings follow; and, from the database's trainer tables, who teaches
+  Skinning, what each rank asks in skill and in level, and what it costs.
 
 The source tables were tidied before use. 77 spawn groups that contradicted their zone (level 8
 bats in the Western Plaguelands, level 39 coyotes in Dun Morogh) were dropped. pfQuest's points
@@ -248,7 +249,9 @@ Names come from the game first: a creature is named as the client names it, a le
 client names the item, the profession and its ranks as the client names their spells. Where the
 client does not answer, the add-on's own names stand in: for eight languages it carries the names
 of 874 of its creatures, and in seven of them of its 15 trainers, from pfQuest; Italian and
-Mexican Spanish take English there. Zone names are always the client's.
+Mexican Spanish take English there. Zone names are always the client's. The names the strings give
+the profession, its ranks and the leathers in each language are the game's own, read from the
+client's tables; `tools/check_game_names.py` holds them against those tables again.
 
 ## Trying it in game
 
@@ -257,10 +260,10 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
    colours, and its notes in the client's language. After logging in, the chat says
-   `Skin Forever: 2.9.0 ready: 1612 skinning areas in 41 zones. Type /skinf for options.`, and
+   `Skin Forever: 2.9.1 ready: 1612 skinning areas in 41 zones. Type /skinf for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 2.9.0 brings. `/skinf status` begins `Version 2.9.0, client locale enUS`
-   (on a Spanish client, `Versión 2.9.0, idioma del cliente esES`), lists four libraries, each with
+   one line more says what 2.9.1 brings. `/skinf status` begins `Version 2.9.1, client locale enUS`
+   (on a Spanish client, `Versión 2.9.1, idioma del cliente esES`), lists four libraries, each with
    a version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area.

@@ -14,7 +14,7 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s: the settings are a page of the game's own options now, under Options and then Add-ons, and nothing more is drawn on the map for them. The add-on speaks every language of the game.",
+	updated = "Updated to %s: the names of Skinning, of its ranks and of the leathers are now the game's own in every language, and every translation was read again.",
 
 	skill = "Skinning",
 	level = "Level",

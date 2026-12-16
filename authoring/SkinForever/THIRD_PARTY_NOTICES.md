@@ -22,8 +22,8 @@ be tamed: the 168 of them that cannot be skinned in WoW Forever were left out in
 - **Wowhead**'s own list of the skinnable in WoW Forever
   (<https://www.wowhead.com/forever/npcs?filter=10;1;0>), read on 2026-12-15: the 989 creatures
   that can be skinned there, which every creature is checked against, and the level and zones of
-  the 21 creatures that no other source has. The names of the five leathers, of Skinning and of
-  its four ranks, in each of the game's languages, were read there on 2026-12-16.
+  the 21 creatures that no other source has. Wowhead's pages in each language gave the first
+  reading of the names of the five leathers, of Skinning and of its four ranks, on 2026-12-16.
 - **cMaNGOS classic-db** (<https://github.com/cmangos/classic-db>), GPL-3.0: creature family,
   level, rank and model; and, from its trainer tables, who teaches Skinning, what each rank asks
   and what it costs, with each trainer's side, in `data/Trainers.lua`.
@@ -34,7 +34,9 @@ be tamed: the 168 of them that cannot be skinned in WoW Forever were left out in
   `units.lua` files at commit `104f35678ca39ab1fb78b655f815cc7016f5e0c8`. The game's own names
   come first; these stand in where the game gives none.
 - **World of Warcraft: Forever** client tables, build 1.60.1.70205 (exported with
-  <https://wago.tools>): map IDs and the zone names in every client language.
+  <https://wago.tools>): map IDs; the zone names in every client language; and the names of
+  Skinning, of its four ranks and of the five leathers in every language, read on 2026-12-16,
+  which the add-on's strings follow where Wowhead's pages differ from them.
 
 Where the classic tables and Forever's disagree on a beast, the Forever tables win. A beast the
 classic tables do not know has no 3D model, and an icon stands in for it. Whether a beast can be
