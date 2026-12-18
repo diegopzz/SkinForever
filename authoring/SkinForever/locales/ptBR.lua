@@ -116,7 +116,7 @@ ns.Locales.ptBR = {
 	routeNone = "Nada nesta zona combina com a rota atual.",
 
 	find = {
-		heading = "Onde um esfolamento dá %s: que parte dos esfolamentos o dá, e em quantas áreas",
+		heading = "Onde um esfolamento dá %s, primeiro as zonas que mais o dão: que parte dos esfolamentos o dá, e em quantas áreas",
 		line = "%d. %s   %d%%   níveis %s   %s",
 		more = "... e mais %d zonas",
 		oneBeast = "Onde %s vive: primeiro as zonas com mais áreas",

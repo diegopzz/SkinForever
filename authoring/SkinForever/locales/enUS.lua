@@ -116,7 +116,7 @@ ns.Locales.enUS = {
 	routeNone = "Nothing in this zone matches the current route.",
 
 	find = {
-		heading = "Where skins give %s: the share of skins that give it, and in how many areas",
+		heading = "Where skins give %s, the zones that give the most first: the share of skins that give it, and in how many areas",
 		line = "%d. %s   %d%%   levels %s   %s",
 		more = "... and %d more zones",
 		oneBeast = "Where %s lives: the zones with the most areas first",

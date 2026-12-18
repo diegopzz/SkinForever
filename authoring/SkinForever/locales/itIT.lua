@@ -110,7 +110,7 @@ ns.Locales.itIT = {
 	routeNone = "Niente in questa zona si adatta al percorso attuale.",
 
 	find = {
-		heading = "Dove uno scuoiamento dà %s: che parte degli scuoiamenti lo dà, e in quante aree",
+		heading = "Dove uno scuoiamento dà %s, prima le zone che ne danno di più: che parte degli scuoiamenti lo dà, e in quante aree",
 		line = "%d. %s   %d%%   livelli %s   %s",
 		more = "... e altre %d zone",
 		oneBeast = "Dove vive %s: prima le zone con più aree",

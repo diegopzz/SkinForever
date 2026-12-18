@@ -3,6 +3,8 @@
   * every .lua file under the add-on folder must compile
   * no syntax the client's Lua cannot run (integer division, bitwise operators, goto, table.unpack)
   * every file the .toc lists must exist, and nothing on disk may be missing from the .toc
+  * the .toc is named as the add-on folder; its title, in every language, is the add-on's name;
+    its icon lies in the add-on folder; it names the saved variable the add-on reads
   * no string of the add-on's own may hold four backslashes in a row: its value is then a path
     with doubled separators, from which the client loads nothing (2.1.0 and 2.2.0 had that)
 
@@ -133,6 +135,57 @@ def toc_files(folder):
     return None, []
 
 
+def descriptor(folder, toc_name):
+    """The "##" lines of the .toc: {field: value}, the field without "##" and the colon."""
+    fields = {}
+    with open(os.path.join(folder, toc_name), encoding='utf-8-sig') as handle:
+        for line in handle:
+            found = re.match(r'##\s*([^:]+):\s*(.*?)\s*$', line)
+            if found:
+                fields[found.group(1).strip()] = found.group(2)
+    return fields
+
+
+def descriptor_problems(folder, toc_name, own_source):
+    """What is wrong with what the client shows of the add-on, or reads from it, by its .toc.
+
+    An add-on of this repository is named for its folder, the same in every language, with its
+    icon in its own folder, and it reads the saved variable the .toc names. A descriptor copied
+    from another add-on once put a second "Herb Forever" in the game's list where Ore Forever
+    should have stood, in every language.
+    """
+    problems = []
+    folder_name = os.path.basename(os.path.normpath(folder))
+    expected = re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', folder_name)
+    if toc_name[:-4].lower() != folder_name.lower():
+        problems.append('%s: the client loads only the .toc named as the add-on folder: %s.toc' % (toc_name, folder_name))
+    fields = descriptor(folder, toc_name)
+    titles = {key: value for key, value in fields.items() if key == 'Title' or key.startswith('Title-')}
+    notes = {key for key in fields if key == 'Notes' or key.startswith('Notes-')}
+    for key, value in sorted(titles.items()):
+        if value != expected:
+            problems.append('%s: %s is "%s"; the add-on is %s, as its folder is' % (toc_name, key, value, expected))
+        if 'Notes' + key[len('Title'):] not in notes:
+            problems.append('%s: %s has no line of notes in that language' % (toc_name, key))
+    for key in sorted(notes - {'Notes' + key[len('Title'):] for key in titles}):
+        problems.append('%s: %s has no line of title in that language' % (toc_name, key))
+    # The add-on's own name for itself, in its words, is the name the client lists it under.
+    said = re.search(r'\btitle = "([^"]*)"', own_source.get('locales/enUS.lua', ''))
+    if 'Title' in fields and said and said.group(1) != fields['Title']:
+        problems.append('locales/enUS.lua: the add-on calls itself "%s"; %s lists it as "%s"' % (said.group(1), toc_name, fields['Title']))
+    icon = fields.get('IconTexture', '')
+    prefix = 'Interface' + BACKSLASH + 'AddOns' + BACKSLASH + folder_name + BACKSLASH
+    if not icon.lower().startswith(prefix.lower()):
+        problems.append('%s: IconTexture is outside the add-on folder, which begins %s: %s' % (toc_name, prefix, icon))
+    elif not os.path.exists(os.path.join(folder, *icon[len(prefix):].split(BACKSLASH))):
+        problems.append('%s: IconTexture names a file that is not there: %s' % (toc_name, icon))
+    for saved in fields.get('SavedVariables', '').split(','):
+        saved = saved.strip()
+        if saved and not any(re.search(r'\b%s\b' % re.escape(saved), source) for source in own_source.values()):
+            problems.append('%s: SavedVariables names %s, which nothing of the add-on reads or writes' % (toc_name, saved))
+    return problems
+
+
 def main(folder):
     lua = lua51.LuaRuntime(unpack_returned_tuples=True)
     compile_chunk = lua.eval('function(source, name) local chunk, err = loadstring(source, "@" .. name); return chunk ~= nil, err end')
@@ -144,6 +197,7 @@ def main(folder):
             if name.endswith('.lua'):
                 on_disk.append(os.path.relpath(os.path.join(root, name), folder).replace(os.sep, '/'))
     on_disk.sort()
+    own_source = {}
 
     for relative in on_disk:
         with open(os.path.join(folder, relative), 'rb') as handle:
@@ -155,6 +209,8 @@ def main(folder):
         except UnicodeDecodeError as error:
             problems.append('%s: not valid UTF-8 (%s)' % (relative, error))
             continue
+        if not relative.startswith('Libs/'):
+            own_source[relative] = source
         ok, err = compile_chunk(source, relative)
         if not ok:
             problems.append('%s: %s' % (relative, (err or '').strip().splitlines()[0]))
@@ -187,6 +243,7 @@ def main(folder):
         for relative in on_disk:
             if relative.lower() not in {entry.lower() for entry in listed}:
                 problems.append('not loaded by %s: %s' % (toc_name, relative))
+        problems += descriptor_problems(folder, toc_name, own_source)
 
     own = [p for p in on_disk if not p.startswith('Libs/')]
     print('checked %d Lua files (%d add-on, %d library) against %s' % (

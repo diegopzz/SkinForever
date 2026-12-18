@@ -5,11 +5,17 @@ local W, ns = WOW_STUB.world, NS
 -- The Barrens is now map 2600 and goes by its Spanish name; Searing Gorge is gone.
 W.names[2600] = ns.ZoneNames[1413].esES
 W.zones[1413], W.zones[1427] = nil, nil
+-- How many zones the data has areas in, counted before the client places them.
+local named = 0
 for id, names in pairs(ns.ZoneNames) do
+	if ns.zones[id] then
+		named = named + 1
+	end
 	if W.zones[id] then
 		W.names[id] = names.esES
 	end
 end
+W.zonesWithData = named
 WOW_STUB.Fire("ADDON_LOADED", WOW_STUB.addon) -- as in the game: the saved settings arrive first
 WOW_STUB.loggedIn = true
 WOW_STUB.Fire("PLAYER_LOGIN")
@@ -107,7 +113,7 @@ TEST("a zone the client no longer has is reported, not guessed at", function()
 		end
 	end
 	CHECK(reported, "the message at login names it")
-	EQUAL(#ns.zoneIDs, 40, "40 zones are on the map")
+	EQUAL(#ns.zoneIDs, W.zonesWithData - 1, "every zone of the data but the one the client no longer has is on the map")
 end)
 
 TEST("Alterac Valley is still recognised, by its Spanish name", function()

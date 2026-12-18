@@ -115,7 +115,7 @@ ns.Locales.esES = {
 	routeNone = "Nada en esta zona coincide con la ruta actual.",
 
 	find = {
-		heading = "Dónde da un desuello %s: qué parte de los desuellos lo dan y en cuántas áreas",
+		heading = "Dónde da un desuello %s, primero las zonas que más lo dan: qué parte de los desuellos lo dan y en cuántas áreas",
 		line = "%d. %s   %d%%   niveles %s   %s",
 		more = "... y %d zonas más",
 		oneBeast = "Dónde vive %s: primero las zonas con más áreas",

@@ -239,6 +239,7 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
     joined, refreshed, listed = {}, (0, 0), {}
     dropped, bands, unskinnable = {}, {}, []
     skins, items, leather = {}, {}, {}
+    from_pages = 0
     if extra:
         areas, parents = area_tables(extra['wago'])
         zone_names = zone_name_map(zone_maps)
@@ -256,6 +257,9 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
         joined.update(listed)
         joiner_dropped, bands = clean_joiners(points, creatures, set(joined))
         dropped.update(joiner_dropped)
+        # Last, where Wowhead's own pages for WoW Forever place the creatures whose pages were read:
+        # in the zones no other source has a point of theirs, the zones new in Forever among them.
+        from_pages = add_wowhead_points(points, extra.get('pages'))
         spanish = loc.setdefault('beasts', {})
         for creature_id, name in extra['pfLoc'].items():
             if creature_id in creatures and creature_id not in spanish:
@@ -285,6 +289,7 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
         'creatures': creatures, 'spots': spots_by_zone, 'dropped': dropped, 'bands': bands,
         'loc': loc, 'zoneMaps': zone_maps, 'shown': shown, 'points': kept_points,
         'joined': sorted(joined), 'listed': sorted(listed), 'refreshed': refreshed,
+        'fromPages': from_pages,
         'unskinnable': unskinnable,
         'skins': skins, 'items': items, 'leatherItems': leather,
     }
@@ -322,8 +327,9 @@ def summary(report):
 #   * pfQuest's db/units.lua (MIT): spawn points, as a share of the zone, by area;
 #   * the classic creature table in cmangos's full dump (GPL-3.0): model, level and rank.
 
-def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnable_path=None):
-    """Everything the other sources hold, or None where a path is not given."""
+def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnable_path=None, pages=None):
+    """Everything the other sources hold, or None where a path is not given. `pages` is what
+    `wowhead_points` reads from the pages of Wowhead's database for WoW Forever that were saved."""
     if not (pf_path and skins_path):
         return None
     tables = lua_literal.tables(skins_path, ['BEASTS', 'ITEMS', 'FAMILIES'])
@@ -334,6 +340,7 @@ def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnabl
         'beasts': tables['BEASTS'], 'items': tables['ITEMS'], 'families': tables['FAMILIES'],
         'models': models_path and cmangos.load(models_path) or {},
         'skinnable': skinnable_path and load_skinnable(skinnable_path) or {},
+        'pages': pages or {},
     }
 
 
@@ -491,6 +498,53 @@ def clean_joiners(points, creatures, joiners):
         if level and band and (level[1] < band[0] - LEVEL_TOLERANCE or level[0] > band[1] + LEVEL_TOLERANCE):
             dropped[key] = points.pop(key)
     return dropped, bands
+
+
+def wowhead_points(folder, zone_maps):
+    """Where each creature stands by the pages of Wowhead's database for WoW Forever saved in
+    `folder`, one file to a creature (npc-enUS-<npc>.json): {npc: [(zone, x, y), ...]}, each point
+    as a share of its map. A page carries, for every area, the map that shows it; a map of several
+    areas, or one the client tables do not name, places nothing."""
+    names = {ui_map_id: {entry.get('enUS') for entry in map_entry['areas'].values()}
+             for ui_map_id, map_entry in (zone_maps or {}).items()}
+    out = {}
+    if not folder or not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        match = re.match(r'npc-enUS-(\d+)\.json$', name)
+        if not match:
+            continue
+        with open(os.path.join(folder, name), encoding='utf-8') as handle:
+            page = json.load(handle)
+        points = []
+        for entries in (page.get('mapper') or {}).values():
+            for entry in entries or []:
+                called = names.get(entry.get('uiMapId')) or set()
+                if len(called) != 1 or None in called:
+                    continue
+                zone = next(iter(called))
+                for pair in entry.get('coords') or []:
+                    if len(pair) >= 2:
+                        points.append((zone, pair[0] / 100.0, pair[1] / 100.0))
+        if points:
+            out[int(match.group(1))] = points
+    return out
+
+
+def add_wowhead_points(points, pages):
+    """Gives the creatures whose Wowhead pages were read their spawn points, where nothing has
+    placed them in that zone yet; a zone they were already in keeps the points it had. Returns how
+    many groups were added."""
+    added = 0
+    for creature_id, coords in sorted((pages or {}).items()):
+        by_zone = collections.defaultdict(list)
+        for zone, x, y in coords:
+            by_zone[zone].append((x, y))
+        for zone, fresh in by_zone.items():
+            if (zone, creature_id) not in points:
+                points[(zone, creature_id)] = fresh
+                added += 1
+    return added
 
 
 def skin_tables(creatures, beasts, items):

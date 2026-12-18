@@ -117,7 +117,7 @@ ns.Locales.deDE = {
 	routeNone = "Nichts in dieser Zone passt zur aktuellen Route.",
 
 	find = {
-		heading = "Wo Häute %s geben: der Anteil der Häute, die es geben, und in wie vielen Gebieten",
+		heading = "Wo Häute %s geben, zuerst die Zonen, die es am meisten geben: der Anteil der Häute, die es geben, und in wie vielen Gebieten",
 		line = "%d. %s   %d%%   Stufen %s   %s",
 		more = "... und %d weitere Zonen",
 		oneBeast = "Wo %s lebt: die Zonen mit den meisten Gebieten zuerst",

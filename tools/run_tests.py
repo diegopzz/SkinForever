@@ -5,6 +5,9 @@ file exactly as its .toc lists it, with the real libraries it ships. Nothing her
 game: it proves the add-on's own logic, not how the client draws it.
 
 Usage: python -I run_tests.py <addon-folder>
+
+The folder is any add-on of this repository: its own .toc says which it is, and its scenarios
+are chosen by the engine it runs on (the .toc's "X-Engine" line).
 """
 import os
 import re
@@ -14,7 +17,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '_vendor'))
 import lupa.lua51 as lua51  # noqa: E402
 
-ADDON_NAME = 'SkinForever'
 
 
 def read(path):
@@ -22,25 +24,44 @@ def read(path):
         return handle.read()
 
 
-def toc_entries(folder):
+def addon_name(folder):
+    return os.path.basename(os.path.normpath(folder))
+
+
+def toc_entries(folder, name):
     # The .toc names its files with backslashes, as the client wants them; the system here may not.
-    return [line.strip().replace('\\', '/') for line in read(os.path.join(folder, ADDON_NAME + '.toc')).splitlines()
+    return [line.strip().replace('\\', '/') for line in read(os.path.join(folder, name + '.toc')).splitlines()
             if line.strip() and not line.lstrip().startswith('#')]
 STRING_USE = re.compile(r'(?<![\w.])(?:ns\.)?L\.(\w+(?:\.\w+)*)')
 
+def toc_version(addon):
+    """The version the add-on's .toc names, or nothing where it names none."""
+    with open(os.path.join(addon, addon_name(addon) + '.toc'), encoding='utf-8') as handle:
+        found = re.search(r'^##\s*Version:\s*(\S+)', handle.read(), re.M)
+    return found.group(1) if found else None
+
+
 # Looks a string up in the add-on's language tables: "absent" when it is not there, and with
-# `direct` set also when it is only there through the fallback to English.
-LOOKUP = """function(path, direct)
-    local node = NS.L
+# `direct` set also when it is only there through the fallback to English. A language may name
+# another in `borrow` whose words it takes as they are, whole: Mexican Spanish takes Spanish's.
+LOOKUP = """function(path, direct, borrow)
+    local node, spare = NS.L, borrow
     for key in string.gmatch(path, "[^%.]+") do
         if type(node) ~= "table" then return "absent" end
-        local found = rawget(node, key)
+        local found, other = rawget(node, key), type(spare) == "table" and rawget(spare, key) or nil
         if found == nil then
-            if direct then return "absent" end
-            found = node[key]
-            if found == nil then return "absent" end
+            if direct then
+                -- from here on the path is looked for in the borrowed language only
+                if other == nil then return "absent" end
+                node, spare = other, nil
+            else
+                found = node[key]
+                if found == nil then return "absent" end
+                node, spare = found, nil
+            end
+        else
+            node, spare = found, other
         end
-        node = found
     end
     return type(node)
 end"""
@@ -49,7 +70,7 @@ end"""
 LOCALE_FILE = re.compile(r'[a-z]{2}[A-Z]{2}\.lua$')
 # What a language may leave to English: the add-on's name, and the ranks of the profession, which
 # the client names itself.
-LEFT_TO_ENGLISH = ('title', 'rank')
+LEFT_TO_ENGLISH = ('title', 'rank', 'profession.command')
 
 # What is wrong with the placeholders of a language's strings against the English ones: the code
 # passes its arguments in the English order, so each string must have the same marks in the same
@@ -82,6 +103,13 @@ def locales_of(addon):
     return sorted(name[:-4] for name in os.listdir(folder) if LOCALE_FILE.fullmatch(name))
 
 
+def shared_engine(addon):
+    """The name of the engine an add-on runs on where it is not its own, as its .toc says; else None."""
+    with open(os.path.join(addon, addon_name(addon) + '.toc'), encoding='utf-8') as handle:
+        found = re.search(r'^##\s*X-Engine:\s*(\S+)', handle.read(), re.M)
+    return found.group(1) if found else None
+
+
 def string_report(addon):
     """Every L.x the code uses must exist in English, and then in each language's own words.
 
@@ -99,6 +127,9 @@ def string_report(addon):
             for path in STRING_USE.findall(code):
                 uses.setdefault(path, set()).add(name)
     problems = []
+    # The ranks of a gathering profession are the add-on's own words: the client gives the spell
+    # of every rank the name of the profession itself.
+    allowed = ('title', 'profession.command') if shared_engine(addon) == '_gather' else LEFT_TO_ENGLISH
     for locale in locales_of(addon):
         lua = session(addon, locale, False, ())
         lookup = lua.eval(LOOKUP)
@@ -106,7 +137,9 @@ def string_report(addon):
             for path in sorted(p for p in uses if lookup(p, False) == 'absent'):
                 problems.append('string L.%s is used by %s but does not exist' % (path, ', '.join(sorted(uses[path]))))
         else:
-            left = sorted(p for p in uses if lookup(p, True) == 'absent' and not p.startswith(LEFT_TO_ENGLISH))
+            # The language another takes its words from when it has none of its own.
+            borrowed = lua.globals().NS.Locales.esES if locale == 'esMX' else None
+            left = sorted(p for p in uses if lookup(p, True, borrowed) == 'absent' and not p.startswith(allowed))
             print('strings: %d used by the code; %s leaves %d in English: %s' % (
                 len(uses), locale, len(left), ', '.join(left) or '-'))
             problems += ['%s leaves L.%s in English' % (locale, path) for path in left]
@@ -117,14 +150,16 @@ def string_report(addon):
 
 
 
-def session(addon, locale, classic, scenario_files, stack=True, window=True):
+def session(addon, locale, classic, scenario_files, stack=True, window=True, existing_only=False):
     """One fresh game session: the fake client, the add-on loaded by its .toc, then scenarios.
 
     `stack` says whether the library that stacks the map's round buttons is there, and `window`
-    whether the client has the settings window that add-ons put their pages in.
+    whether the client has the settings window that add-ons put their pages in. With
+    `existing_only`, the files the .toc names that are not there yet are passed over: that is
+    for a language's strings while the others are still being written.
     """
     lua = lua51.LuaRuntime(unpack_returned_tuples=True)
-    lua.globals().ADDON = ADDON_NAME
+    lua.globals().ADDON = addon_name(addon)
     lua.globals().WOW_STUB_FORCE_CLASSIC = classic
     lua.globals().PY_PRINT = lambda text: print(text)
     compile_chunk = lua.eval('function(source, name) local chunk, err = loadstring(source, "@" .. name); if not chunk then error(err, 0) end; return chunk end')
@@ -137,20 +172,54 @@ def session(addon, locale, classic, scenario_files, stack=True, window=True):
         if name != 'stub_settings.lua' or window:
             load(os.path.join(harness, name), name)
     lua.globals().WOW_STUB.locale = locale
+    # The client tells the add-on the version its .toc names.
+    lua.globals().WOW_STUB.version = toc_version(addon)
     if not window:
         # For a scenario of a client whose window comes after login.
         lua.globals().WOW_STUB_ADD_WINDOW = lambda: load(os.path.join(harness, 'stub_settings.lua'), 'stub_settings.lua')
 
     namespace = lua.table()
     lua.globals().NS = namespace
-    for entry in toc_entries(addon):
-        compile_chunk(read(os.path.join(addon, entry)), entry)(ADDON_NAME, namespace)
+    entries = toc_entries(addon, addon_name(addon))
+    if existing_only:
+        entries = [entry for entry in entries if os.path.exists(os.path.join(addon, entry))]
+    for entry in entries:
+        compile_chunk(read(os.path.join(addon, entry)), entry)(addon_name(addon), namespace)
     # The library that stacks the round buttons on the map, when this session has it.
     if stack:
         load(os.path.join(harness, 'stub_stack.lua'), 'stub_stack.lua')
     for name in scenario_files:
         load(os.path.join(harness, name), name)
     return lua
+
+
+# The scenarios of the add-ons on the shared gathering engine, in the same order of sessions.
+# Every session begins with the helpers the scenarios share.
+GATHERING = [
+    ("standard client, English", "enUS", False, (
+            "gather_helpers.lua",
+            "gather_core.lua",
+            "gather_map.lua",
+            "gather_where.lua",
+            "gather_route.lua",
+            "gather_zoomed.lua",
+            "gather_hover.lua",
+            "gather_panel.lua",
+            "gather_errors.lua",
+            ), True, True),
+    ("client that calls itself Classic, Spanish, a zone renumbered and one missing", "esES", True, (
+            "gather_helpers.lua",
+            "gather_second.lua",
+            ), True, True),
+    ("no library to join the button stack with, English", "enUS", False, (
+            "gather_helpers.lua",
+            "gather_alone.lua",
+            ), False, True),
+    ("no settings window to put a page in, English", "enUS", False, (
+            "gather_helpers.lua",
+            "gather_nowindow.lua",
+            ), True, False),
+]
 
 
 def main(addon):
@@ -188,9 +257,16 @@ def main(addon):
                     "scenarios_nowindow.lua",
                     ), True, False)]
     # And one to every other language the add-on speaks, on a client in that language.
+    if shared_engine(addon) == '_gather':
+        scenarios = 'gather_locales.lua'
+        sessions = list(GATHERING)
+    else:
+        scenarios = 'scenarios_locales.lua'
     for locale in locales_of(addon):
         if locale != 'enUS':
-            sessions.append(("client in " + locale, locale, False, ("scenarios_locales.lua",), True, True))
+            # The gathering scenarios have their helpers loaded first, as every session has them.
+            files = ('gather_helpers.lua', scenarios) if scenarios == 'gather_locales.lua' else (scenarios,)
+            sessions.append(("client in " + locale, locale, False, files, True, True))
     for title, locale, classic, scenarios, stack, window in sessions:
         print('== %s ==' % title)
         try:

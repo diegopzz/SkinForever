@@ -116,7 +116,7 @@ ns.Locales.frFR = {
 	routeNone = "Rien dans cette zone ne convient à l'itinéraire actuel.",
 
 	find = {
-		heading = "Où un dépeçage donne %s : quelle part des dépeçages le donnent, et dans combien de secteurs",
+		heading = "Où un dépeçage donne %s, d'abord les zones qui en donnent le plus : quelle part des dépeçages le donnent, et dans combien de secteurs",
 		line = "%d. %s   %d%%   niveaux %s   %s",
 		more = "... et %d zones de plus",
 		oneBeast = "Où vit %s : d'abord les zones avec le plus de secteurs",

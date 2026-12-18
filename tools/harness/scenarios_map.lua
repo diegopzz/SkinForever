@@ -89,6 +89,7 @@ TEST("changing zone swaps the icons and reuses the same frames", function()
 	EQUAL(#WOW_STUB.MapIcons(), icons, "the same number of icons is back")
 	for _, icon in ipairs(WOW_STUB.MapIcons()) do
 		EQUAL(icon.spot.mapID, ns.zoneIDs[1], "no icon of the other zone is left behind")
+		CHECK(icon:IsVisible(), "and one taken back from the pool is shown again")
 	end
 	WorldMapFrame:Hide()
 	WOW_STUB.Tick(0.1)

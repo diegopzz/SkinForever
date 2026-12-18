@@ -2,10 +2,17 @@
 local W, ns = WOW_STUB.world, NS
 
 local function login()
+	-- How many zones the data has areas in, counted before the client places them: a change to
+	-- the data is not a failure of a scenario. The client may have one of them no longer.
+	local named = 0
 	for id, names in pairs(ns.ZoneNames) do
 		W.names[id] = names[WOW_STUB.locale or "enUS"] or names.enUS
+		if ns.zones[id] then
+			named = named + 1
+		end
 		WOW_STUB.AddZone(id)
 	end
+	W.zonesWithData = named
 	WOW_STUB.loggedIn = true
 	return WOW_STUB.Fire("PLAYER_LOGIN")
 end
@@ -27,7 +34,7 @@ TEST("the add-on and its libraries load", function()
 	CHECK(type(LibStub("HereBeDragons-Pins-2.0")) == "table", "pin library registered")
 	CHECK(type(LibStub("HereBeDragons-2.0")) == "table", "map library registered")
 	CHECK(ns.Pins ~= nil, "add-on found the pin library")
-	EQUAL(ns.version, "2.9.1", "version read from the add-on metadata")
+	EQUAL(ns.version, WOW_STUB.version, "version read from the add-on metadata")
 	EQUAL(#WOW_STUB.chat, 0, "nothing is printed before login")
 	EQUAL(ns.db, nil, "settings are not read before ADDON_LOADED")
 end)
@@ -51,7 +58,7 @@ end)
 TEST("login places every zone and reports the totals", function()
 	login()
 	EQUAL(#ns.unresolvedZones, 0, "no zone left unresolved")
-	EQUAL(#ns.zoneIDs, 41, "zones on the map")
+	EQUAL(#ns.zoneIDs, W.zonesWithData, "every zone of the data is on the map")
 	local spots = 0
 	for _, zone in pairs(ns.zones) do
 		spots = spots + #zone.spots
@@ -60,7 +67,7 @@ TEST("login places every zone and reports the totals", function()
 		end
 	end
 	EQUAL(spots, 1612, "spots")
-	CHECK(WOW_STUB.chat[1]:find("2.9.1", 1, true), "version in the loaded message")
+	CHECK(WOW_STUB.chat[1]:find(WOW_STUB.version, 1, true), "version in the loaded message")
 	CHECK(WOW_STUB.chat[1]:find("1612 skinning areas in 41 zones", 1, true), "counts in the loaded message")
 	EQUAL(ns.playerMapID, 1411, "player's zone tracked")
 	CHECK(_G.SkinForeverDetails == nil, "the details window is only built on first use")
