@@ -14,5 +14,5 @@ L.rank = {
 	[2575] = "Aprendiz de minería",
 	[2576] = "Oficial de minería",
 	[3564] = "Experto en minería",
-	[10249] = "Artesano de minería",
+	[10248] = "Artesano de minería",
 }

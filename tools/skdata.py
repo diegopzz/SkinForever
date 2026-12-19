@@ -532,6 +532,45 @@ def wowhead_points(folder, zone_maps):
     return out
 
 
+def wowhead_teaches(folder):
+    """What each trainer teaches by the pages of Wowhead's database for WoW Forever saved in
+    `folder` (npc-enUS-<npc>.json): {npc: {spell}}, from the tab of the spells it teaches, where the
+    page saved has it. The spells are those of the ranks and any other a trainer teaches."""
+    out = {}
+    if not folder or not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        match = re.match(r'npc-enUS-(\d+)\.json$', name)
+        if not match:
+            continue
+        with open(os.path.join(folder, name), encoding='utf-8') as handle:
+            page = json.load(handle)
+        spells = {int(row['spell']) for rows in (page.get('teaches') or {}).values() for row in rows or []
+                  if str(row.get('spell', '')).lstrip('-').isdigit()}
+        if spells:
+            out[int(match.group(1))] = spells
+    return out
+
+
+def wowhead_trainers(path):
+    """Wowhead's list of the trainers of a profession in WoW Forever, as saved from the trainers
+    tab of its page of the profession: {npc: {'name', 'title', 'side'}}. The side is "A" or "H" by
+    the reaction the list names, "AH" where it names both, and None where it names none."""
+    if not path or not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as handle:
+        rows = json.load(handle)['rows']
+    out = {}
+    for row in rows:
+        cells = row.get('cells') or []
+        if len(cells) < 5 or not row.get('id'):
+            continue
+        name, _, title = cells[1].partition(' <')
+        out[int(row['id'])] = {'name': name.strip(), 'title': title.rstrip('>'),
+                               'side': ''.join(cells[4].split()) or None}
+    return out
+
+
 def add_wowhead_points(points, pages, radius=CLUSTER_RADIUS):
     """Gives the creatures whose Wowhead pages were read their spawn points. In a zone nothing has
     placed them in yet, the page's points stand. In a zone they were already in, the points there

@@ -61,6 +61,7 @@ ns.ZoneNames = {
 	[2482] = { enUS = "Mount Hyjal", esES = "Monte Hyjal", deDE = "Hyjal", frFR = "Mont Hyjal", ptBR = "Monte Hyjal", itIT = "Mount Hyjal", ruRU = "Гора Хиджал", esMX = "Monte Hyjal", zhCN = "海加尔山", zhTW = "海加爾山", koKR = "하이잘 산" },
 	[2521] = { enUS = "Zephras Isle", esES = "Isla de Zephras", deDE = "Die Insel Zephras", frFR = "Île de Zéphras", ptBR = "Ilha de Zefras", itIT = "Zephras Isle", ruRU = "Остров Зефрис", esMX = "Isla Zephras", zhCN = "泽风岛", zhTW = "微風島", koKR = "제프라스 섬" },
 	[2548] = { enUS = "Riverglades", esES = "Clarofluvial", deDE = "Flusslande", frFR = "Rives Claires", ptBR = "Sendas do Rio", itIT = "Valle di Norlanda", ruRU = "Лесоречье", esMX = "Claros del Río", zhCN = "河林", zhTW = "大河林地", koKR = "강물터" },
+	[2652] = { enUS = "Shen'dralas", esES = "Shen'dralas", deDE = "Shen'dralas", frFR = "Shen’dralas", ptBR = "Shen'dralas", itIT = "Valle delle Ossa", ruRU = "Шен'дралас", esMX = "Shen'dralas", zhCN = "辛德拉", zhTW = "申德拉斯", koKR = "셴드랄라스" },
 }
 
 -- capitalMapID = { outdoorMapID, x, y }: where a route starts when you are in that city.

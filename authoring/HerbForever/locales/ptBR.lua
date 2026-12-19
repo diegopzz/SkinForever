@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s pronto: %d nós de ervas em %d zonas. Digite /herbf para ver as opções."
 L.firstRun = "Primeira vez: abra o mapa e clique no botão de ervas na borda esquerda dele para ver as opções; só |cff6ed1ff/herbf|r também as abre. /herbf where Flor da paz diz onde fica uma erva."
 -- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-L.updated = "Atualizado para %s: faltavam muitos nós e eles já estão no mapa; os nós também ficaram menores."
+L.updated = "Atualizado para %s: faltavam instrutores; agora todos os 31 de WoW: Forever estão na lista, incluindo os que ensinam para as duas facções."
 L.zonesUnresolved = "Estas zonas não existem neste cliente, então seus nós não aparecem: %s"
 
 L.noSkill = "Herborismo não aprendido"
@@ -67,7 +67,9 @@ L.find = {
 	noSkill = "Você ainda não aprendeu Herborismo.",
 	trainerFirst = "Um instrutor ensina %s.",
 	trainerList = "Instrutores de Herborismo, um por linha. Clique em um para abrir o mapa onde ele está.",
+	trainerListRank = "Instrutores de Herborismo que ensinam %s, um por linha. Clique em um para abrir o mapa onde ele está.",
 	trainerNoZone = 'Nenhum instrutor de Herborismo está numa zona chamada "%s".',
+	trainerNoRankZone = 'Nenhum instrutor de Herborismo da zona "%s" ensina %s: /herbf where trainer mostra quem ensina.',
 }
 
 L.chat = {

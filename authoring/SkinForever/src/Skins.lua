@@ -41,12 +41,11 @@ function ns.LeatherName(tier)
 	return ns.ClientItemName(ns.LeatherItems[tier]) or L.leather[tier]
 end
 
--- A rank of Skinning, named as the client has it, in the character's language; where the client
--- says nothing, as the strings have it.
+-- A rank of Skinning, by the spell that is learned with it, named as the strings have it in the
+-- character's language. The client is not asked: it gives the spell of every rank the name of the
+-- profession itself ("Skinning"), which does not say which rank is meant.
 function ns.RankName(spellID)
-	local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
-		or GetSpellInfo and GetSpellInfo(spellID)
-	return type(name) == "string" and name ~= "" and name or L.rank[spellID]
+	return L.rank[spellID] or tostring(spellID)
 end
 
 -- Skinning by the name the client gives the skill; where it says nothing, as the strings have it.

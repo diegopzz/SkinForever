@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s 已就绪：共有 %d 个矿脉采集点，分布于 %d 个区域。输入 /oref 查看选项。"
 L.firstRun = "第一次使用：打开地图，点击其左侧边缘的矿石按钮即可打开设置；单独输入 |cff6ed1ff/oref|r 也可以。/oref where 锡矿 可告诉你矿脉在哪里。"
 -- 对上次使用旧版本的玩家说一次。每个版本都会重写。
-L.updated = "已更新至 %s：补上了许多此前缺失的采集点，采集点也划分得更细了。"
+L.updated = "已更新至 %s：WoW: Forever 的 22 位训练师现已全部列出，大师级采矿也能识别为已学习。"
 L.zonesUnresolved = "这些区域在此客户端上不存在，因此其采集点不会显示：%s"
 
 L.noSkill = "尚未学习采矿"
@@ -44,7 +44,7 @@ L.rank = {
 	[2575] = "初级采矿",
 	[2576] = "中级采矿",
 	[3564] = "高级采矿",
-	[10249] = "大师级采矿",
+	[10248] = "大师级采矿",
 }
 
 L.button = {
@@ -67,7 +67,9 @@ L.find = {
 	noSkill = "你还没有学会采矿。",
 	trainerFirst = "训练师可以教你 %s。",
 	trainerList = "采矿训练师列表，每位一行。点击即可打开该训练师所在地点的地图。",
+	trainerListRank = "教授%s的采矿训练师列表，每位一行。点击即可打开该训练师所在地点的地图。",
 	trainerNoZone = "没有采矿训练师位于名称含“%s”的区域。",
+	trainerNoRankZone = "区域“%s”中没有采矿训练师教授%s：/oref where trainer 会列出教授的训练师。",
 }
 
 L.chat = {

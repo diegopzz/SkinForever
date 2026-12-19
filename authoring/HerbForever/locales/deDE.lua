@@ -28,7 +28,7 @@ L.title = "Herb Forever"
 L.loaded = "%s bereit: %d Kräuterfundorte in %d Zonen. /herbf öffnet die Optionen."
 L.firstRun = "Erstes Mal hier: Öffnet die Weltkarte und drückt die Kräuter-Schaltfläche an ihrem linken Rand für die Optionen; |cff6ed1ff/herbf|r allein öffnet sie ebenfalls. /herbf where Friedensblume sagt, wo ein Kraut zu finden ist."
 -- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-L.updated = "Aktualisiert auf %s: viele Fundorte fehlten und stehen jetzt auf der Karte; die Fundorte sind außerdem kleiner."
+L.updated = "Aktualisiert auf %s: Ausbilder haben gefehlt; jetzt stehen alle 31 von WoW: Forever auf der Liste, auch die für beide Seiten."
 L.zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Fundorte sind daher verborgen: %s"
 
 L.noSkill = "Kräuterkunde nicht gelernt"
@@ -68,7 +68,9 @@ L.find = {
 	noSkill = "Ihr habt Kräuterkunde noch nicht gelernt.",
 	trainerFirst = "Ein Ausbilder lehrt %s.",
 	trainerList = "Kräuterkunde-Ausbilder, je eine Zeile. Anklicken öffnet die Karte, auf der er steht.",
+	trainerListRank = "Kräuterkunde-Ausbilder, die %s lehren, je eine Zeile. Anklicken öffnet die Karte, auf der er steht.",
 	trainerNoZone = 'In einer Zone namens "%s" steht kein Kräuterkunde-Ausbilder.',
+	trainerNoRankZone = 'In einer Zone namens "%s" lehrt kein Kräuterkunde-Ausbilder %s: /herbf where trainer zeigt, wer es tut.',
 }
 
 L.chat = {

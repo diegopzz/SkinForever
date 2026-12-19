@@ -2,7 +2,7 @@
 
 Usage: python -I build_nodes.py <herbs|ores> <wowhead-objects-dir> <wago-dir> <addon-folder>
           <cmangos full.sql.gz> <pfquest-objects-dir> <pfquest-names-dir> <pfquest units.lua>
-          <GatherLite forever.lua>
+          <GatherLite forever.lua> <wowhead-trainers-dir>
 
 Where every node stands, the skill it takes and what gathering it gives are WoW: Forever's own,
 as Wowhead's database for it keeps them from players' counts: the pages of its objects, each
@@ -17,7 +17,11 @@ yet, the node's spawns are pfQuest's and what it gives is the classic server dat
 classic-db, GPL-3.0), as Skinning Forever's data is; the report names each. A node whose page asks
 for the profession and shows where it stands is written even where nothing is on record yet of
 what gathering gives: the add-on says so. The trainers and the ranks they teach are read from the
-classic database, the trainer names in seven languages from pfQuest.
+classic database, the trainer names in seven languages from pfQuest; and the last path holds
+Wowhead's list of the profession's trainers in WoW Forever, saved from the trainers tab of the page
+of the profession, with the pages saved of the trainers no table has. The database calls a trainer
+only a creature titled "<Profession> Trainer"; Wowhead's list has the "<Herbalists>" too, and the
+game's newest, the Junior Trainers of the starting zones among them.
 
 Writes <addon>/data/{Nodes,Loot,Spots,Zones,Trainers}.lua and <addon>/locales/nodes_<locale>.lua,
 and prints what it did. Every path is read as text; nothing in those folders is run.
@@ -51,12 +55,18 @@ LOOT_CHANCE_MINIMUM = 1  # percent below which a result is not named
 LOOT_RESULTS = 6
 PROFESSIONS = {
     'herbs': {'type': -3, 'title': 'Herb Forever', 'file': 'HerbForever', 'trainer': 'Herbalism Trainer', 'lock': 2,
+              'list': 'herbalism',
               'ranks': ((2366, 'Apprentice', 75, 10, 0, 0), (2368, 'Journeyman', 150, 500, 50, 0),
                         (3570, 'Expert', 225, 5000, 125, 0), (11993, 'Artisan', 300, 50000, 200, 0))},
     'ores': {'type': -4, 'title': 'Ore Forever', 'file': 'OreForever', 'trainer': 'Mining Trainer', 'lock': 3,
+             'list': 'mining',
              'ranks': ((2575, 'Apprentice', 75, 10, 0, 0), (2576, 'Journeyman', 150, 500, 50, 0),
-                       (3564, 'Expert', 225, 5000, 125, 0), (10249, 'Artisan', 300, 50000, 200, 0))},
+                       (3564, 'Expert', 225, 5000, 125, 0), (10248, 'Artisan', 300, 50000, 200, 0))},
 }
+# The spells are those the trainers of WoW Forever teach, as the tab of the spells on their pages in
+# Wowhead's database has them; the classic database has the same ranks under other numbers, which
+# Forever does not teach. The client names each of these as the profession alone, so the ranks are
+# named by the strings.
 # The faction number of the trainers, and the side each belongs to, as build_trainers has them,
 # with the one of the herbalism and mining trainers that are not among Skinning's.
 FACTIONS = dict(list(build_trainers.FACTIONS.items()) + [(35, 'H')])
@@ -318,7 +328,7 @@ def pfquest_points(path, areas, parents, zone_names, objects):
 # the build
 # ----------------------------------------------------------------------------------------------
 
-def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, locks, gatherlite):
+def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, locks, gatherlite, trainers=None):
     spec = PROFESSIONS[profession]
     sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
     maps, names = client_areas(wago)
@@ -330,6 +340,9 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
              if capital in zone_by_name and pair[0] in zone_by_name}
     capitals = set(exits)
     index = read_index(wowhead, 'enUS')
+    # Wowhead's list of the profession's trainers in WoW Forever, and the pages saved of them.
+    listed = (skdata.wowhead_trainers(os.path.join(trainers, spec['list'] + '-enUS.json')),
+              skdata.wowhead_points(trainers, zone_maps), skdata.wowhead_teaches(trainers)) if trainers else None
 
     # Every object of the profession: those the index names, and those whose page was read.
     objects = {object_id for object_id, row in index.items() if row['type'] == spec['type']}
@@ -496,7 +509,7 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
     sizes['Zones.lua'] = (write(os.path.join(data, 'Zones.lua'), lines), len(wanted))
 
     # The trainers: the lines of Trainers.lua, and who they are, for their names in other languages.
-    trainer_lines, trainers = trainer_table(dump, units, wago, spec, set(zone_by_name.values()), version)
+    trainer_lines, trainers, _ = trainer_table(dump, units, wago, spec, set(zone_by_name.values()), version, listed)
     sizes['Trainers.lua'] = (write(os.path.join(data, 'Trainers.lua'), trainer_lines), len(trainers))
 
     # The names of the nodes and of the trainers in every language but English: Wowhead's index in
@@ -558,16 +571,27 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
     return 0
 
 
-def trainer_table(dump, units, wago, spec, zones, version):
+def trainer_table(dump, units, wago, spec, zones, version, listed=None):
     """The lines of data/Trainers.lua: the ranks of the profession, and who teaches it and where.
 
     The ranks, their costs and what they ask for are the game's rule for every profession, as the
     classic database has the Artisan's; the others are as Skinning's are there. The trainers are the
     creatures the database calls a trainer of the profession, without the unused and the generic
     ones; where each stands is pfQuest's, each point checked against the database, as Skin Forever's.
+    `listed` is Wowhead's list of the profession's trainers in WoW Forever, and the pages saved of
+    them: its creatures are trainers as well, each by the side the list says it serves; and a
+    trainer no table has, one of the game's newest, stands where the page saved for him has him.
+    A trainer that does not teach every rank carries the spells of those it teaches, as the tab
+    of the spells on its page in Wowhead's database has them.
     """
     ranks = spec['ranks']
     creatures = {} if not dump else {int(row['entry']): row for row in build_trainers.table(dump, 'creature_template', 'subname', {spec['trainer']})}
+    listed, pages, page_spells = listed or ({}, {}, {})
+    # What each trainer teaches where it is not every rank: the tab of the spells on the page saved
+    # of it. The classic database's trainer table is not asked for it: Forever teaches the ranks
+    # under numbers of its own, and that table's agree with these for none of Herbalism's.
+    rank_spells = [spell for spell, _, _, _, _, _ in ranks]
+    every = set(rank_spells)
     standings = {}
     for row in (build_trainers.table(dump, 'creature', 'id', set(creatures)) if dump else ()):
         standings.setdefault(int(row['id']), []).append((row['position_x'], row['position_y'], row['map']))
@@ -579,17 +603,24 @@ def trainer_table(dump, units, wago, spec, zones, version):
             area_maps.setdefault(entry['area'], set()).add(entry['uiMap'])
     with open(os.path.join(wago, 'AreaTable.enUS.csv'), encoding='utf-8') as handle:
         area_name = {int(row['ID']): row['AreaName_lang'] for row in csv.DictReader(handle)}
+    zone_by_name = skdata.zone_name_map(skdata.load_zone_maps(wago, LOCALES))
     points_of = pfquest.load(units) if units and os.path.exists(units) else {}
 
-    trainers, problems = [], []
-    for npc, creature in sorted(creatures.items()):
-        name = creature.get('name') or '?'
+    trainers, problems, unknown, by_page = [], [], [], 0
+    for npc in sorted(set(creatures) | set(listed)):
+        creature = creatures.get(npc)
+        on_list = listed.get(npc) or {}
+        name = (creature or {}).get('name') or on_list.get('name') or '?'
         if name.startswith('[UNUSED]') or name.startswith('World '):
             continue
-        side = FACTIONS.get(creature.get('faction'))
+        side = on_list.get('side') or FACTIONS.get((creature or {}).get('faction'))
         if side is None:
-            problems.append('%s: faction %s is not one this build knows' % (name, creature.get('faction')))
+            problems.append('%s: whose side it serves is not on record' % name)
             continue
+        # What it teaches of the ranks, from the page saved of it; nothing where there is none.
+        known = page_spells.get(npc, set()) & every
+        if not known and creature is None and npc in pages:
+            unknown.append(name)  # taken to teach every rank, as a trainer is without the field
         candidates = []
         for area, x, y in points_of.get(npc, {}).get('points') or []:
             ui_maps = sorted(area_maps.get(area, ()))
@@ -599,6 +630,14 @@ def trainer_table(dump, units, wago, spec, zones, version):
             agreed = [place for world in standings.get(npc, ()) for place in [entry and build_trainers.on_map(world, entry)]
                       if place and abs(place[0] - x) <= build_trainers.AGREES and abs(place[1] - y) <= build_trainers.AGREES]
             candidates.append({'mapID': ui_maps[0], 'x': x, 'y': y, 'agrees': bool(agreed), 'area': area})
+        if not candidates and npc in pages:
+            # A trainer no table has: where the page saved for him has him, one standing place a map.
+            seen = set()
+            for zone, x, y in pages[npc]:
+                if zone_by_name.get(zone) in zones and zone not in seen:
+                    seen.add(zone)
+                    candidates.append({'mapID': zone_by_name[zone], 'x': x, 'y': y, 'agrees': None, 'area': None, 'zone': zone})
+            by_page += 1 if candidates else 0
         # One standing place shows both on a capital's own map and on the map of the land round it:
         # the capital's is kept, being the closer view.
         agreeing = [c for c in candidates if c['agrees']]
@@ -607,14 +646,18 @@ def trainer_table(dump, units, wago, spec, zones, version):
             closest = min(size_of[c['mapID']] for c in agreeing)
             kept = [c for c in agreeing if size_of[c['mapID']] == closest]
         if not kept:
-            problems.append('%s: no point pfQuest and the client agree on' % name)
+            problems.append('%s: no point %s' % (name, 'on record' if creature is None else 'pfQuest and the client agree on'))
             continue
-        trainers.append({'npc': npc, 'name': name, 'side': side, 'points': kept})
+        trainers.append({'npc': npc, 'name': name, 'side': side, 'points': kept, 'ranks': [spell for spell in rank_spells if spell in known]})
 
-    lines = [
-        '-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for %s %s.' % (spec['title'], version),
+    head = [
         '-- Who teaches the profession: the creature table of cMaNGOS classic-db (GPL-3.0). Where each trainer',
-        '-- stands: pfQuest (MIT), each point checked against the database. See THIRD_PARTY_NOTICES.md.',
+        '-- stands: pfQuest (MIT), each point checked against the database.']
+    if listed:
+        head += ['-- The trainers are Wowhead\'s list of those of the profession in WoW: Forever as well, each by the',
+                 '-- side the list says it serves; a trainer no table has stands where the page saved for him has him.']
+    head[-1] += ' See THIRD_PARTY_NOTICES.md.'
+    lines = ['-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for %s %s.' % (spec['title'], version)] + head + [
         'local ADDON, ns = ...',
         '',
         '-- The ranks of the profession, the lowest first: the spell that is learned, what the lesson costs in copper,',
@@ -625,19 +668,27 @@ def trainer_table(dump, units, wago, spec, zones, version):
     for spell, label, cap, cost, need, level in ranks:
         lines.append('\t{ spell = %d, cost = %d, need = %d, level = %d, cap = %d }, -- %s' % (spell, cost, need, level, cap, label))
     lines += ['}', '',
-              '-- The trainers: npcID = { "name", "A" or "H" (the side it serves), { { mapID, x, y }, ... } },',
-              '-- with x and y as shares of the map from its left edge and from its top.',
+              '-- The trainers: npcID = { "name", "A", "H" or "AH" (the side it serves), { { mapID, x, y }, ... },',
+              '-- { the spells of the ranks it teaches } }, with x and y as shares of the map from its left edge',
+              '-- and from its top; the last field is there for a trainer that does not teach every rank only.',
               'ns.Trainers = {']
     for trainer in trainers:
         points = ', '.join('{ %d, %s, %s }' % (p['mapID'], share(p['x']), share(p['y'])) for p in trainer['points'])
-        where = ' / '.join(dict.fromkeys(area_name.get(p['area']) or '?' for p in trainer['points']))
-        lines.append('\t[%d] = { %s, "%s", { %s } }, -- %s' % (
-            trainer['npc'], lua_string(trainer['name']), trainer['side'], points, where))
+        where = ' / '.join(dict.fromkeys(area_name.get(p['area']) or p.get('zone') or '?' for p in trainer['points']))
+        ranks_taught = ', '.join(str(spell) for spell in trainer['ranks'])
+        lines.append('\t[%d] = { %s, "%s", { %s }%s }, -- %s' % (
+            trainer['npc'], lua_string(trainer['name']), trainer['side'], points,
+            (', { %s }' % ranks_taught) if len(trainer['ranks']) not in (0, len(rank_spells)) else '', where))
     lines.append('}')
+    print('trainers: %d (%d standing by their page in Wowhead\'s database, the rest by pfQuest; %d teach some of the ranks only)' % (
+        len(trainers), by_page,
+        sum(1 for trainer in trainers if trainer['ranks'] and len(trainer['ranks']) != len(rank_spells))))
+    for name in unknown:
+        print('  nothing on record of what %s teaches: taken to teach every rank' % name)
     for problem in problems:
         print('  trainer not placed: ' + problem)
-    return lines, [trainer['npc'] for trainer in trainers]
+    return lines, [trainer['npc'] for trainer in trainers], by_page
 
 
 if __name__ == '__main__':
-    sys.exit(main(*sys.argv[1:11]) or 0)
+    sys.exit(main(*sys.argv[1:12]) or 0)

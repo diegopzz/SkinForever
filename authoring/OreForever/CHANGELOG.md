@@ -1,5 +1,20 @@
 # Changes
 
+## 1.0.2
+
+### Fixed
+
+- Trainers were missing. Wowhead's list of the trainers of Mining in WoW: Forever has 22; the
+  add-on had 10. All are in now, each by the side it serves, the Alliance, the Horde or both: the
+  13 that the classic database knows, and the 9 that are new in Forever, standing where their own
+  pages in Wowhead's database have them: a Junior Mining Trainer in six starting zones, and three
+  more in Zephras Isle and in Riverglades.
+- A trainer that serves both sides is listed to both sides, where each side saw only its own.
+- `/oref where trainer` lists the trainers that teach the rank the character learns next: a
+  Junior Mining Trainer teaches Apprentice only, and is not listed for the other ranks.
+- Artisan Mining was asked of the game under a spell a character in WoW: Forever never
+  learns, so it was never seen as learned. The trainers of Forever teach it as another, 10248.
+
 ## 1.0.1
 
 ### Fixed

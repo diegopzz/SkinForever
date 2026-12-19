@@ -1,6 +1,6 @@
 # What to put on Ore Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/OreForever-1.0.1.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/OreForever-1.0.2.zip`, which GitHub
 uploads by itself once the add-on's project number is in `tools/curseforge.json` and a change is
 merged to `main` (see "Release" in the root README). Until the project exists, the packaging
 makes the zip and nothing is uploaded.
@@ -46,8 +46,8 @@ map and the minimap, with the Mining skill each vein takes and what mining it gi
 - **Where do I raise my skill?** `/oref where skill` names the zones whose veins still teach
   you, the best first.
 - **Where do I learn the next rank?** `/oref where trainer` says what the next rank takes and
-  lists your side's trainers, each a link to where they stand. The chat tells you by itself when
-  a rank can be learned.
+  lists the trainers your side can learn that rank from, each a link to where they stand. The chat
+  tells you by itself when a rank can be learned.
 - **Settings** are a page of the game's own options (Options, Add-ons): switches, sliders and
   dropdowns of the game's own, each saying what it does under the mouse. `/oref` opens it.
 - **On entering a zone**, one line says how many patches are within your skill and what is found
@@ -124,6 +124,16 @@ Ore Forever shows every ore vein of WoW: Forever on the world map and the minima
 each gives, where an item comes from, where a vein stands, where to raise your skill and where to
 learn the next rank. In every language of the game.
 
+### 1.0.2
+
+- Fixed: trainers were missing. Wowhead's list has 22 for WoW: Forever and the add-on had
+  10. All are in now, each by the side it serves, Alliance, Horde or both: the 13 the
+  classic database knows and the 9 new in Forever.
+- A trainer that serves both sides is listed to both sides.
+- Fixed: `/oref where trainer` lists only the trainers that teach the rank you learn next; the
+  Junior Trainers of the starting zones teach Apprentice only.
+- Fixed: Artisan Mining is seen as learned now; the add-on asked the game about a spell that
+  WoW: Forever does not teach.
 ### 1.0.1
 
 - Fixed: many patches were missing. Only one object's spawn points were read for each vein that

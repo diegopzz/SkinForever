@@ -28,7 +28,7 @@ L.title = "Ore Forever"
 L.loaded = "%s pronto: %d nodi di minerale in %d zone. Scrivi /oref per vedere le opzioni."
 L.firstRun = "Prima volta: apri la mappa e premi il pulsante del minerale sul suo bordo sinistro per vedere le opzioni; anche solo |cff6ed1ff/oref|r le apre. /oref where Tin Vein dice dove si trova una vena."
 -- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-L.updated = "Aggiornato alla %s: mancavano molti nodi e ora sono sulla mappa; inoltre i nodi sono più piccoli."
+L.updated = "Aggiornato alla %s: ora in elenco tutti i 22 istruttori di WoW: Forever, e Minatore Artigiano risulta appreso."
 L.zonesUnresolved = "Queste zone non esistono su questo client, quindi i loro nodi non sono mostrati: %s"
 
 L.noSkill = "Estrazione non imparata"
@@ -45,7 +45,7 @@ L.rank = {
 	[2575] = "Estrazione (Apprendista)",
 	[2576] = "Estrazione (Artigiano)",
 	[3564] = "Estrazione (Esperto)",
-	[10249] = "Minatore Artigiano",
+	[10248] = "Minatore Artigiano",
 }
 
 L.button = {
@@ -68,7 +68,9 @@ L.find = {
 	noSkill = "Non hai ancora imparato l'Estrazione.",
 	trainerFirst = "Un istruttore insegna %s.",
 	trainerList = "Istruttori di Estrazione, uno per riga. Clicane uno per aprire la mappa dove si trova.",
+	trainerListRank = "Istruttori di Estrazione che insegnano %s, uno per riga. Clicane uno per aprire la mappa dove si trova.",
 	trainerNoZone = 'Nessun istruttore di Estrazione è in una zona chiamata "%s".',
+	trainerNoRankZone = 'Nessun istruttore di Estrazione della zona "%s" insegna %s: /oref where trainer indica chi lo insegna.',
 }
 
 L.chat = {

@@ -28,7 +28,7 @@ L.title = "Ore Forever"
 L.loaded = "%s bereit: %d Erzfundorte in %d Zonen. /oref öffnet die Optionen."
 L.firstRun = "Erstes Mal hier: Öffnet die Weltkarte und drückt die Erz-Schaltfläche an ihrem linken Rand für die Optionen; |cff6ed1ff/oref|r allein öffnet sie ebenfalls. /oref where Zinnvorkommen sagt, wo ein Vorkommen zu finden ist."
 -- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-L.updated = "Aktualisiert auf %s: viele Fundorte fehlten und stehen jetzt auf der Karte; die Fundorte sind außerdem kleiner."
+L.updated = "Aktualisiert auf %s: alle 22 Ausbilder von WoW: Forever stehen jetzt auf der Liste, und Fachmännischer Bergbau gilt als gelernt."
 L.zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Fundorte sind daher verborgen: %s"
 
 L.noSkill = "Bergbau nicht gelernt"
@@ -45,7 +45,7 @@ L.rank = {
 	[2575] = "Bergbau (Lehrling)",
 	[2576] = "Bergbau (Geselle)",
 	[3564] = "Bergbau (Experte)",
-	[10249] = "Fachmännischer Bergbau",
+	[10248] = "Fachmännischer Bergbau",
 }
 
 L.button = {
@@ -68,7 +68,9 @@ L.find = {
 	noSkill = "Ihr habt Bergbau noch nicht gelernt.",
 	trainerFirst = "Ein Ausbilder lehrt %s.",
 	trainerList = "Bergbau-Ausbilder, je eine Zeile. Anklicken öffnet die Karte, auf der er steht.",
+	trainerListRank = "Bergbau-Ausbilder, die %s lehren, je eine Zeile. Anklicken öffnet die Karte, auf der er steht.",
 	trainerNoZone = 'In einer Zone namens "%s" steht kein Bergbau-Ausbilder.',
+	trainerNoRankZone = 'In einer Zone namens "%s" lehrt kein Bergbau-Ausbilder %s: /oref where trainer zeigt, wer es tut.',
 }
 
 L.chat = {

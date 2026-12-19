@@ -75,9 +75,9 @@ No other add-on is needed. It can be installed next to Skin Forever and Herb For
 - **Where do I raise my skill?** `/oref where skill` names the zones whose veins still teach
   you something, the best first, and the zone that opens up next.
 - **Where do I learn the next rank?** `/oref where trainer` says what the next rank of Mining
-  takes and lists the trainers of your own side, a line each; every line is a link that opens the
-  map where that trainer stands. `/oref trainer badlands` names a zone. The chat says by itself,
-  once a session, when a rank can be learned.
+  takes and lists the trainers your side can learn that rank from, a line each; every line is a
+  link that opens the map where that trainer stands. `/oref trainer badlands` names a zone. The
+  chat says by itself, once a session, when a rank can be learned.
 - **On entering a zone**, one line in chat says how many of its patches lie within your skill and
   what is found there. A switch in the settings turns it off.
 - **After an update**, one line in chat says what the new version brings.
@@ -187,11 +187,13 @@ worth that list.
   of what mining it gives, with how likely each result is; and its lists of objects in each
   language, for the names of the veins. Every object of a vein is read: Copper Vein, for one,
   is five of the game's objects, with spawn points of their own.
+  Its list of the trainers of Mining in WoW: Forever, read on 2026-12-19, says who teaches and
+  which side each serves.
 - **GatherLite**, by Wuild (<https://www.curseforge.com/wow/addons/gatherlite>), MIT License: the
   table of spawn points of WoW: Forever that it ships, made from the same pages of Wowhead; a
   point of it is in where the page read here did not show one.
-- **pfQuest**: where each trainer of Mining stands, and its names of veins and trainers in other
-  languages, where Wowhead has none.
+- **pfQuest**: where each trainer of Mining that the classic game had stands, and its names
+  of veins and trainers in other languages, where Wowhead has none.
 - **cMaNGOS classic-db**: what mining gives where a page of Wowhead shows nothing of it, for a
   vein that has always been in the game; and, from its trainer tables, who teaches Mining, what
   each rank asks in skill and in level, and what it costs.
@@ -208,18 +210,23 @@ client: Hakkari Thorium Vein, Indurium Mineral Vein and Ooze Covered Iron Deposi
 Forever's own, Gem-Encrusted Thorium Vein, has neither a spawn point nor a record of what it gives
 yet. See `THIRD_PARTY_NOTICES.md`.
 
-The trainers are 10. Where each stands is pfQuest's point, checked against the standing position
-the database has for the same trainer. `tools/build_nodes.py` does all this and says when a
-trainer lacks a point.
+The trainers are 22, those on Wowhead's list of the trainers of Mining in WoW: Forever. Each
+is by the side the list says it serves: the Alliance, the Horde or both. The 13 the classic
+database knows stand at pfQuest's point, checked against the standing position the database has
+for the same trainer; the 9 new in Forever stand where their own page in Wowhead's database
+has them. A trainer that does not teach every rank has the spells of those it teaches: each Junior
+Mining Trainer of the starting zones teaches Apprentice only, and `/oref where trainer`
+lists those that teach the rank the character learns next. `tools/build_nodes.py` does all this
+and says when a trainer lacks a point.
 
 The interface speaks every language of the game: English, German, Spanish (of Spain and of
 Mexico), French, Italian, Korean, Portuguese, Russian and Chinese, Simplified and Traditional.
 Names come from the game first: a vein is named as the client names it, an item as the client
 names it, the profession and its ranks as the client names their spells. Where the client does
 not answer, the add-on's own names stand in: for eight languages it carries the names of its 26
-veins and of its 10 trainers, from Wowhead's lists and pfQuest. Italian takes English there, for
-no source has the names of the veins in Italian; Mexican Spanish takes those of the Spanish of
-Spain.
+veins and of its 13 trainers, from Wowhead's lists and pfQuest; the 9 new in Forever keep their
+English name there. Italian takes English names, for no source has the names of the veins in
+Italian; Mexican Spanish takes those of the Spanish of Spain.
 
 ## Trying it in game
 
@@ -228,10 +235,10 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 
 1. In the list of add-ons, Ore Forever has its own icon, an ore crystal in a ring of four
    colours, and its notes in the client's language. After logging in, the chat says
-   `Ore Forever: 1.0.1 ready: 2622 ore patches in 42 zones. Type /oref for options.`, and
+   `Ore Forever: 1.0.2 ready: 2622 ore patches in 42 zones. Type /oref for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.0.1 brings. `/oref status` begins `Version 1.0.1, client locale
-   enUS` (on a Spanish client, `Versión 1.0.1, idioma del cliente esES`), says
+   one line more says what 1.0.2 brings. `/oref status` begins `Version 1.0.2, client locale
+   enUS` (on a Spanish client, `Versión 1.0.2, idioma del cliente esES`), says
    `Zones: 42 loaded with 2622 patches, 0 not found on this client`, lists four libraries, each
    with a version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
@@ -275,9 +282,10 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 13. `/oref where skill`: the chat names your skill, the zones whose veins teach you most, and the
     vein that opens next with the skill it takes and where it lives, and opens the map of the
     first. `/oref where` alone says what a name can be.
-14. `/oref where trainer`: the first line says your skill and what the next rank takes; then the
-    trainers of your side, one a line. Click one: the map opens where that trainer stands. This
-    rests on the client's own links for places; if a click does nothing, that is worth a report.
+14. `/oref where trainer`: the first line says your skill and what the next rank takes; then
+    the trainers your side can learn that rank from, one a line. Click one: the map opens where
+    that trainer stands. This rests on the client's own links for places; if a click does nothing,
+    that is worth a report.
 15. `/oref help`: thirteen lines, in the client's language, each saying what its command does.
     `/oref` on its own: the game's options open on the add-on's page, and nothing is printed.
 16. Shift-right-click an icon: the chat box opens with a line, "Ore at The Barrens (52, 42):" and

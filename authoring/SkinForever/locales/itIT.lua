@@ -14,7 +14,7 @@ ns.Locales.itIT = {
 	zonesUnresolved = "Queste zone non esistono su questo client, quindi le loro aree non sono mostrate: %s",
 	noLibrary = "La libreria delle mappe (HereBeDragons-Pins) non è stata caricata. Le icone restano spente finché non reinstalli l'addon.",
 	-- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-	updated = "Aggiornato alla %s: i nomi di Scuoiatura, dei suoi gradi e dei cuoi sono ora in ogni lingua quelli del gioco stesso, e ogni traduzione è stata riletta.",
+	updated = "Aggiornato alla %s: i gradi ora sono riconosciuti, ci sono tutti i 23 istruttori e altre 70 bestie hanno le loro aree sulla mappa.",
 
 	-- I gradi della Scuoiatura non sono ripetuti qui: il gioco stesso li nomina per primo.
 	skill = "Scuoiatura",
@@ -137,9 +137,11 @@ ns.Locales.itIT = {
 		trainerNextLevel = "La tua Scuoiatura è %d. %s è imparato; %s richiede %d di abilità e il livello %d.",
 		trainerAll = "La tua Scuoiatura è %d e conosci già ogni grado: nessun istruttore ha altro da insegnare.",
 		trainerList = "Istruttori di Scuoiatura, uno per riga. Clicane uno per aprire la mappa dove si trova.",
+		trainerListRank = "Istruttori di Scuoiatura che insegnano %s, uno per riga. Clicane uno per aprire la mappa dove si trova.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... e %d dell'altra fazione, non elencati.",
 		trainerNoZone = "Nessun istruttore di Scuoiatura si trova in una zona chiamata «%s».",
+		trainerNoRankZone = "Nessun istruttore di Scuoiatura della zona \"%s\" insegna %s: /skinf where trainer indica chi lo insegna.",
 	},
 
 	chat = {

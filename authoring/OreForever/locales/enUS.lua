@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s ready: %d ore patches in %d zones. Type /oref for options."
 L.firstRun = "First time here: open the map and press the ore button at its left edge for the settings; /oref alone opens them too. /oref where tin vein says where a vein is found."
 -- Said once to a character that last played an earlier version. Rewritten with every version.
-L.updated = "Updated to %s: many patches were missing and are on the map now; patches are finer too."
+L.updated = "Updated to %s: every trainer of WoW: Forever is on the list now, 22 in all, and Artisan Mining is seen as learned."
 L.zonesUnresolved = "These zones are not on this client, so their patches are hidden: %s"
 
 L.noSkill = "Mining not learned"
@@ -44,7 +44,7 @@ L.rank = {
 	[2575] = "Apprentice Mining",
 	[2576] = "Journeyman Mining",
 	[3564] = "Expert Mining",
-	[10249] = "Artisan Mining",
+	[10248] = "Artisan Mining",
 }
 
 L.button = {
@@ -67,7 +67,9 @@ L.find = {
 	noSkill = "You have not learned Mining yet.",
 	trainerFirst = "A trainer teaches %s.",
 	trainerList = "Mining trainers, a line each. Click one to open the map where they stand.",
+	trainerListRank = "Mining trainers that teach %s, a line each. Click one to open the map where they stand.",
 	trainerNoZone = 'No Mining trainer stands in a zone called "%s".',
+	trainerNoRankZone = 'No Mining trainer in "%s" teaches %s: /oref where trainer lists those that do.',
 }
 
 L.chat = {

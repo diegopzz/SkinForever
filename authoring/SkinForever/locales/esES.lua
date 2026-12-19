@@ -13,7 +13,7 @@ ns.Locales.esES = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que no se muestran sus áreas: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos permanecen apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: los nombres de Desollar, de sus rangos y de los cueros son ya en cada idioma los del propio juego, y cada traducción se ha releído.",
+	updated = "Actualizado a %s: los rangos se reconocen bien, están los 23 instructores y 70 bestias más tienen sus áreas en el mapa.",
 
 	skill = "Desollar",
 	level = "Nivel",
@@ -66,10 +66,10 @@ ns.Locales.esES = {
 	share = "Área de desuello en %s: %s",
 	sharePlain = "Área de desuello en %s",
 	rank = {
-		[8615] = "Aprendiz desollador",
-		[8619] = "Oficial desollador",
-		[8620] = "Experto desollador",
-		[10769] = "Desuello artesanal",
+		[8613] = "Aprendiz desollador",
+		[8617] = "Oficial desollador",
+		[8618] = "Experto desollador",
+		[10768] = "Desuello artesanal",
 	},
 
 	-- Lo que dice de sí mismo y de la zona el botón del mapa.
@@ -142,9 +142,11 @@ ns.Locales.esES = {
 		trainerNextLevel = "Tu Desuello es %d. %s está aprendido; %s necesita %d de habilidad y nivel %d.",
 		trainerAll = "Tu Desuello es %d y ya sabes todos los rangos: ningún instructor tiene más que enseñar.",
 		trainerList = "Instructores de Desuello, uno por línea. Pulsa en uno para abrir el mapa donde está.",
+		trainerListRank = "Instructores de Desuello que enseñan %s, uno por línea. Pulsa en uno para abrir el mapa donde está.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... y %d del otro bando, que no se listan.",
 		trainerNoZone = 'Ningún instructor de Desuello está en una zona llamada "%s".',
+		trainerNoRankZone = 'Ningún instructor de Desuello de la zona "%s" enseña %s: /skinf where trainer indica quién lo enseña.',
 	},
 
 	chat = {

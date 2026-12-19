@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s 已就绪：共有 %d 个草药采集点，分布于 %d 个区域。输入 /herbf 查看选项。"
 L.firstRun = "第一次使用：打开地图，点击其左侧边缘的草药按钮即可打开设置；单独输入 |cff6ed1ff/herbf|r 也可以。/herbf where 宁神花 可告诉你草药在哪里。"
 -- 对上次使用旧版本的玩家说一次。每个版本都会重写。
-L.updated = "已更新至 %s：补上了许多此前缺失的采集点，采集点也划分得更细了。"
+L.updated = "已更新至 %s：补上了缺少的训练师，WoW: Forever 的 31 位训练师现已全部列出，包括双方阵营都能学习的训练师。"
 L.zonesUnresolved = "这些区域在此客户端上不存在，因此其采集点不会显示：%s"
 
 L.noSkill = "尚未学习草药学"
@@ -67,7 +67,9 @@ L.find = {
 	noSkill = "你还没有学会草药学。",
 	trainerFirst = "训练师可以教你 %s。",
 	trainerList = "草药学训练师列表，每位一行。点击即可打开该训练师所在地点的地图。",
+	trainerListRank = "教授%s的草药学训练师列表，每位一行。点击即可打开该训练师所在地点的地图。",
 	trainerNoZone = "没有草药学训练师位于名称含“%s”的区域。",
+	trainerNoRankZone = "区域“%s”中没有草药学训练师教授%s：/herbf where trainer 会列出教授的训练师。",
 }
 
 L.chat = {

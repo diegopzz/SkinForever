@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.9.1.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.10.0.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -29,8 +29,8 @@ skin gives.
 
 ### What it does
 
-- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,612 areas across
-  41 zones, each checked against what can be skinned in Forever.
+- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,763 areas across
+  44 zones, each checked against what can be skinned in Forever.
 - **Coloured rings.** The ring around an icon is the leather you can skin there right now: pale
   for Light, green for Medium, blue for Heavy, orange for Thick, red for Rugged. Grey and dimmed is
   above your skill. The settings say what each colour stands for.
@@ -118,8 +118,20 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 
 ```markdown
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
-each skin gives, where a leather comes from, where a beast lives, and where to raise your skill.
+each skin gives, where a leather comes from, where a beast lives, and where to learn the next rank.
 In every language of the game.
+
+### 2.10.0
+
+- The areas of 70 more skinnable beasts are on the map: Mount Hyjal, Zephras Isle,
+  Riverglades, Shen'dralas, and places of the older zones where no other source had them.
+  1,763 areas in 44 zones now.
+- Some areas were missing where a beast's page on Wowhead showed it beyond the areas it had.
+- `/skinf where` says how its zones are ordered.
+- Fixed: no rank of Skinning was ever seen as learned; the add-on asked the game about other
+  spells than the trainers of WoW: Forever teach.
+- All 23 trainers of Skinning in WoW: Forever, those serving both sides included.
+- `/skinf where trainer` lists only the trainers that teach the rank you learn next.
 
 ### 2.9.1
 

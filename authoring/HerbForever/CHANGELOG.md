@@ -1,5 +1,18 @@
 # Changes
 
+## 1.0.2
+
+### Fixed
+
+- Trainers were missing. Wowhead's list of the trainers of Herbalism in WoW: Forever has 31; the
+  add-on had 11. All are in now, each by the side it serves, the Alliance, the Horde or both: the
+  22 that the classic database knows, and the 9 that are new in Forever, standing where their own
+  pages in Wowhead's database have them: a Junior Herbalism Trainer in six starting zones, and
+  three more in Zephras Isle and in Alterac Mountains.
+- A trainer that serves both sides is listed to both sides, where each side saw only its own.
+- `/herbf where trainer` lists the trainers that teach the rank the character learns next: a
+  Junior Herbalism Trainer teaches Apprentice only, and is not listed for the other ranks.
+
 ## 1.0.1
 
 ### Fixed

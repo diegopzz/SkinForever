@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s prêt : %d nœuds de minerai dans %d zones. Écrivez /oref pour voir les options."
 L.firstRun = "Première fois : ouvrez la carte et cliquez, sur son bord gauche, sur le bouton du minerai pour voir les options ; |cff6ed1ff/oref|r seul les ouvre aussi. /oref where Filon d’étain dit où se trouve un filon."
 -- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-L.updated = "Mis à jour en %s : il manquait beaucoup de nœuds, ils sont sur la carte maintenant ; les nœuds sont aussi plus petits."
+L.updated = "Mis à jour en %s : les 22 entraîneurs de WoW : Forever sont dans la liste, et Minage d’artisan compte comme appris."
 L.zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs nœuds ne sont donc pas montrés : %s"
 
 L.noSkill = "Minage non appris"
@@ -44,7 +44,7 @@ L.rank = {
 	[2575] = "Minage (apprenti)",
 	[2576] = "Minage (compagnon)",
 	[3564] = "Minage (expert)",
-	[10249] = "Minage d’artisan",
+	[10248] = "Minage d’artisan",
 }
 
 L.button = {
@@ -67,7 +67,9 @@ L.find = {
 	noSkill = "Vous n'avez pas encore appris le Minage.",
 	trainerFirst = "Un entraîneur enseigne %s.",
 	trainerList = "Entraîneurs de Minage, un par ligne. Cliquez sur l'un d'eux pour ouvrir la carte où il se trouve.",
+	trainerListRank = "Entraîneurs de Minage qui enseignent %s, un par ligne. Cliquez sur l'un d'eux pour ouvrir la carte où il se trouve.",
 	trainerNoZone = "Aucun entraîneur de Minage ne se trouve dans une zone nommée « %s ».",
+	trainerNoRankZone = "Aucun entraîneur de Minage de la zone « %s » n'enseigne %s : /oref where trainer indique ceux qui le font.",
 }
 
 L.chat = {

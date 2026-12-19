@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s ready: %d herb patches in %d zones. Type /herbf for options."
 L.firstRun = "First time here: open the map and press the herb button at its left edge for the settings; /herbf alone opens them too. /herbf where dreamfoil says where a herb is found."
 -- Said once to a character that last played an earlier version. Rewritten with every version.
-L.updated = "Updated to %s: many patches were missing and are on the map now; patches are finer too."
+L.updated = "Updated to %s: trainers were missing; all 31 of WoW: Forever are on the list now, those that serve both sides included."
 L.zonesUnresolved = "These zones are not on this client, so their patches are hidden: %s"
 
 L.noSkill = "Herbalism not learned"
@@ -67,7 +67,9 @@ L.find = {
 	noSkill = "You have not learned Herbalism yet.",
 	trainerFirst = "A trainer teaches %s.",
 	trainerList = "Herbalism trainers, a line each. Click one to open the map where they stand.",
+	trainerListRank = "Herbalism trainers that teach %s, a line each. Click one to open the map where they stand.",
 	trainerNoZone = 'No Herbalism trainer stands in a zone called "%s".',
+	trainerNoRankZone = 'No Herbalism trainer in "%s" teaches %s: /herbf where trainer lists those that do.',
 }
 
 L.chat = {

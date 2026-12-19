@@ -103,7 +103,7 @@ TEST("a character that last played an earlier version is told once what is new, 
 	-- As the client saved it under 2.7.0: with that version remembered, and a character that can
 	-- learn Journeyman Skinning.
 	SkinForeverDB.seenVersion = "2.7.0"
-	W.player.skill, W.spells, ns.toldTraining = 50, { [8615] = true }, nil
+	W.player.skill, W.spells, ns.toldTraining = 50, { [8613] = true }, nil
 	local said = ns.C.accent .. ns.L.title .. ":|r "
 	-- What the login says, among the lines after `before`: the two counted.
 	local before = #WOW_STUB.chat
@@ -112,7 +112,7 @@ TEST("a character that last played an earlier version is told once what is new, 
 		for index = before + 1, #WOW_STUB.chat do
 			if WOW_STUB.chat[index] == said .. ns.L.updated:format(ns.version) then
 				updated = updated + 1
-			elseif WOW_STUB.chat[index] == said .. ns.L.chat.canTrain:format(ns.L.rank[8619]) then
+			elseif WOW_STUB.chat[index] == said .. ns.L.chat.canTrain:format(ns.L.rank[8617]) then
 				canTrain = canTrain + 1
 			end
 		end

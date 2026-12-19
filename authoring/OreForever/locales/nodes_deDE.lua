@@ -38,10 +38,13 @@ ns.TrainerNames.deDE = {
 	[1701] = "Dank Drizzlecut",
 	[3001] = "Brek Stonehoof",
 	[3137] = "Matt Johnson",
+	[3175] = "Krunn",
 	[3357] = "Makaru",
+	[3555] = "Johan Focht",
 	[4254] = "Geofram Bouldertoe",
 	[4598] = "Brom Killian",
 	[5392] = "Yarr Hammerstone",
 	[5513] = "Gelman Stonehand",
 	[6297] = "Kurdram Stonehammer",
+	[8128] = "Pikkle",
 }

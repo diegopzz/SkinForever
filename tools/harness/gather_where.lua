@@ -307,7 +307,7 @@ TEST("the waypoint command aims at the nearest patch shown in the character's zo
 	SKILL(before)
 end)
 
-TEST("where trainer says what the next rank takes and lists the character's trainers, each a link to the place it stands", function()
+TEST("where trainer says what the next rank takes and lists the character's trainers that teach it, each a link to the place it stands", function()
 	local before, faction, spells = W.player.skill, W.player.faction, W.spells
 	ns.toldTraining = true -- the line about a rank that can be learned is another scenario's
 	local ranks = ns.Ranks
@@ -325,23 +325,40 @@ TEST("where trainer says what the next rank takes and lists the character's trai
 	else
 		EQUAL(lines[1], L.find.trainerNextSkill:format(skillName, 150, L.rank[ranks[3].spell], L.rank[ranks[4].spell], ranks[4].need), "the rank next to learn, and what it takes")
 	end
-	EQUAL(lines[2], L.find.trainerList, "then how to read the list")
+	EQUAL(lines[2], L.find.trainerListRank:format(L.rank[ranks[4].spell]), "then how to read the list, and the rank it is for")
 
-	-- Counted again here from the table: the places its trainers of the character's side stand in.
-	local mine, theirs, expected = 0, 0, {}
+	-- Whether a trainer teaches a rank, as the add-on judges it: by the spells of the ranks it
+	-- teaches where it lists them, and else every rank.
+	local function Teaches(entry, spell)
+		local spells = entry[4]
+		for _, taught in ipairs(spells or {}) do
+			if taught == spell then
+				return true
+			end
+		end
+		return spells == nil
+	end
+	-- Counted again here from the table: the places of the character's side's trainers that teach the rank.
+	local mine, theirs, limited, expected = 0, 0, 0, {}
 	for npcID, entry in pairs(ns.Trainers) do
-		for _, place in ipairs(entry[3]) do
-			if entry[2] == "H" then
-				mine = mine + 1
-				expected[#expected + 1] = ns.PlaceLink(place[1], place[2], place[3],
-					ns.TrainerName(npcID, entry) .. ", " .. L.place:format(ns.ZoneDisplayName(place[1]), place[2] * 100 + 0.5, place[3] * 100 + 0.5))
-			else
-				theirs = theirs + 1
+		if entry[4] then
+			limited = limited + 1
+		end
+		if Teaches(entry, ranks[4].spell) then
+			for _, place in ipairs(entry[3]) do
+				if entry[2] == "H" or entry[2] == "AH" then
+					mine = mine + 1
+					expected[#expected + 1] = ns.PlaceLink(place[1], place[2], place[3],
+						ns.TrainerName(npcID, entry) .. ", " .. L.place:format(ns.ZoneDisplayName(place[1]), place[2] * 100 + 0.5, place[3] * 100 + 0.5))
+				else
+					theirs = theirs + 1
+				end
 			end
 		end
 	end
 	CHECK(mine >= 2 and theirs >= 2, "the table has trainers on both sides")
-	EQUAL(#lines, 2 + mine + 1, "a line a trainer of the character's side, then the count of the others")
+	CHECK(limited > 0, "the table has trainers that teach some of the ranks only")
+	EQUAL(#lines, 2 + mine + 1, "a line a trainer of the character's side that teaches the rank, then the count of the others")
 	EQUAL(lines[#lines], L.find.trainerHidden:format(theirs), "how many of the other side are left out")
 	local lastZone = ""
 	for index = 1, mine do
@@ -365,22 +382,25 @@ TEST("where trainer says what the next rank takes and lists the character's trai
 	end
 	CHECK(not WorldMapFrame:IsShown(), "and no map is opened: the links are the way there")
 
-	-- A zone named: its trainers of the character's side, and nothing of the others.
-	local counts, one = {}, nil
-	for _, entry in pairs(ns.Trainers) do
+	-- A zone named: its trainers of the character's side that teach the rank, and nothing of the others.
+	local counts, here, one = {}, {}, nil
+	for npcID, entry in pairs(ns.Trainers) do
 		for _, place in ipairs(entry[3]) do
 			counts[place[1]] = (counts[place[1]] or 0) + 1
+			if Teaches(entry, ranks[4].spell) then
+				here[place[1]] = true
+			end
 		end
 	end
 	for _, mapID in ipairs(ns.zoneIDs) do
-		if counts[mapID] == 1 then
+		if counts[mapID] == 1 and here[mapID] then
 			one = mapID
 			break
 		end
 	end
-	CHECK(one ~= nil, "a zone with a single trainer")
+	CHECK(one ~= nil, "a zone with a single trainer, and one that teaches the rank")
 	local word = ns.Lower(ns.ZoneDisplayName(one))
-	local found = ns.FindTrainers(word)
+	local found = ns.FindTrainers(word, ranks[4].spell)
 	local mineThere = 0
 	for _, trainer in ipairs(found) do
 		if trainer.mine then
@@ -398,11 +418,44 @@ TEST("where trainer says what the next rank takes and lists the character's trai
 	WOW_STUB.Slash("where trainer zzz")
 	EQUAL(SAID(from)[1], L.find.trainerNoZone:format("zzz"), "a zone no trainer stands in")
 
+	-- A zone whose trainers teach other ranks only: said so, with the rank named.
+	local elsewhere = nil
+	for _, entry in pairs(ns.Trainers) do
+		if not Teaches(entry, ranks[4].spell) then
+			for _, place in ipairs(entry[3]) do
+				if not here[place[1]] then
+					elsewhere = ns.Lower(ns.ZoneDisplayName(place[1]))
+				end
+			end
+		end
+	end
+	CHECK(elsewhere ~= nil, "a zone whose trainers teach other ranks only")
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("trainer " .. elsewhere)
+	EQUAL(SAID(from)[1], L.find.trainerNoRankZone:format(elsewhere, L.rank[ranks[4].spell]), "a zone no trainer of the next rank stands in, though other trainers do")
+	-- With the rank one of them teaches to be learned, that one is listed there.
+	W.spells = {}
+	SKILL(10)
+	local first, own = ns.FindTrainers(elsewhere, ranks[1].spell), 0
+	for _, trainer in ipairs(first) do
+		if trainer.mine then
+			own = own + 1
+		end
+	end
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("trainer " .. elsewhere)
+	lines = SAID(from)
+	EQUAL(lines[2], L.find.trainerListRank:format(L.rank[ranks[1].spell]), "and the list is of those that teach the first rank")
+	EQUAL(#lines, 2 + (own > 0 and own or #first), "the character's trainers there that teach it")
+	EQUAL(#ns.FindTrainers(elsewhere, ranks[4].spell), 0, "and none of those who stand there teaches the fourth rank")
+	W.spells = { [ranks[1].spell] = true, [ranks[2].spell] = true, [ranks[3].spell] = true }
+	SKILL(150)
+
 	-- Of the other side there: listed all the same, rather than nothing.
 	W.player.faction = "Alliance"
 	from = #WOW_STUB.chat
 	WOW_STUB.Slash("trainer " .. word)
-	local alliance = ns.FindTrainers(word)
+	local alliance = ns.FindTrainers(word, ranks[4].spell)
 	local mineAlliance = 0
 	for _, trainer in ipairs(alliance) do
 		if trainer.mine then
@@ -426,6 +479,7 @@ TEST("where trainer says what the next rank takes and lists the character's trai
 	from = #WOW_STUB.chat
 	WOW_STUB.Slash("where trainer")
 	EQUAL(SAID(from)[1], L.find.trainerAll:format(skillName, 300), "with every rank learned, that is said")
+	EQUAL(SAID(from)[2], L.find.trainerList, "and the list is of every trainer")
 
 	W.spells = { [ranks[1].spell] = true, [ranks[2].spell] = true }
 	SKILL(120)
@@ -547,4 +601,32 @@ TEST("minimap icons follow the character from zone to zone, each at its patch an
 	EQUAL(SAID(from)[1], L.chat.minimapOff, "saying so")
 	WOW_STUB.Slash("minimap")
 	SKILL(before)
+end)
+
+TEST("a trainer that serves both sides is the character's own on either side", function()
+	local places = 0
+	for _, entry in pairs(ns.Trainers) do
+		if entry[2] == "AH" then
+			places = places + #entry[3]
+		end
+	end
+	CHECK(places > 0, "the table has a trainer of both sides")
+	local faction = W.player.faction
+	for _, side in ipairs({ "Horde", "Alliance" }) do
+		W.player.faction = side
+		local mine = 0
+		for _, trainer in ipairs(ns.FindTrainers("")) do
+			if trainer.mine then
+				mine = mine + 1
+			end
+		end
+		local own = 0
+		for _, entry in pairs(ns.Trainers) do
+			if entry[2] == (side == "Horde" and "H" or "A") then
+				own = own + #entry[3]
+			end
+		end
+		EQUAL(mine, own + places, side .. ": its own trainers and those of both sides")
+	end
+	W.player.faction = faction
 end)

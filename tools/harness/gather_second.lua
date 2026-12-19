@@ -406,16 +406,29 @@ TEST("in Spanish: where to learn the next rank, the line on entering a zone, and
 	WOW_STUB.Slash("donde instructor")
 	local lines = SAID(from)
 	EQUAL(lines[1], L.find.trainerNextSkill:format(ns.SkillName(), 150, ns.RankName(ranks[2].spell), ns.RankName(ranks[3].spell), ranks[3].need), "what the next rank takes, in Spanish")
-	EQUAL(lines[2], L.find.trainerList, "and how to read the list")
+	EQUAL(lines[2], L.find.trainerListRank:format(ns.RankName(ranks[3].spell)), "and how to read the list, and the rank it is for")
+	-- Whether a trainer teaches a rank, as the add-on judges it: by the spells of the ranks it
+	-- teaches where it lists them, and else every rank.
+	local function Teaches(entry, spell)
+		local spells = entry[4]
+		for _, taught in ipairs(spells or {}) do
+			if taught == spell then
+				return true
+			end
+		end
+		return spells == nil
+	end
 	local mine, theirs = {}, 0
 	for npcID, entry in pairs(ns.Trainers) do
-		for _, place in ipairs(entry[3]) do
-			local link = ns.PlaceLink(place[1], place[2], place[3],
-				ns.TrainerName(npcID, entry) .. ", " .. L.place:format(ns.ZoneDisplayName(place[1]), place[2] * 100 + 0.5, place[3] * 100 + 0.5))
-			if entry[2] == "A" then
-				mine[link] = true
-			else
-				theirs = theirs + 1
+		if Teaches(entry, ranks[3].spell) then
+			for _, place in ipairs(entry[3]) do
+				local link = ns.PlaceLink(place[1], place[2], place[3],
+					ns.TrainerName(npcID, entry) .. ", " .. L.place:format(ns.ZoneDisplayName(place[1]), place[2] * 100 + 0.5, place[3] * 100 + 0.5))
+				if entry[2] == "A" or entry[2] == "AH" then
+					mine[link] = true
+				else
+					theirs = theirs + 1
+				end
 			end
 		end
 	end

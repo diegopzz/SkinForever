@@ -14,7 +14,7 @@ ns.Locales.ptBR = {
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s: os nomes de Esfolamento, de seus níveis e dos couros agora são os do próprio jogo em cada idioma, e cada tradução foi relida.",
+	updated = "Atualizado para %s: os níveis agora são reconhecidos, todos os 23 instrutores estão na lista e mais 70 criaturas têm suas áreas no mapa.",
 
 	skill = "Esfolamento",
 	level = "Nível",
@@ -67,10 +67,10 @@ ns.Locales.ptBR = {
 	share = "Área de esfolamento em %s: %s",
 	sharePlain = "Área de esfolamento em %s",
 	rank = {
-		[8615] = "Esfolamento de Aprendiz",
-		[8619] = "Esfolamento Profissional",
-		[8620] = "Esfolamento de Perito",
-		[10769] = "Esfolamento de Artífice",
+		[8613] = "Esfolamento de Aprendiz",
+		[8617] = "Esfolamento Profissional",
+		[8618] = "Esfolamento de Perito",
+		[10768] = "Esfolamento de Artífice",
 	},
 
 	-- O que o botão do mapa diz de si e da zona.
@@ -143,9 +143,11 @@ ns.Locales.ptBR = {
 		trainerNextLevel = "Seu Esfolamento é %d. %s está aprendido; %s precisa de %d de habilidade e nível %d.",
 		trainerAll = "Seu Esfolamento é %d e você já aprendeu tudo: nenhum instrutor tem mais para ensinar.",
 		trainerList = "Instrutores de Esfolamento, um por linha. Clique em um para abrir o mapa onde ele está.",
+		trainerListRank = "Instrutores de Esfolamento que ensinam %s, um por linha. Clique em um para abrir o mapa onde ele está.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... e %d da outra facção, não listados.",
 		trainerNoZone = 'Nenhum instrutor de Esfolamento está numa zona chamada "%s".',
+		trainerNoRankZone = 'Nenhum instrutor de Esfolamento da zona "%s" ensina %s: /skinf where trainer mostra quem ensina.',
 	},
 
 	chat = {

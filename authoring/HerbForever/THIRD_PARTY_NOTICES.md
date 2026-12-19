@@ -12,19 +12,21 @@ minimap, the discoveries, the settings page, the commands and the error log are 
 - **Wowhead**'s database for WoW: Forever (<https://www.wowhead.com/forever>): the pages of the
   game's herbs, read on 2026-12-16, 2026-12-17 and 2026-12-18, which keep players' own counts of
   where each stands on every map and of what gathering it gives, with how likely each result is;
-  and its lists of objects in each language for the names of the herbs and of the trainers.
+  and its lists of objects in each language for the names of the herbs and of the trainers; and
+  its list of the trainers of Herbalism in WoW: Forever, for who teaches and which side each
+  serves, with the pages of those new in Forever for where they stand.
 - **GatherLite**, Copyright (c) 2019 Wuild (<https://www.curseforge.com/wow/addons/gatherlite>,
   <https://github.com/wuild/gatherlite>), MIT License: the table of spawn points of WoW: Forever
   that it ships in version 8.1.16, `forever.lua`, made from Wowhead's pages. Its points are in
   `data/Spots.lua` where a page read for this add-on did not show them.
 - **pfQuest**, Copyright (c) 2017-2021 Eric Mauser / Shagu (<https://github.com/shagu/pfQuest>),
-  MIT License: where each trainer of Herbalism stands, and its localisation of the names of herbs
-  and trainers. The game's own names come first, as the client shows them; these stand in
-  where the game gives none.
+  MIT License: where each trainer of Herbalism that the classic game had stands, and its
+  localisation of the names of herbs and trainers. The game's own names come first, as the client
+  shows them; these stand in where the game gives none.
 - **cMaNGOS classic-db** (<https://github.com/cmangos/classic-db>), GPL-3.0: the game's object
   tables and loot tables, for what gathering gives where a page of Wowhead shows nothing of it;
-  and, from its trainer tables, who teaches Herbalism, what each rank asks in skill and in level,
-  and what it costs, with each trainer's side, in `data/Trainers.lua`.
+  and, from its trainer tables, what each rank asks in skill and in level and what it costs, in
+  `data/Trainers.lua`.
 - **World of Warcraft: Forever** client tables, build 1.60.1.70205 (exported with
   <https://wago.tools>): map IDs, the zone names in every client language, and the lock each herb
   opens and the skill it takes.

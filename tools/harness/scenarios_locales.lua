@@ -75,7 +75,7 @@ TEST("login says so in the language, and nothing goes wrong", function()
 	end
 	EQUAL(WOW_STUB.chat[1], SAID .. L.loaded:format(ns.version, spots, zones), "the line on loading")
 	EQUAL(#ns.zoneIDs, W.zonesWithData, "every zone of the data is on the map")
-	EQUAL(spots, 1612, "areas")
+	EQUAL(spots, 1763, "areas")
 end)
 
 TEST("the help is whole and short in the language", function()
@@ -255,7 +255,7 @@ TEST("creatures are named as the client names them, else as this language's tabl
 	for _, trainer in ipairs(trainers) do
 		CHECK(allowed[trainer.name], "a trainer is named as this language has it: " .. tostring(trainer.name))
 	end
-	CHECK(type(ns.RankName(8615)) == "string" and ns.RankName(8615) ~= "", "and a rank of Skinning has a name")
+	CHECK(type(ns.RankName(8613)) == "string" and ns.RankName(8613) ~= "", "and a rank of Skinning has a name")
 	EQUAL(#ns.db.errors, 0, "with nothing going wrong")
 end)
 

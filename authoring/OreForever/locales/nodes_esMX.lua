@@ -39,10 +39,13 @@ ns.TrainerNames.esMX = {
 	[1701] = "Dank Cortefiel",
 	[3001] = "Brek Pezuñapétrea",
 	[3137] = "Matt Johnson",
+	[3175] = "Krunn",
 	[3357] = "Makaru",
+	[3555] = "Johan Focht",
 	[4254] = "Geofram Dedorroca",
 	[4598] = "Brom Killian",
 	[5392] = "Yarr Martillal",
 	[5513] = "Gelman Petramano",
 	[6297] = "Kurdram Rocamartillo",
+	[8128] = "Pikkle",
 }

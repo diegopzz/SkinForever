@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s pronto: %d nós de minério em %d zonas. Digite /oref para ver as opções."
 L.firstRun = "Primeira vez: abra o mapa e clique no botão de minério na borda esquerda dele para ver as opções; só |cff6ed1ff/oref|r também as abre. /oref where Filão de estanho diz onde fica um filão."
 -- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-L.updated = "Atualizado para %s: faltavam muitos nós e eles já estão no mapa; os nós também ficaram menores."
+L.updated = "Atualizado para %s: todos os 22 instrutores de WoW: Forever estão na lista, e Mineração Artífice consta como aprendida."
 L.zonesUnresolved = "Estas zonas não existem neste cliente, então seus nós não aparecem: %s"
 
 L.noSkill = "Mineração não aprendida"
@@ -44,7 +44,7 @@ L.rank = {
 	[2575] = "Mineração de Aprendiz",
 	[2576] = "Mineração Profissional",
 	[3564] = "Mineração de Perito",
-	[10249] = "Mineração Artífice",
+	[10248] = "Mineração Artífice",
 }
 
 L.button = {
@@ -67,7 +67,9 @@ L.find = {
 	noSkill = "Você ainda não aprendeu Mineração.",
 	trainerFirst = "Um instrutor ensina %s.",
 	trainerList = "Instrutores de Mineração, um por linha. Clique em um para abrir o mapa onde ele está.",
+	trainerListRank = "Instrutores de Mineração que ensinam %s, um por linha. Clique em um para abrir o mapa onde ele está.",
 	trainerNoZone = 'Nenhum instrutor de Mineração está numa zona chamada "%s".',
+	trainerNoRankZone = 'Nenhum instrutor de Mineração da zona "%s" ensina %s: /oref where trainer mostra quem ensina.',
 }
 
 L.chat = {

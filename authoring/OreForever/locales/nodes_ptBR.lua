@@ -38,10 +38,13 @@ ns.TrainerNames.ptBR = {
 	[1701] = "Dank Chuviscorte",
 	[3001] = "Brek Casco de Pedra",
 	[3137] = "Mateus João",
+	[3175] = "Krunn",
 	[3357] = "Makaru",
+	[3555] = "Jordão Focht",
 	[4254] = "Geofram Digisseixo",
 	[4598] = "Brom Morgado",
 	[5392] = "Yarr Malhapedra",
 	[5513] = "Gelman Manopedra",
 	[6297] = "Kordram Rochamalho",
+	[8128] = "Pikareta",
 }

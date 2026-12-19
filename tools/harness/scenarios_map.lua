@@ -290,7 +290,7 @@ TEST("every icon sits at its spot's own coordinates", function()
 			end
 		end
 	end
-	EQUAL(checked, 1612, "all spots were placed")
+	EQUAL(checked, 1763, "all spots were placed")
 end)
 
 TEST("a zone the client files as an orphan map, such as Alterac Valley, is kept", function()

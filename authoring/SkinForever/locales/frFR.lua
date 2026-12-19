@@ -14,7 +14,7 @@ ns.Locales.frFR = {
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mis à jour en %s : les noms de Dépeçage, de ses rangs et des cuirs sont maintenant, dans chaque langue, ceux du jeu lui-même, et chaque traduction a été relue.",
+	updated = "Mis à jour en %s : les rangs sont bien reconnus, les 23 entraîneurs sont là et 70 bêtes de plus ont leurs secteurs sur la carte.",
 
 	skill = "Dépeçage",
 	level = "Niveau",
@@ -67,10 +67,10 @@ ns.Locales.frFR = {
 	share = "Secteur de dépeçage à %s : %s",
 	sharePlain = "Secteur de dépeçage à %s",
 	rank = {
-		[8615] = "Dépeçage (Apprenti)",
-		[8619] = "Dépeçage (compagnon)",
-		[8620] = "Dépeçage (expert)",
-		[10769] = "Artisan dépeceur",
+		[8613] = "Dépeçage (Apprenti)",
+		[8617] = "Dépeçage (compagnon)",
+		[8618] = "Dépeçage (expert)",
+		[10768] = "Artisan dépeceur",
 	},
 
 	-- Ce que le bouton de la carte dit de lui et de la zone.
@@ -143,9 +143,11 @@ ns.Locales.frFR = {
 		trainerNextLevel = "Votre Dépeçage est de %d. %s est appris ; %s demande %d de compétence et le niveau %d.",
 		trainerAll = "Votre Dépeçage est de %d et tous les rangs sont appris : aucun entraîneur n'a plus à enseigner.",
 		trainerList = "Entraîneurs de Dépeçage, un par ligne. Cliquez sur l'un d'eux pour ouvrir la carte où il se trouve.",
+		trainerListRank = "Entraîneurs de Dépeçage qui enseignent %s, un par ligne. Cliquez sur l'un d'eux pour ouvrir la carte où il se trouve.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... et %d de l'autre camp, non listés.",
 		trainerNoZone = "Aucun entraîneur de Dépeçage ne se trouve dans une zone nommée « %s ».",
+		trainerNoRankZone = "Aucun entraîneur de Dépeçage de la zone « %s » n'enseigne %s : /skinf where trainer indique ceux qui le font.",
 	},
 
 	chat = {

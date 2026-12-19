@@ -71,21 +71,38 @@ function ns.TrainerName(npcID, entry)
 	return names and names[npcID] or entry[1]
 end
 
+-- Whether a trainer teaches the rank of `spell`. A trainer's fourth field lists the spells of the
+-- ranks it teaches where it does not teach them all: each Junior trainer of the starting zones teaches
+-- Apprentice only. Without the field, it teaches every rank.
+local function Teaches(entry, spell)
+	local spells = entry[4]
+	if not spells then
+		return true
+	end
+	for _, taught in ipairs(spells) do
+		if taught == spell then
+			return true
+		end
+	end
+	return false
+end
+
 -- The trainers that stand in a zone whose name has `word` in it, every one where `word` is
--- empty: those of the character's own side first, then by the zone's name and the trainer's.
--- Each is { name, mapID, x, y, zone, mine }.
-function ns.FindTrainers(word)
+-- empty, and, `spell` given, those that teach the rank of it: those of the character's own side
+-- first, then by the zone's name and the trainer's. Each is { name, mapID, x, y, zone, mine }.
+function ns.FindTrainers(word, spell)
 	local key = ns.Key(word or "")
 	local side = ns.PlayerFaction()
 	local found = {}
 	for npcID, entry in pairs(ns.Trainers) do
 		for _, place in ipairs(entry[3]) do
 			local mapID = place[1]
-			if key == "" or Called(mapID, key) then
+			if (not spell or Teaches(entry, spell)) and (key == "" or Called(mapID, key)) then
 				local zone = ns.ZoneDisplayName(mapID)
 				found[#found + 1] = {
 					name = ns.TrainerName(npcID, entry), mapID = mapID, x = place[2], y = place[3],
-					zone = zone, mine = side == nil or side == entry[2],
+					-- "AH" is a trainer both sides learn from.
+					zone = zone, mine = side == nil or side == entry[2] or entry[2] == "AH",
 				}
 			end
 		end
@@ -112,17 +129,23 @@ local function NextRank()
 end
 
 -- Says where to learn the profession in chat: what the character has and what the next rank takes,
--- then the character's own trainers, a line each, every line a link to the place the trainer
--- stands. `word` names a zone to look in; empty, every zone is.
+-- then the character's own trainers that teach that rank, a line each, every line a link to the
+-- place the trainer stands. `word` names a zone to look in; empty, every zone is.
 function ns.WhereToTrain(word)
 	word = word or ""
-	local found = ns.FindTrainers(word)
-	if #found == 0 then
-		ns.Print(L.find.trainerNoZone:format(word))
-		return
-	end
 	local skill = ns.skill
 	local learned, next, previous = NextRank()
+	-- The rank to learn next, the first where none is learned; nothing where every rank is.
+	local wanted = learned and (next or learned == 0 and ns.Ranks[1]) or nil
+	local found = ns.FindTrainers(word, wanted and wanted.spell or nil)
+	if #found == 0 then
+		if wanted and word ~= "" and #ns.FindTrainers(word) > 0 then
+			ns.Print(L.find.trainerNoRankZone:format(word, ns.RankName(wanted.spell)))
+		else
+			ns.Print(L.find.trainerNoZone:format(word))
+		end
+		return
+	end
 	if not skill or not learned or learned == 0 then
 		if not skill then
 			ns.Print(L.find.noSkill)
@@ -135,7 +158,7 @@ function ns.WhereToTrain(word)
 	else
 		ns.Print(L.find.trainerNextSkill:format(ns.SkillName(), skill, ns.RankName(previous.spell), ns.RankName(next.spell), next.need))
 	end
-	ns.Print(L.find.trainerList)
+	ns.Print(wanted and L.find.trainerListRank:format(ns.RankName(wanted.spell)) or L.find.trainerList)
 	-- The character's own side where it has trainers there; else whoever stands there.
 	local mine = 0
 	for _, trainer in ipairs(found) do
