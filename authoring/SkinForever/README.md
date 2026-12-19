@@ -103,7 +103,9 @@ among the round buttons of Questie, RareScanner and GatherLite. It wears the cli
 for Skinning, filling its ring as those add-ons' icons fill theirs. Hovering it names the add-on,
 says your Skinning skill and how much of the zone on the map lies within it, and what its clicks
 do: a left click opens the settings, a right click switches the icons off and on, and a click
-with Control held puts a waypoint on the nearest area of the zone you are in.
+with Control held puts a waypoint on the nearest area of the zone you are in. While the icons are
+switched off the button is dimmed, and under the mouse it says so: a map without icons is most
+often that, and one right click brings them back.
 
 The settings are a page of the game's own options, where every other add-on's are: the game
 menu, Options, Add-ons, Skin Forever. `/skinf` on its own and `/skinf options` open the options
@@ -120,6 +122,11 @@ the rings. The two dropdowns change what `/skinf route` and `/skinf leather` cha
 says the same as the commands do. Nothing is drawn on the map for the settings: the map opens
 with the button alone.
 
+The switches are kept in the saved settings, from one session to the next and through an update.
+While the icons are off, one line in chat says so as the add-on loads: "The icons are switched
+off. Right-click the skinning button on the map, or type /skinf show, and they are back." `/skinf
+status` lists each switch, on or off.
+
 The button joins the stack those add-ons keep their round buttons in when the library that
 stacks them is loaded (it comes with Questie and with RareScanner), and stands just under the
 map's own pin button when it is not.
@@ -131,8 +138,8 @@ command. English and Spanish words both work, on a client in any language.
 
 | Command | Effect |
 |---|---|
-| `/skinf show` · `/skinf mostrar` | turn the icons on |
-| `/skinf hide` · `/skinf ocultar` | turn the icons off |
+| `/skinf show` · `/skinf mostrar` | turn the icons on, on the map and everywhere |
+| `/skinf hide` · `/skinf ocultar` | turn them all off |
 | `/skinf filter skinnable` · `/skinf filtro disponibles` | show only what you can skin (default) |
 | `/skinf filter all` · `/skinf filtro todos` | show every creature |
 | `/skinf route skill` · `/skinf ruta nivel` | route for raising your skill |
@@ -142,10 +149,10 @@ command. English and Spanish words both work, on a client in any language.
 | `/skinf minimap` · `/skinf minimapa` | toggle minimap icons |
 | `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone |
 | `/skinf discover` · `/skinf descubrir` | save the targeted beast by hand |
-| `/skinf status` · `/skinf estado` | what loaded, your skill, library versions, errors on record |
+| `/skinf status` · `/skinf estado` | what loaded, your skill, each switch on or off, library versions, errors on record |
 | `/skinf errors` · `/skinf errores` | the error log; with `clear` (Spanish `borrar`) it is emptied |
 | `/skinf help` · `/skinf ayuda` | list the commands |
-| `/skinf map` · `/skinf mapa` | switch the world map icons on or off |
+| `/skinf map` · `/skinf mapa` | switch the world map icons off, or on with the add-on |
 | `/skinf where rugged` · `/skinf donde basto` | where skins give a leather or an item |
 | `/skinf where boar` · `/skinf donde jabalí` | where a beast lives |
 | `/skinf where Durotar` | a zone's areas, and how many are within your skill |
@@ -274,10 +281,10 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
    colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
-   2.10.0 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
+   2.10.1 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
    zones that were not found; on a character that last played an earlier version, one line more
-   says what 2.10.0 brings. `/skinf status` begins `Version 2.10.0, client locale enUS` (on a
-   Spanish client, `Versión 2.10.0, idioma del cliente esES`), lists four libraries, each with a
+   says what 2.10.1 brings. `/skinf status` begins `Version 2.10.1, client locale enUS` (on a
+   Spanish client, `Versión 2.10.1, idioma del cliente esES`), lists four libraries, each with a
    version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area.
@@ -303,9 +310,11 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
    mouse a moment over each: a tooltip beside the control says in a sentence what it does, and
    nothing of it is cut off by the edge of the screen. Move *Icon size*: the icons behind shrink
    and grow. Close the options: the map is as it was, with the button alone.
-9. Right-click that button: the icons leave the map and the chat says so; the options do not
-   open. Right-click again: they are back. Hold Control and click it: a waypoint is set on the
-   nearest area of the zone, and the button's tooltip says so.
+9. Right-click that button: the icons leave the map, the button is dimmed and the chat says so;
+   the options do not open. Under the mouse the button now says it is switched off, and `/skinf
+   status` lists each switch as off. Right-click again: the icons are back and the button is lit.
+   Hold Control and click it: a waypoint is set on the nearest area of the zone, and the button's
+   tooltip says so.
 10. Hover an icon: the second line of the tooltip says what the skins there give, with
     percentages, and each creature's line ends with what its skin gives. Level 1 hares are in
     the data: the client's loot tables let them be skinned on Forever, and players have. If they

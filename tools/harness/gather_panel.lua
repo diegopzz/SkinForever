@@ -324,6 +324,81 @@ TEST("status says what loaded, with nothing left blank", function()
 	CHECK(not text:find(L.statusMissing, 1, true), "nothing is reported missing")
 	CHECK(not text:find("nil", 1, true), "nothing is blank")
 	CHECK(not text:find("%%", 1, true), "and no format mark is left")
+	CHECK(text:find(L.status.switches:format(L.status.on, L.status.on, L.status.on), 1, true), "each switch, said to be on")
+end)
+
+TEST("the status says which switch is off", function()
+	ns.db.enabled, ns.db.mapIcons, ns.db.minimap = false, false, false
+	ns.ApplySettings()
+	local before = #WOW_STUB.chat
+	WOW_STUB.Slash("status")
+	local text = {}
+	for index = before + 1, #WOW_STUB.chat do
+		text[#text + 1] = WOW_STUB.chat[index]
+	end
+	text = table.concat(text, "\n")
+	CHECK(text:find(L.status.switches:format(L.status.off, L.status.off, L.status.on), 1, true), "the map and the minimap off, the dots on")
+	ns.db.enabled, ns.db.mapIcons, ns.db.minimap = true, true, true
+	ns.ApplySettings()
+end)
+
+TEST("with everything switched off, one click or one word brings the icons back, and the add-on says they are off", function()
+	local zone = ns.zoneIDs[1]
+	OPEN_MAP(zone)
+	local shown = #WOW_STUB.MapIcons()
+	CHECK(shown > 0, "icons on the map")
+	EQUAL(MAP_BUTTON():GetAlpha(), 1, "the add-on's button is lit")
+
+	-- As the settings page leaves it when its box is unticked, and as a saved setting may have it.
+	SET_OPTION("mapIcons", false)
+	CHECK(not ns.db.enabled and not ns.db.mapIcons, "the add-on and its icons, off together")
+	EQUAL(#WOW_STUB.MapIcons(), 0, "nothing on the map")
+	EQUAL(MAP_BUTTON():GetAlpha(), 0.5, "and the button on the map is dimmed")
+	WOW_STUB.Run(MAP_BUTTON(), "OnEnter")
+	local off, toggles = false, false
+	for _, line in ipairs(GameTooltip.lines) do
+		off = off or line[1] == L.button.off
+		toggles = toggles or line[1] == L.button.rightClick
+	end
+	CHECK(off, "under the mouse, the button says it is switched off")
+	CHECK(not toggles, "and not, as it does while lit, that a click switches the icons off")
+
+	-- Until now this click said "on" over a map that stayed empty: the add-on itself was off.
+	local before = #WOW_STUB.chat
+	WOW_STUB.Run(MAP_BUTTON(), "OnClick", "RightButton")
+	EQUAL(WOW_STUB.chat[before + 1], SAY_PREFIX .. L.chat.mapShown, "one right click says the icons are on")
+	CHECK(ns.db.enabled and ns.db.mapIcons, "and the add-on is switched on with them")
+	EQUAL(#WOW_STUB.MapIcons(), shown, "the icons are back")
+	EQUAL(MAP_BUTTON():GetAlpha(), 1, "the button is lit again")
+
+	-- The show command says the same, and does the same.
+	ns.db.enabled, ns.db.mapIcons = false, false
+	ns.ApplySettings()
+	EQUAL(MAP_BUTTON():GetAlpha(), 0.5, "dimmed as soon as the settings say so, without a click")
+	before = #WOW_STUB.chat
+	WOW_STUB.Slash("show")
+	EQUAL(WOW_STUB.chat[before + 1], SAY_PREFIX .. L.chat.shown, "show answers")
+	CHECK(ns.db.enabled and ns.db.mapIcons, "and both are on: before, the map alone stayed off")
+	EQUAL(#WOW_STUB.MapIcons(), shown, "with the icons on the map")
+	ns.db.enabled, ns.db.mapIcons = false, true
+	ns.ApplySettings()
+	WOW_STUB.Slash("mostrar")
+	CHECK(ns.db.enabled and ns.db.mapIcons, "the add-on on, in Spanish, with the map's switch kept")
+	EQUAL(#WOW_STUB.MapIcons(), shown, "and the icons on the map")
+
+	-- The map command and the hide command take the map off alone, or everything.
+	WOW_STUB.Slash("map")
+	CHECK(not ns.db.mapIcons and ns.db.enabled, "the map alone")
+	EQUAL(MAP_BUTTON():GetAlpha(), 0.5, "and the button is dimmed")
+	WOW_STUB.Slash("mapa")
+	CHECK(ns.db.mapIcons and ns.db.enabled, "back, in Spanish")
+	WOW_STUB.Slash("hide")
+	CHECK(not ns.db.enabled and not ns.db.mapIcons, "hide takes everything")
+	EQUAL(#WOW_STUB.MapIcons(), 0, "nothing on the map")
+	EQUAL(#ns.db.errors, 0, "and nothing went wrong")
+	ns.db.enabled, ns.db.mapIcons = true, true
+	ns.ApplySettings()
+	EQUAL(#WOW_STUB.MapIcons(), shown, "the icons are back for what follows")
 end)
 
 TEST("entering a zone says in chat its patches within the skill and what is found there, once, and nothing where there are none", function()

@@ -22,7 +22,7 @@
 ## Title-zhTW: Skin Forever
 ## Notes-zhTW: 在世界地圖和小地圖上標出剝皮區：每次剝皮得到什麼、某種皮革從哪裡來、去哪裡提升技能、去哪裡學習下一個階級。
 ## Author: Skin Forever contributors
-## Version: 2.10.0
+## Version: 2.10.1
 ## Category: Map
 ## IconTexture: Interface\AddOns\SkinForever\assets\icon.tga
 ## X-License: GPL-3.0-or-later

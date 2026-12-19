@@ -15,7 +15,8 @@ ns.Locales.deDE = {
 	zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Gebiete sind daher verborgen: %s",
 	noLibrary = "Die Kartenbibliothek (HereBeDragons-Pins) wurde nicht geladen. Die Symbole bleiben aus, bis das AddOn neu installiert wird.",
 	-- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-	updated = "Aktualisiert auf %s: Die Ränge werden richtig erkannt, alle 23 Ausbilder sind auf der Liste und 70 weitere Bestien haben ihre Gebiete auf der Karte.",
+	updated = "Aktualisiert auf %s: Sind die Symbole ausgeschaltet, sagen es der Chat und die Schaltfläche auf der Karte, und ein Klick schaltet sie wieder ein.",
+	switchedOff = "Die Symbole sind ausgeschaltet. Rechtsklick auf die Kürschnerei-Schaltfläche der Karte oder |cff6ed1ff/skinf|r show, und sie sind wieder da.",
 
 	skill = "Kürschnerei",
 	level = "Stufe",
@@ -78,6 +79,7 @@ ns.Locales.deDE = {
 	button = {
 		click = "Klick: die Optionen des AddOns.",
 		rightClick = "Rechtsklick: Kartensymbole ein oder aus.",
+		off = "Ausgeschaltet. Rechtsklick: die Symbole an.",
 		controlClick = "Strg-Klick: ein Wegpunkt zum nächsten Gebiet Eurer Zone.",
 		yourSkill = "Eure Kürschnerei: %d",
 		zoneAreas = "%s: %d von %d Gebieten innerhalb Eurer Fertigkeit",
@@ -185,6 +187,9 @@ ns.Locales.deDE = {
 		noSkill = "Kürschnerei: nicht gelernt",
 		zones = "Zonen: %d geladen mit %d Gebieten, %d auf diesem Client nicht gefunden",
 		spots = "Diese Karte: %d von %d Gebieten gezeigt",
+		switches = "Kartensymbole: %s   Minimapsymbole: %s   Punkte auf Kontinent- und Weltkarte: %s",
+		on = "an",
+		off = "aus",
 		libraries = "Bibliotheken: %s",
 		statusMissing = "nicht geladen",
 		discoveries = "Gespeicherte Entdeckungen: %d",

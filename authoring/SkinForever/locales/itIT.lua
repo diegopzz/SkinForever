@@ -14,7 +14,8 @@ ns.Locales.itIT = {
 	zonesUnresolved = "Queste zone non esistono su questo client, quindi le loro aree non sono mostrate: %s",
 	noLibrary = "La libreria delle mappe (HereBeDragons-Pins) non è stata caricata. Le icone restano spente finché non reinstalli l'addon.",
 	-- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-	updated = "Aggiornato alla %s: i gradi ora sono riconosciuti, ci sono tutti i 23 istruttori e altre 70 bestie hanno le loro aree sulla mappa.",
+	updated = "Aggiornato alla %s: se le icone sono spente, la chat e il pulsante della mappa lo dicono, e un clic le riaccende.",
+	switchedOff = "Le icone sono spente. Clic destro sul pulsante di Scuoiatura della mappa, oppure digita |cff6ed1ff/skinf|r show, e tornano.",
 
 	-- I gradi della Scuoiatura non sono ripetuti qui: il gioco stesso li nomina per primo.
 	skill = "Scuoiatura",
@@ -71,6 +72,7 @@ ns.Locales.itIT = {
 	button = {
 		click = "Clic: le opzioni dell'addon.",
 		rightClick = "Clic destro: attiva o disattiva le icone della mappa.",
+		off = "Spente. Clic destro: accende le icone.",
 		controlClick = "Ctrl+clic: un segnalino sull'area più vicina della tua zona.",
 		yourSkill = "La tua Scuoiatura: %d",
 		zoneAreas = "%s: %d aree su %d alla tua portata",
@@ -178,6 +180,9 @@ ns.Locales.itIT = {
 		noSkill = "Scuoiatura: non imparata",
 		zones = "Zone: %d caricate con %d aree, %d non trovate su questo client",
 		spots = "Questa mappa: %d aree su %d mostrate",
+		switches = "Icone della mappa: %s   Icone della minimappa: %s   Punti su continenti e mappa del mondo: %s",
+		on = "accese",
+		off = "spente",
 		libraries = "Librerie: %s",
 		statusMissing = "non caricato",
 		discoveries = "Creature scoperte salvate: %d",

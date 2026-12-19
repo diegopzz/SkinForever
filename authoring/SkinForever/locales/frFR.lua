@@ -14,7 +14,8 @@ ns.Locales.frFR = {
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mis à jour en %s : les rangs sont bien reconnus, les 23 entraîneurs sont là et 70 bêtes de plus ont leurs secteurs sur la carte.",
+	updated = "Mis à jour en %s : quand les icônes sont éteintes, le chat et le bouton de la carte le disent, et un clic les rallume.",
+	switchedOff = "Les icônes sont éteintes. Clic droit sur le bouton de Dépeçage de la carte, ou tapez |cff6ed1ff/skinf|r show, et elles reviennent.",
 
 	skill = "Dépeçage",
 	level = "Niveau",
@@ -77,6 +78,7 @@ ns.Locales.frFR = {
 	button = {
 		click = "Clic : les options de l'addon.",
 		rightClick = "Clic droit : allume ou éteint les icônes de la carte.",
+		off = "Éteintes. Clic droit : les icônes allumées.",
 		controlClick = "Ctrl+clic : un marqueur sur le secteur le plus proche de votre zone.",
 		yourSkill = "Votre Dépeçage : %d",
 		zoneAreas = "%s : %d secteurs sur %d à votre portée",
@@ -184,6 +186,9 @@ ns.Locales.frFR = {
 		noSkill = "Dépeçage : non appris",
 		zones = "Zones : %d chargées avec %d secteurs, %d introuvables sur ce client",
 		spots = "Cette carte : %d secteurs sur %d montrés",
+		switches = "Icônes de la carte : %s   Icônes de la minicarte : %s   Points sur les continents et la carte du monde : %s",
+		on = "allumées",
+		off = "éteintes",
 		libraries = "Bibliothèques : %s",
 		statusMissing = "non chargé",
 		discoveries = "Créatures découvertes enregistrées : %d",

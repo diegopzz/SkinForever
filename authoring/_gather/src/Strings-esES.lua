@@ -9,6 +9,9 @@ local command = p.command
 
 L.zonesUnresolved = "Estas zonas no existen en este cliente, así que no se muestran sus nodos: %s"
 L.noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos permanecen apagados hasta reinstalar el addon."
+-- Said on loading while the icons are switched off: the map is empty then, and
+-- nothing else on it says why.
+L.switchedOff = "Los iconos están apagados. Pulsa con el clic derecho en el botón del addon del mapa, o escribe |cff6ed1ff" .. command .. "|r show, y vuelven."
 
 L.levelUnknown = "?"
 L.statusMissing = "no cargada"
@@ -41,6 +44,7 @@ L.place = "%s (%d, %d)"
 L.button = L.button or {}
 L.button.click = "Clic: los ajustes del addon."
 L.button.rightClick = "Clic derecho: activa o desactiva los iconos del mapa."
+L.button.off = "Apagado. Clic derecho: enciende los iconos."
 L.button.controlClick = "Ctrl+clic: un marcador en el nodo más cercano de tu zona."
 L.button.zoneAreas = "%s: %d de %d nodos a tu alcance"
 
@@ -116,6 +120,9 @@ L.status.version = "Versión %s, idioma del cliente %s"
 L.status.skill = "Tu habilidad de %s: %d"
 L.status.zones = "Zonas: %d cargadas con %d nodos, %d no encontradas en este cliente"
 L.status.spots = "Este mapa: %d de %d nodos visibles"
+L.status.switches = "Iconos del mapa: %s   Iconos del minimapa: %s   Puntos en continentes y mapa mundial: %s"
+L.status.on = "activados"
+L.status.off = "apagados"
 L.status.libraries = "Bibliotecas: %s"
 L.status.discoveries = "Nodos descubiertos guardados: %d"
 L.status.errors = "Errores guardados: %d. " .. command .. " errores los muestra."

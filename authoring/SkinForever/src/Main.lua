@@ -87,6 +87,10 @@ local function Start()
 	if ns.freshInstall then
 		ns.Print(L.firstRun)
 	end
+	-- The map stays empty while the add-on's own switches are off, so that is said where it is seen.
+	if not (ns.db.enabled and ns.db.mapIcons) then
+		ns.Print(L.switchedOff)
+	end
 	-- The client learns an item's name only when an add-on asks, and answers in the character's
 	-- language: asked once, a search by name finds an item from then on.
 	if C_Timer and C_Timer.After and ns.AskItemNames then

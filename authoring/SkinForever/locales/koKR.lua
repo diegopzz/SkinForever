@@ -14,7 +14,8 @@ ns.Locales.koKR = {
 	zonesUnresolved = "이 지역들은 이 클라이언트에 없어서 해당 장소가 표시되지 않습니다: %s",
 	noLibrary = "지도 라이브러리(HereBeDragons-Pins)가 로드되지 않았습니다. 애드온을 다시 설치할 때까지 아이콘이 나오지 않습니다.",
 	-- 지난번에 이전 버전으로 플레이한 사람에게 한 번 말합니다. 버전마다 새로 씁니다.
-	updated = "%s(으)로 업데이트됨: 단계가 올바르게 인식되고, 교육관 23명이 모두 목록에 있으며, 야수 70마리의 영역이 더 표시됩니다.",
+	updated = "%s(으)로 업데이트됨: 아이콘이 꺼져 있으면 채팅과 지도 버튼이 알려 주고, 한 번 클릭하면 다시 켜집니다.",
+	switchedOff = "아이콘이 꺼져 있습니다. 지도의 무두질 버튼을 오른쪽 클릭하거나 |cff6ed1ff/skinf|r show를 입력하면 다시 켜집니다.",
 
 	skill = "무두질",
 	level = "레벨",
@@ -76,6 +77,7 @@ ns.Locales.koKR = {
 	button = {
 		click = "클릭: 애드온 설정.",
 		rightClick = "오른쪽 클릭: 지도 아이콘 켜기 또는 끄기.",
+		off = "꺼짐. 오른쪽 클릭: 아이콘 켜기.",
 		controlClick = "Ctrl+클릭: 현재 지역에서 가장 가까운 장소에 표식.",
 		yourSkill = "내 무두질 숙련도: %d",
 		zoneAreas = "%s: 내 범위 %d개 / %d개",
@@ -183,6 +185,9 @@ ns.Locales.koKR = {
 		noSkill = "무두질: 미습득",
 		zones = "지역: %d개 로드, 장소 %d개, 이 클라이언트에서 %d개를 찾지 못함",
 		spots = "이 지도: %d개 / %d개 표시",
+		switches = "지도 아이콘: %s   미니맵 아이콘: %s   대륙·세계 지도의 점: %s",
+		on = "켜짐",
+		off = "꺼짐",
 		libraries = "라이브러리: %s",
 		statusMissing = "로드 안 됨",
 		discoveries = "저장된 발견: %d개",

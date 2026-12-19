@@ -14,7 +14,8 @@ ns.Locales.zhTW = {
 	zonesUnresolved = "這些區域不存在於此用戶端，因此其剝皮區已隱藏：%s",
 	noLibrary = "地圖函式庫（HereBeDragons-Pins）未載入。在重新安裝插件之前，圖示將保持關閉。",
 	-- 只對上次遊玩時使用舊版的角色說一次。每個版本都會重新改寫。
-	updated = "已更新至 %s：階級現在能正確辨識，23 位訓練師全部列出，新增 70 種野獸的區域。",
+	updated = "已更新至 %s：圖示關閉時，聊天欄和地圖按鈕會說明，點一下即可重新開啟。",
+	switchedOff = "圖示已關閉。在地圖上右鍵點擊剝皮按鈕，或輸入 |cff6ed1ff/skinf|r show，即可重新開啟。",
 
 	skill = "剝皮",
 	level = "等級",
@@ -78,6 +79,7 @@ ns.Locales.zhTW = {
 	button = {
 		click = "點擊：開啟插件的設定。",
 		rightClick = "右鍵點擊：開啟或關閉地圖圖示。",
+		off = "已關閉。右鍵點擊：開啟圖示。",
 		controlClick = "Ctrl+點擊：在所在區域最近的剝皮區設置導航點。",
 		yourSkill = "你的剝皮技能：%d",
 		zoneAreas = "%s：你的技能範圍內有 %d / %d 個剝皮區",
@@ -185,6 +187,9 @@ ns.Locales.zhTW = {
 		noSkill = "剝皮：尚未學習",
 		zones = "區域：已載入 %d 個，共 %d 個剝皮區，%d 個在此用戶端上找不到",
 		spots = "目前地圖：顯示 %d / %d 個剝皮區",
+		switches = "地圖圖示：%s   小地圖圖示：%s   大陸與世界地圖上的點：%s",
+		on = "開",
+		off = "關",
 		libraries = "函式庫：%s",
 		statusMissing = "未載入",
 		discoveries = "已儲存的發現紀錄：%d",

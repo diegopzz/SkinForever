@@ -14,7 +14,8 @@ ns.Locales.esMX = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que sus áreas no se muestran: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos quedan apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: los rangos se reconocen bien, están los 23 entrenadores y 70 bestias más tienen sus áreas en el mapa.",
+	updated = "Actualizado a %s: si los iconos están apagados, el chat y el botón del mapa lo dicen, y un clic los enciende.",
+	switchedOff = "Los iconos están apagados. Presiona con el clic derecho en el botón de Desuello del mapa, o escribe |cff6ed1ff/skinf|r show, y vuelven.",
 
 	skill = "Desuello",
 	level = "Nivel",
@@ -77,6 +78,7 @@ ns.Locales.esMX = {
 	button = {
 		click = "Clic: las opciones del addon.",
 		rightClick = "Clic derecho: activa o desactiva los iconos del mapa.",
+		off = "Apagado. Clic derecho: enciende los iconos.",
 		controlClick = "Ctrl+clic: un marcador en el área más cercana de tu zona.",
 		yourSkill = "Tu Desuello: %d",
 		zoneAreas = "%s: %d de %d áreas a tu alcance",
@@ -184,6 +186,9 @@ ns.Locales.esMX = {
 		noSkill = "Desuello: no aprendido",
 		zones = "Zonas: %d cargadas con %d áreas, %d no encontradas en este cliente",
 		spots = "Este mapa: %d de %d áreas visibles",
+		switches = "Iconos del mapa: %s   Iconos del minimapa: %s   Puntos en continentes y mapa mundial: %s",
+		on = "activados",
+		off = "apagados",
 		libraries = "Bibliotecas: %s",
 		statusMissing = "no cargada",
 		discoveries = "Criaturas descubiertas guardadas: %d",

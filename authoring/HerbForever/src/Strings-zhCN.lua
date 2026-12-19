@@ -8,6 +8,9 @@ local command = p.command
 
 L.zonesUnresolved = "这些区域在此客户端上不存在，因此其采集点不会显示：%s"
 L.noLibrary = "地图库（HereBeDragons-Pins）未加载。在重新安装插件之前，图标将保持关闭。"
+-- Said on loading while the icons are switched off: the map is empty then, and
+-- nothing else on it says why.
+L.switchedOff = "图标已关闭。在地图上右键点击插件按钮，或输入 |cff6ed1ff" .. command .. "|r show，即可重新开启。"
 
 L.levelUnknown = "?"
 L.statusMissing = "未加载"
@@ -40,6 +43,7 @@ L.place = "%s (%d, %d)"
 L.button = L.button or {}
 L.button.click = "点击：打开插件的设置。"
 L.button.rightClick = "右键点击：开启或关闭地图图标。"
+L.button.off = "已关闭。右键点击：开启图标。"
 L.button.controlClick = "Ctrl+点击：在所在区域最近的采集点设置路径点。"
 L.button.zoneAreas = "%s：你的技能范围内有 %d / %d 个采集点"
 
@@ -115,6 +119,9 @@ L.status.version = "版本 %s，客户端语言 %s"
 L.status.skill = "你的%s技能：%d"
 L.status.zones = "区域：已加载 %d 个，共 %d 个采集点，%d 个在此客户端上找不到"
 L.status.spots = "当前地图：显示 %d / %d 个采集点"
+L.status.switches = "地图图标：%s   小地图图标：%s   大陆与世界地图上的点：%s"
+L.status.on = "开"
+L.status.off = "关"
 L.status.libraries = "库：%s"
 L.status.discoveries = "已保存的发现记录：%d"
 L.status.errors = "错误记录：%d 条。输入 " .. command .. " errors 可查看。"

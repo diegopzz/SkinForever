@@ -9,6 +9,9 @@ local command = p.command
 
 L.zonesUnresolved = "Queste zone non esistono su questo client, quindi i loro nodi non sono mostrati: %s"
 L.noLibrary = "La libreria delle mappe (HereBeDragons-Pins) non è stata caricata. Le icone restano spente finché non reinstalli l'addon."
+-- Said on loading while the icons are switched off: the map is empty then, and
+-- nothing else on it says why.
+L.switchedOff = "Le icone sono spente. Clic destro sul pulsante dell'addon sulla mappa, oppure digita |cff6ed1ff" .. command .. "|r show, e tornano."
 
 L.levelUnknown = "?"
 L.statusMissing = "non caricato"
@@ -41,6 +44,7 @@ L.place = "%s (%d, %d)"
 L.button = L.button or {}
 L.button.click = "Clic: le opzioni dell'addon."
 L.button.rightClick = "Clic destro: attiva o disattiva le icone della mappa."
+L.button.off = "Spente. Clic destro: accende le icone."
 L.button.controlClick = "Ctrl+clic: un segnalino sul nodo più vicino della tua zona."
 L.button.zoneAreas = "%s: %d nodi su %d alla tua portata"
 
@@ -116,6 +120,9 @@ L.status.version = "Versione %s, lingua del client %s"
 L.status.skill = "La tua abilità in %s: %d"
 L.status.zones = "Zone: %d caricate con %d nodi, %d non trovate su questo client"
 L.status.spots = "Questa mappa: %d nodi su %d mostrati"
+L.status.switches = "Icone della mappa: %s   Icone della minimappa: %s   Punti su continenti e mappa del mondo: %s"
+L.status.on = "accese"
+L.status.off = "spente"
 L.status.libraries = "Librerie: %s"
 L.status.discoveries = "Nodi scoperti salvati: %d"
 L.status.errors = "Errori registrati: %d. " .. command .. " errors li mostra."

@@ -9,6 +9,9 @@ local command = p.command
 
 L.zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs nœuds ne sont donc pas montrés : %s"
 L.noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon."
+-- Said on loading while the icons are switched off: the map is empty then, and
+-- nothing else on it says why.
+L.switchedOff = "Les icônes sont éteintes. Clic droit sur le bouton de l'addon sur la carte, ou tapez |cff6ed1ff" .. command .. "|r show, et elles reviennent."
 
 L.levelUnknown = "?"
 L.statusMissing = "non chargé"
@@ -41,6 +44,7 @@ L.place = "%s (%d, %d)"
 L.button = L.button or {}
 L.button.click = "Clic : les options de l'addon."
 L.button.rightClick = "Clic droit : allume ou éteint les icônes de la carte."
+L.button.off = "Éteintes. Clic droit : les icônes allumées."
 L.button.controlClick = "Ctrl+clic : un marqueur sur le nœud le plus proche de votre zone."
 L.button.zoneAreas = "%s : %d nœuds sur %d à votre portée"
 
@@ -116,6 +120,9 @@ L.status.version = "Version %s, langue du client %s"
 L.status.skill = "Votre compétence en %s : %d"
 L.status.zones = "Zones : %d chargées avec %d nœuds, %d introuvables sur ce client"
 L.status.spots = "Cette carte : %d nœuds sur %d montrés"
+L.status.switches = "Icônes de la carte : %s   Icônes de la minicarte : %s   Points sur les continents et la carte du monde : %s"
+L.status.on = "allumées"
+L.status.off = "éteintes"
 L.status.libraries = "Bibliothèques : %s"
 L.status.discoveries = "Nœuds découverts enregistrés : %d"
 L.status.errors = "Erreurs enregistrées : %d. " .. command .. " errors les montre."

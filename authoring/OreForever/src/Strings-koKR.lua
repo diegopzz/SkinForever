@@ -8,6 +8,9 @@ local command = p.command
 
 L.zonesUnresolved = "이 지역들은 이 클라이언트에 없어서 해당 채집 장소가 표시되지 않습니다: %s"
 L.noLibrary = "지도 라이브러리(HereBeDragons-Pins)가 로드되지 않았습니다. 애드온을 다시 설치할 때까지 아이콘이 나오지 않습니다."
+-- Said on loading while the icons are switched off: the map is empty then, and
+-- nothing else on it says why.
+L.switchedOff = "아이콘이 꺼져 있습니다. 지도의 애드온 버튼을 오른쪽 클릭하거나 |cff6ed1ff" .. command .. "|r show를 입력하면 다시 켜집니다."
 
 L.levelUnknown = "?"
 L.statusMissing = "로드 안 됨"
@@ -40,6 +43,7 @@ L.place = "%s (%d, %d)"
 L.button = L.button or {}
 L.button.click = "클릭: 애드온 설정."
 L.button.rightClick = "오른쪽 클릭: 지도 아이콘 켜기 또는 끄기."
+L.button.off = "꺼짐. 오른쪽 클릭: 아이콘 켜기."
 L.button.controlClick = "Ctrl+클릭: 현재 지역에서 가장 가까운 채집 장소에 표식."
 L.button.zoneAreas = "%s: 내 범위 %d개 / %d개"
 
@@ -115,6 +119,9 @@ L.status.version = "버전 %s, 클라이언트 언어 %s"
 L.status.skill = "내 %s 숙련도: %d"
 L.status.zones = "지역: %d개 로드, 채집 장소 %d개, 이 클라이언트에서 %d개를 찾지 못함"
 L.status.spots = "이 지도: 채집 장소 %d개 / %d개 표시"
+L.status.switches = "지도 아이콘: %s   미니맵 아이콘: %s   대륙·세계 지도의 점: %s"
+L.status.on = "켜짐"
+L.status.off = "꺼짐"
 L.status.libraries = "라이브러리: %s"
 L.status.discoveries = "저장된 발견: %d개"
 L.status.errors = "기록된 오류: %d개. " .. command .. " errors로 확인합니다."

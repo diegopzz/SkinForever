@@ -14,7 +14,8 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s: the ranks are read right, all 23 trainers are listed, and 70 more beasts have their areas on the map.",
+	updated = "Updated to %s: when the icons are switched off, the chat and the map button say so, and one click switches them back on.",
+	switchedOff = "The icons are switched off. Right-click the skinning button on the map, or type |cff6ed1ff/skinf|r show, and they are back.",
 
 	skill = "Skinning",
 	level = "Level",
@@ -77,6 +78,7 @@ ns.Locales.enUS = {
 	button = {
 		click = "Click: the add-on's settings.",
 		rightClick = "Right-click: map icons on or off.",
+		off = "Switched off. Right-click: the icons on.",
 		controlClick = "Ctrl-click: a waypoint to the nearest area in your zone.",
 		yourSkill = "Your Skinning: %d",
 		zoneAreas = "%s: %d of %d areas within your skill",
@@ -184,6 +186,9 @@ ns.Locales.enUS = {
 		noSkill = "Skinning: not learned",
 		zones = "Zones: %d loaded with %d areas, %d not found on this client",
 		spots = "This map: %d of %d areas shown",
+		switches = "Icons on the map: %s   Icons on the minimap: %s   Dots on continent and world maps: %s",
+		on = "on",
+		off = "off",
 		libraries = "Libraries: %s",
 		statusMissing = "not loaded",
 		discoveries = "Discoveries saved: %d",

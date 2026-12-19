@@ -9,6 +9,9 @@ local command = p.command
 
 L.zonesUnresolved = "These zones are not on this client, so their patches are hidden: %s"
 L.noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed."
+-- Said on loading while the icons are switched off: the map is empty then, and
+-- nothing else on it says why.
+L.switchedOff = "The icons are switched off. Right-click the add-on's button on the map, or type |cff6ed1ff" .. command .. "|r show, and they are back."
 
 L.levelUnknown = "?"
 L.statusMissing = "not loaded"
@@ -41,6 +44,7 @@ L.place = "%s (%d, %d)"
 L.button = L.button or {}
 L.button.click = "Click: the add-on's settings."
 L.button.rightClick = "Right-click: map icons on or off."
+L.button.off = "Switched off. Right-click: the icons on."
 L.button.controlClick = "Ctrl-click: a waypoint to the nearest patch in your zone."
 L.button.zoneAreas = "%s: %d of %d patches within your skill"
 
@@ -116,6 +120,9 @@ L.status.version = "Version %s, client locale %s"
 L.status.skill = "Your %s skill: %d"
 L.status.zones = "Zones: %d loaded with %d patches, %d not found on this client"
 L.status.spots = "This map: %d of %d patches shown"
+L.status.switches = "Icons on the map: %s   Icons on the minimap: %s   Dots on continent and world maps: %s"
+L.status.on = "on"
+L.status.off = "off"
 L.status.libraries = "Libraries: %s"
 L.status.discoveries = "Discoveries saved: %d"
 L.status.errors = "Errors on record: %d. " .. command .. " errors reads them."

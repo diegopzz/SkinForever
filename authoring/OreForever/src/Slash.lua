@@ -23,11 +23,16 @@ local function SetFilter(filter)
 	ns.Print(filter == "within" and L.chat.filterWithin or L.chat.filterAll)
 end
 
--- Switches the map icons on or off, and says which.
+-- Switches the map icons on or off, and says which. Switched on, the add-on is switched on with
+-- them: with everything off, the button would say "on" and the map would stay empty.
 function ns.ToggleMapIcons()
-	ns.db.mapIcons = not ns.db.mapIcons
+	local show = not (ns.db.enabled and ns.db.mapIcons)
+	ns.db.mapIcons = show
+	if show then
+		ns.db.enabled = true
+	end
 	ns.ApplySettings()
-	ns.Print(ns.db.mapIcons and L.chat.mapShown or L.chat.mapHidden)
+	ns.Print(show and L.chat.mapShown or L.chat.mapHidden)
 end
 
 local FIND_SHOWN = 8
@@ -269,6 +274,10 @@ local function ClearErrors()
 	ns.Print(L.chat.errorsCleared)
 end
 
+local function OnOff(on)
+	return on and L.status.on or L.status.off
+end
+
 -- Prints what the add-on loaded, for when something looks wrong in game.
 local function Status()
 	ns.Print(L.status.version:format(ns.version, ns.Locale))
@@ -292,6 +301,8 @@ local function Status()
 		end
 	end
 	ns.Print(L.status.spots:format(shown, total))
+	-- The switches, each said to be on or off: an empty map is most often one of them.
+	ns.Print(L.status.switches:format(OnOff(ns.db.enabled and ns.db.mapIcons), OnOff(ns.db.minimap), OnOff(ns.db.zoomedOut)))
 	local loaded = {}
 	for _, name in ipairs(LIBRARIES) do
 		local library, minor
@@ -334,11 +345,13 @@ SlashCmdList[ADDON:upper()] = ns.Guard("command", function(message)
 			Help()
 		end
 	elseif name == "show" or name == "mostrar" then
-		ns.db.enabled = true
+		-- The map's switch with it, as the settings page sets both: "shown" over an empty map
+		-- would say what is not so.
+		ns.db.enabled, ns.db.mapIcons = true, true
 		ns.ApplySettings()
 		ns.Print(L.chat.shown)
 	elseif name == "hide" or name == "ocultar" then
-		ns.db.enabled = false
+		ns.db.enabled, ns.db.mapIcons = false, false
 		ns.ApplySettings()
 		ns.Print(L.chat.hidden)
 	elseif name == "map" or name == "mapa" then

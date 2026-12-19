@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.10.0.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.10.1.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -78,8 +78,8 @@ command. English and Spanish words both work, on a client in any language.
 
 | Command | Effect |
 |---|---|
-| `/skinf show` · `/skinf mostrar` | turn the icons on |
-| `/skinf hide` · `/skinf ocultar` | turn the icons off |
+| `/skinf show` · `/skinf mostrar` | turn the icons on, on the map and everywhere |
+| `/skinf hide` · `/skinf ocultar` | turn them all off |
 | `/skinf filter skinnable` · `/skinf filtro disponibles` | show only what you can skin (default) |
 | `/skinf filter all` · `/skinf filtro todos` | show every creature |
 | `/skinf route skill` · `/skinf ruta nivel` | route for raising your skill |
@@ -89,10 +89,10 @@ command. English and Spanish words both work, on a client in any language.
 | `/skinf minimap` · `/skinf minimapa` | toggle minimap icons |
 | `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone |
 | `/skinf discover` · `/skinf descubrir` | save the targeted beast by hand |
-| `/skinf status` · `/skinf estado` | what loaded, your skill, library versions, errors on record |
+| `/skinf status` · `/skinf estado` | what loaded, your skill, each switch on or off, library versions, errors on record |
 | `/skinf errors` · `/skinf errores` | the error log; with `clear` (Spanish `borrar`) it is emptied |
 | `/skinf help` · `/skinf ayuda` | list the commands |
-| `/skinf map` · `/skinf mapa` | switch the world map icons on or off |
+| `/skinf map` · `/skinf mapa` | switch the world map icons off, or on with the add-on |
 | `/skinf where rugged` · `/skinf donde basto` | where skins give a leather or an item |
 | `/skinf where boar` · `/skinf donde jabalí` | where a beast lives |
 | `/skinf where Durotar` | a zone's areas, and how many are within your skill |
@@ -120,6 +120,13 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
 each skin gives, where a leather comes from, where a beast lives, and where to learn the next rank.
 In every language of the game.
+
+### 2.10.1
+
+- Fixed: with the icons switched off in the add-on's settings, nothing said so and the map
+  stayed empty. Now one line in chat says so as the add-on loads, the button on the map is
+  dimmed and says so under the mouse, and one right click brings the icons back.
+- `/skinf status` lists each switch, on or off.
 
 ### 2.10.0
 

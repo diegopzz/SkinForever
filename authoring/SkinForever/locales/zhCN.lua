@@ -14,7 +14,8 @@ ns.Locales.zhCN = {
 	zonesUnresolved = "这些区域不存在于此客户端，因此其剥皮区已隐藏：%s",
 	noLibrary = "地图库（HereBeDragons-Pins）未加载。在重新安装插件之前，图标将保持关闭。",
 	-- 只对上次游玩时使用旧版本的角色说一次。每个版本都会重新改写。
-	updated = "已更新至 %s：等级现在能正确识别，23 位训练师全部列出，新增 70 种野兽的区域。",
+	updated = "已更新至 %s：图标关闭时，聊天栏和地图按钮会说明，点一下即可重新开启。",
+	switchedOff = "图标已关闭。在地图上右键点击剥皮按钮，或输入 |cff6ed1ff/skinf|r show，即可重新开启。",
 
 	skill = "剥皮",
 	level = "等级",
@@ -78,6 +79,7 @@ ns.Locales.zhCN = {
 	button = {
 		click = "点击：打开插件的设置。",
 		rightClick = "右键点击：开启或关闭地图图标。",
+		off = "已关闭。右键点击：开启图标。",
 		controlClick = "Ctrl+点击：在所在区域最近的剥皮区设置路径点。",
 		yourSkill = "你的剥皮技能：%d",
 		zoneAreas = "%s：你的技能范围内有 %d / %d 个剥皮区",
@@ -185,6 +187,9 @@ ns.Locales.zhCN = {
 		noSkill = "剥皮：尚未学习",
 		zones = "区域：已加载 %d 个，共 %d 个剥皮区，%d 个在此客户端上找不到",
 		spots = "当前地图：显示 %d / %d 个剥皮区",
+		switches = "地图图标：%s   小地图图标：%s   大陆与世界地图上的点：%s",
+		on = "开",
+		off = "关",
 		libraries = "库：%s",
 		statusMissing = "未加载",
 		discoveries = "已保存的发现记录：%d",

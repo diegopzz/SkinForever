@@ -8,6 +8,9 @@ local command = p.command
 
 L.zonesUnresolved = "這些區域在此用戶端上不存在，因此其採集點不會顯示：%s"
 L.noLibrary = "地圖函式庫（HereBeDragons-Pins）未載入。在重新安裝插件之前，圖示將保持關閉。"
+-- Said on loading while the icons are switched off: the map is empty then, and
+-- nothing else on it says why.
+L.switchedOff = "圖示已關閉。在地圖上右鍵點擊插件按鈕，或輸入 |cff6ed1ff" .. command .. "|r show，即可重新開啟。"
 
 L.levelUnknown = "?"
 L.statusMissing = "未載入"
@@ -40,6 +43,7 @@ L.place = "%s (%d, %d)"
 L.button = L.button or {}
 L.button.click = "點擊：開啟插件的設定。"
 L.button.rightClick = "右鍵點擊：開啟或關閉地圖圖示。"
+L.button.off = "已關閉。右鍵點擊：開啟圖示。"
 L.button.controlClick = "Ctrl+點擊：在所在區域最近的採集點設置導航點。"
 L.button.zoneAreas = "%s：你的技能範圍內有 %d / %d 個採集點"
 
@@ -115,6 +119,9 @@ L.status.version = "版本 %s，用戶端語言 %s"
 L.status.skill = "你的%s技能：%d"
 L.status.zones = "區域：已載入 %d 個，共 %d 個採集點，%d 個在此用戶端上找不到"
 L.status.spots = "目前地圖：顯示 %d / %d 個採集點"
+L.status.switches = "地圖圖示：%s   小地圖圖示：%s   大陸與世界地圖上的點：%s"
+L.status.on = "開"
+L.status.off = "關"
 L.status.libraries = "函式庫：%s"
 L.status.discoveries = "已儲存的發現紀錄：%d"
 L.status.errors = "錯誤紀錄：%d 筆。輸入 " .. command .. " errors 可查看。"

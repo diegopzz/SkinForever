@@ -120,8 +120,43 @@ TEST("the commands work in the language, and say what they did in it", function(
 	EQUAL(said(), SAY_PREFIX .. L.chat.minimapOn, "and back")
 	WOW_STUB.Slash("hide")
 	EQUAL(said(), SAY_PREFIX .. L.chat.hidden, "hide")
+	EQUAL(ns.db.mapIcons, false, "and the map's switch with it")
 	WOW_STUB.Slash("show")
 	EQUAL(said(), SAY_PREFIX .. L.chat.shown, "show")
+	CHECK(ns.db.enabled and ns.db.mapIcons, "both on: an empty map under the word shown would say what is not so")
+	WOW_STUB.Slash("map")
+	EQUAL(ns.db.mapIcons, false, "the map alone off")
+	WOW_STUB.Slash("ocultar")
+	WOW_STUB.Slash("map")
+	CHECK(ns.db.enabled and ns.db.mapIcons, "and with everything off, the map's word switches the add-on on too")
+	CHECK(said():find(L.chat.mapShown, 1, true), "saying so in the language")
+	WorldMapFrame:Show()
+	WorldMapFrame:SetMapID(ns.zoneIDs[1])
+	WOW_STUB.Run(ns.mapButton, "OnEnter")
+	local off = false
+	for _, line in ipairs(GameTooltip.lines) do
+		off = off or line[1] == L.button.off
+	end
+	CHECK(not off, "lit, the button says not that it is off")
+	WOW_STUB.Slash("hide")
+	WOW_STUB.Run(ns.mapButton, "OnEnter")
+	off = false
+	for _, line in ipairs(GameTooltip.lines) do
+		off = off or line[1] == L.button.off
+	end
+	CHECK(off, "and dimmed, it does, in the language")
+	EQUAL(ns.mapButton:GetAlpha(), 0.5, "dimmed")
+	CHECK(not (L.button.off == english.button.off and LOCALE ~= "enUS"), "in words of its own")
+	WOW_STUB.Slash("show")
+	local before = #WOW_STUB.chat
+	WOW_STUB.Slash("status")
+	local switches = nil
+	for index = before + 1, #WOW_STUB.chat do
+		if WOW_STUB.chat[index] == SAY_PREFIX .. L.status.switches:format(L.status.on, L.status.on, L.status.on) then
+			switches = true
+		end
+	end
+	CHECK(switches, "and the status lists the switches, each on or off in the language")
 	WorldMapFrame:Show()
 	WorldMapFrame:SetMapID(ns.zoneIDs[1])
 	WOW_STUB.Tick(0.5, 3)
@@ -246,7 +281,7 @@ TEST("every line the add-on can say in chat fits in a line of chat", function()
 			CHECK(#line < 255, path .. " is under 255 bytes with names in it, not " .. #line)
 		end
 	end
-	for _, key in ipairs({ "firstRun", "zonesUnresolved", "noLibrary", "waypointSet", "waypointUnavailable",
+	for _, key in ipairs({ "firstRun", "switchedOff", "zonesUnresolved", "noLibrary", "waypointSet", "waypointUnavailable",
 		"discovered", "discoverNothing", "discoverKnown", "noSpot", "share", "sharePlain", "routeNone", "unknownCommand" }) do
 		fits(L[key], key)
 	end
@@ -255,8 +290,14 @@ TEST("every line the add-on can say in chat fits in a line of chat", function()
 	fits(L.updated:format(ns.version), "updated")
 	for _, group in ipairs({ "find", "chat", "zone", "status" }) do
 		for key, text in pairs(L[group]) do
-			fits(text, group .. "." .. key)
+			-- The line of the switches carries only "on" and "off", not names.
+			if not (group == "status" and key == "switches") then
+				fits(text, group .. "." .. key)
+			end
 		end
 	end
+	fits((L.status.switches:gsub("%%s", L.status.off)), "status.switches with its words")
+	-- The command stands in the line in its colour, so its word is looked for after it.
+	CHECK(L.switchedOff:find(L.profession.command, 1, true) and L.switchedOff:find(" show", 1, true), "the line said while the icons are off names the command, in every language")
 	fits(L.status.libraries:gsub("%%s", "LibStub r4, HereBeDragons-2.0 r35, HereBeDragons-Pins-2.0 r17"), "status.libraries with its names")
 end)

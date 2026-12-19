@@ -1,5 +1,22 @@
 # Changes
 
+## 2.10.1
+
+### Fixed
+
+- The icons could be switched off in the add-on's own settings, and nothing said so: the chat
+  said the add-on was ready, the button on the map looked the same, and the map stayed empty. A
+  right click on that button now switches the add-on on with the icons, where before it said
+  "on" over a map that stayed empty, and `/skinf show` switches the map's icons on with the
+  rest, where before it said the same over that empty map.
+
+### Added
+
+- While the icons are switched off, one line in chat says so as the add-on loads, and how to
+  switch them back on; the button on the map is dimmed, and under the mouse it says it is off.
+- `/skinf status` lists each switch, on or off: the icons on the map, the icons on the minimap,
+  and the dots on the continent and world maps.
+
 ## 2.10.0
 
 ### Added

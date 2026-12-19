@@ -9,6 +9,9 @@ local command = p.command
 
 L.zonesUnresolved = "Этих зон нет в этом клиенте, их места не показываются: %s"
 L.noLibrary = "Библиотека карт (HereBeDragons-Pins) не загрузилась. Значки не появятся, пока вы не переустановите аддон."
+-- Said on loading while the icons are switched off: the map is empty then, and
+-- nothing else on it says why.
+L.switchedOff = "Значки выключены. Щелкните правой кнопкой по кнопке аддона на карте или введите |cff6ed1ff" .. command .. "|r show, и они вернутся."
 
 L.levelUnknown = "?"
 L.statusMissing = "не загружено"
@@ -41,6 +44,7 @@ L.place = "%s (%d, %d)"
 L.button = L.button or {}
 L.button.click = "Щелчок: настройки аддона."
 L.button.rightClick = "ПКМ: включить или выключить значки карты."
+L.button.off = "Выключены. ПКМ: включить значки."
 L.button.controlClick = "Ctrl+щелчок: метка на ближайшее место вашей зоны."
 L.button.zoneAreas = "%s: в пределах ваших навыков %d из %d мест"
 
@@ -116,6 +120,9 @@ L.status.version = "Версия %s, язык клиента %s"
 L.status.skill = "%s: ваш навык %d"
 L.status.zones = "Зон: %d, мест в них: %d, не найдено на этом клиенте: %d"
 L.status.spots = "На этой карте показано %d из %d мест"
+L.status.switches = "Значки на карте: %s   Значки на мини-карте: %s   Точки на картах континентов и мира: %s"
+L.status.on = "включены"
+L.status.off = "выключены"
 L.status.libraries = "Библиотеки: %s"
 L.status.discoveries = "Сохраненных находок: %d"
 L.status.errors = "Записано ошибок: %d. " .. command .. " errors их покажет."

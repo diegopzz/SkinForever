@@ -14,7 +14,8 @@ ns.Locales.ptBR = {
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s: os níveis agora são reconhecidos, todos os 23 instrutores estão na lista e mais 70 criaturas têm suas áreas no mapa.",
+	updated = "Atualizado para %s: com os ícones desligados, o chat e o botão do mapa avisam, e um clique os liga de novo.",
+	switchedOff = "Os ícones estão desligados. Clique com o direito no botão de Esfolamento do mapa, ou digite |cff6ed1ff/skinf|r show, e eles voltam.",
 
 	skill = "Esfolamento",
 	level = "Nível",
@@ -77,6 +78,7 @@ ns.Locales.ptBR = {
 	button = {
 		click = "Clique: as opções do addon.",
 		rightClick = "Clique direito: liga ou desliga os ícones do mapa.",
+		off = "Desligado. Clique direito: liga os ícones.",
 		controlClick = "Ctrl+clique: um marcador na área mais próxima da sua zona.",
 		yourSkill = "Seu Esfolamento: %d",
 		zoneAreas = "%s: %d de %d áreas ao seu alcance",
@@ -184,6 +186,9 @@ ns.Locales.ptBR = {
 		noSkill = "Esfolamento: não aprendido",
 		zones = "Zonas: %d carregadas com %d áreas, %d não encontradas neste cliente",
 		spots = "Este mapa: %d de %d áreas visíveis",
+		switches = "Ícones do mapa: %s   Ícones do minimapa: %s   Pontos nos continentes e no mapa-múndi: %s",
+		on = "ligados",
+		off = "desligados",
 		libraries = "Bibliotecas: %s",
 		statusMissing = "não carregado",
 		discoveries = "Criaturas descobertas guardadas: %d",

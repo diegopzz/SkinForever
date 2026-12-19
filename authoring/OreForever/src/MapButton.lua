@@ -1,7 +1,8 @@
 -- The add-on's button among the round buttons on the map's left edge. A left click opens the
--- add-on's page in the game's options; a right click switches the map icons off and on; Control
--- with a left click points the waypoint at the nearest patch of the zone. The settings live in
--- that page and nowhere else: nothing more is drawn on the map for them.
+-- add-on's page in the game's options; a right click switches the map icons off and on, and
+-- switches the add-on on with them where it was off; Control with a left click points the waypoint
+-- at the nearest patch of the zone. While the icons are off the button is dimmed. The settings live
+-- in that page and nowhere else: nothing more is drawn on the map for them.
 local ADDON, ns = ...
 
 local L = ns.L
@@ -133,7 +134,11 @@ function ns.CreateMapButton()
 			GameTooltip:AddLine(line, 0.82, 0.82, 0.82)
 		end
 		GameTooltip:AddLine(L.button.click, 1, 1, 1, true)
-		GameTooltip:AddLine(L.button.rightClick, 0.82, 0.82, 0.82, true)
+		if ns.db.enabled and ns.db.mapIcons then
+			GameTooltip:AddLine(L.button.rightClick, 0.82, 0.82, 0.82, true)
+		else
+			GameTooltip:AddLine(L.button.off, 1, 0.82, 0.4, true)
+		end
 		GameTooltip:AddLine(L.button.controlClick, 0.82, 0.82, 0.82, true)
 		GameTooltip:Show()
 	end)
@@ -144,7 +149,18 @@ function ns.CreateMapButton()
 	end)
 
 	ns.mapButton = button
+	ns.RefreshMapButton()
 end
+
+-- The button is dimmed while the icons are switched off: the map then shows nothing else of the
+-- add-on, and a dimmed button says they are off, not missing.
+function ns.RefreshMapButton()
+	if ns.mapButton then
+		ns.mapButton:SetAlpha(ns.db.enabled and ns.db.mapIcons and 1 or 0.5)
+	end
+end
+
+ns.OnMessage("SpotsChanged", ns.RefreshMapButton)
 
 ns.OnMessage("ViewedMapChanged", function()
 	-- A button that stands alone looks each time the map changes for one to stand under.

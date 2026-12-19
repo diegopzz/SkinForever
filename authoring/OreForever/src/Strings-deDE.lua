@@ -9,6 +9,9 @@ local command = p.command
 
 L.zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Fundorte sind daher verborgen: %s"
 L.noLibrary = "Die Kartenbibliothek (HereBeDragons-Pins) wurde nicht geladen. Die Symbole bleiben aus, bis das AddOn neu installiert wird."
+-- Said on loading while the icons are switched off: the map is empty then, and
+-- nothing else on it says why.
+L.switchedOff = "Die Symbole sind ausgeschaltet. Rechtsklick auf die Schaltfläche des AddOns auf der Karte oder |cff6ed1ff" .. command .. "|r show eingeben, und sie sind wieder da."
 
 L.levelUnknown = "?"
 L.statusMissing = "nicht geladen"
@@ -41,6 +44,7 @@ L.place = "%s (%d, %d)"
 L.button = L.button or {}
 L.button.click = "Klick: die Optionen des AddOns."
 L.button.rightClick = "Rechtsklick: Kartensymbole ein oder aus."
+L.button.off = "Ausgeschaltet. Rechtsklick: die Symbole an."
 L.button.controlClick = "Strg-Klick: ein Wegpunkt zum nächsten Fundort Eurer Zone."
 L.button.zoneAreas = "%s: %d von %d Fundorten innerhalb Eurer Fertigkeit"
 
@@ -116,6 +120,9 @@ L.status.version = "Version %s, Client-Sprache %s"
 L.status.skill = "Eure %s-Fertigkeit: %d"
 L.status.zones = "Zonen: %d geladen mit %d Fundorten, %d auf diesem Client nicht gefunden"
 L.status.spots = "Diese Karte: %d von %d Fundorten gezeigt"
+L.status.switches = "Kartensymbole: %s   Minimapsymbole: %s   Punkte auf Kontinent- und Weltkarte: %s"
+L.status.on = "an"
+L.status.off = "aus"
 L.status.libraries = "Bibliotheken: %s"
 L.status.discoveries = "Gespeicherte Entdeckungen: %d"
 L.status.errors = "Aufgezeichnete Fehler: %d. " .. command .. " errors liest sie."
