@@ -10,8 +10,9 @@ with what a skin of each creature gives, and the creatures of the original's lis
 has no skin of on record are left out. With the fifth as well, what can be skinned in WoW Forever
 is Wowhead's own list of it: the creatures on that list that nothing else added are added too. With
 the sixth as well, the creatures whose pages of Wowhead's database for WoW Forever are saved there,
-one file to a creature, get the spawn points those pages show in the zones nothing else had them in:
-the zones new in Forever.
+one file to a creature, get the spawn points those pages show in the zones nothing else had them in
+(the zones new in Forever), and, in a zone they were already in, the page's points that lie beyond
+an area's reach of every point there.
 
 <wago-dir> holds UiMapAssignment.csv and AreaTable.<locale>.csv exported from wago.tools for
 <client-build> (for example 1.60.1.70205).
@@ -58,8 +59,8 @@ SOURCES_TEXT = chr(10).join((
 )) + chr(10)
 # Said with the lines above when the pages of Wowhead's database for WoW Forever were read too.
 PAGES_TEXT = chr(10).join((
-    '-- Spawn points of the creatures in the zones new in Forever: the pages of those creatures in',
-    '-- Wowhead' + chr(39) + 's database for WoW Forever.',
+    '-- Spawn points of the creatures whose pages were read in Wowhead' + chr(39) + 's database for WoW Forever:',
+    '-- in the zones new in Forever, and in the others where no point of theirs stood.',
 )) + chr(10)
 
 
@@ -229,9 +230,9 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
             print("from Wowhead's list of the skinnable in WoW Forever: %d more creatures, %d of them placed on the map" % (
                 len(report['listed']), sum(1 for cid in report['listed'] if cid in report['shown'])))
         print('spawn points refreshed from pfQuest: %d groups grew by %d points' % report['refreshed'])
-        if report.get('fromPages'):
-            print("spawn points from the pages of %d creatures in Wowhead's database for WoW Forever: %d groups"
-                  % (len(extra['pages']), report['fromPages']))
+        if extra['pages']:
+            print("spawn points from the pages of %d creatures in Wowhead's database for WoW Forever: %d groups, and %d points where the other sources have none"
+                  % (len(extra['pages']), report['fromPages'], report['beyondPages']))
         print('what a skin gives: %d creatures, %d items' % (len(report['skins']), len(report['items'])))
         families = collections.Counter(family or 'no family' for _, _, family, _ in report['unskinnable'])
         if families:

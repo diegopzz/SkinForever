@@ -239,7 +239,7 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
     joined, refreshed, listed = {}, (0, 0), {}
     dropped, bands, unskinnable = {}, {}, []
     skins, items, leather = {}, {}, {}
-    from_pages = 0
+    from_pages, beyond_pages = 0, 0
     if extra:
         areas, parents = area_tables(extra['wago'])
         zone_names = zone_name_map(zone_maps)
@@ -258,8 +258,9 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
         joiner_dropped, bands = clean_joiners(points, creatures, set(joined))
         dropped.update(joiner_dropped)
         # Last, where Wowhead's own pages for WoW Forever place the creatures whose pages were read:
-        # in the zones no other source has a point of theirs, the zones new in Forever among them.
-        from_pages = add_wowhead_points(points, extra.get('pages'))
+        # in the zones no other source has a point of theirs, the zones new in Forever among them,
+        # and in the zones they were in, where none of their points stands.
+        from_pages, beyond_pages = add_wowhead_points(points, extra.get('pages'))
         spanish = loc.setdefault('beasts', {})
         for creature_id, name in extra['pfLoc'].items():
             if creature_id in creatures and creature_id not in spanish:
@@ -289,7 +290,7 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
         'creatures': creatures, 'spots': spots_by_zone, 'dropped': dropped, 'bands': bands,
         'loc': loc, 'zoneMaps': zone_maps, 'shown': shown, 'points': kept_points,
         'joined': sorted(joined), 'listed': sorted(listed), 'refreshed': refreshed,
-        'fromPages': from_pages,
+        'fromPages': from_pages, 'beyondPages': beyond_pages,
         'unskinnable': unskinnable,
         'skins': skins, 'items': items, 'leatherItems': leather,
     }
@@ -531,20 +532,28 @@ def wowhead_points(folder, zone_maps):
     return out
 
 
-def add_wowhead_points(points, pages):
-    """Gives the creatures whose Wowhead pages were read their spawn points, where nothing has
-    placed them in that zone yet; a zone they were already in keeps the points it had. Returns how
-    many groups were added."""
-    added = 0
+def add_wowhead_points(points, pages, radius=CLUSTER_RADIUS):
+    """Gives the creatures whose Wowhead pages were read their spawn points. In a zone nothing has
+    placed them in yet, the page's points stand. In a zone they were already in, the points there
+    are kept, and the page's points that lie beyond `radius` of every one of them are added: a
+    place the other sources do not have. Returns how many groups were added, and how many points
+    were added to groups there already."""
+    added, extended = 0, 0
     for creature_id, coords in sorted((pages or {}).items()):
         by_zone = collections.defaultdict(list)
         for zone, x, y in coords:
             by_zone[zone].append((x, y))
         for zone, fresh in by_zone.items():
-            if (zone, creature_id) not in points:
-                points[(zone, creature_id)] = fresh
+            key = (zone, creature_id)
+            if key not in points:
+                points[key] = fresh
                 added += 1
-    return added
+                continue
+            beyond = [(x, y) for x, y in fresh if all((x - hx) ** 2 + (y - hy) ** 2 > radius * radius for hx, hy in points[key])]
+            if beyond:
+                points[key] = list(points[key]) + beyond
+                extended += len(beyond)
+    return added, extended
 
 
 def skin_tables(creatures, beasts, items):

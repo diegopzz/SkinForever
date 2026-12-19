@@ -8,16 +8,16 @@ Where every node stands, the skill it takes and what gathering it gives are WoW:
 as Wowhead's database for it keeps them from players' counts: the pages of its objects, each
 saved to a file of its own out of this repository's way. One herb is several of the game's
 objects (Peacebloom is one in the starting zones and another in The Barrens), so a node's spawns
-are every object's, not only those of the object with the most. Where the page of one load shows
-a point another did not, the table the GatherLite add-on ships (MIT), made from the same pages,
-adds it: a point both have is one spawn, not two. What the client's tables say of the maps
-(wago.tools, exported for the build) places each spawn on a map and names the zones in every
-language. Where the page of a node has not been read yet, the node's spawns are pfQuest's and
-what it gives is the classic server database's (cMaNGOS classic-db, GPL-3.0), as Skinning
-Forever's data is; the report names each. A node whose page asks for the profession and shows
-where it stands is written even where nothing is on record yet of what gathering gives: the add-on
-says so. The trainers and the ranks they teach are read from the classic database, the trainer
-names in seven languages from pfQuest.
+are every object's, not only those of the object with the most. The table the GatherLite add-on
+ships (MIT), made from Wowhead's pages as well, holds points a page read here did not show: each
+is added where no point of the kind stands within SAME_PLACE, for a point both have is one spawn,
+not two. What the client's tables say of the maps (wago.tools, exported for the build) places each
+spawn on a map and names the zones in every language. Where the page of a node has not been read
+yet, the node's spawns are pfQuest's and what it gives is the classic server database's (cMaNGOS
+classic-db, GPL-3.0), as Skinning Forever's data is; the report names each. A node whose page asks
+for the profession and shows where it stands is written even where nothing is on record yet of
+what gathering gives: the add-on says so. The trainers and the ranks they teach are read from the
+classic database, the trainer names in seven languages from pfQuest.
 
 Writes <addon>/data/{Nodes,Loot,Spots,Zones,Trainers}.lua and <addon>/locales/nodes_<locale>.lua,
 and prints what it did. Every path is read as text; nothing in those folders is run.
@@ -151,10 +151,16 @@ def gatherlite_points(path, objects):
     with open(path, encoding='utf-8') as handle:
         text = handle.read()
     table = lua_literal._value(text, text.index('{', text.index('addon.predefined =')))[0]
-    # The reader keeps a Lua array as {1: x, 2: y, 3: x, ...}: the map's points are its pairs.
-    return {int(object_id): {int(map_id): list(zip([flat[i] for i in range(1, len(flat) + 1, 2)], [flat[i] for i in range(2, len(flat) + 1, 2)]))
-                             for map_id, flat in zones.items()}
-            for object_id, zones in table.items() if int(object_id) in objects}
+    out = {}
+    for object_id, zones in table.items():
+        if int(object_id) not in objects:
+            continue
+        points = out[int(object_id)] = {}
+        for map_id, flat in zones.items():
+            # The reader keeps a Lua array as {1: x, 2: y, 3: x, ...}: the map's points are its pairs.
+            values = [flat[i] for i in range(1, len(flat) + 1)]
+            points[int(map_id)] = list(zip(values[0::2], values[1::2]))
+    return out
 
 
 def joined(tables):

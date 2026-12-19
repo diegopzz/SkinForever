@@ -5,6 +5,8 @@
 -- (MIT License, Copyright (c) 2026 T-ayy-lor), from Wowhead's WoW Forever database.
 -- Spawn points: pfQuest's own tables as they stand today. Models and ranks of the
 -- added creatures: the classic creature table of cMaNGOS. See THIRD_PARTY_NOTICES.md.
+-- Spawn points of the creatures whose pages were read in Wowhead's database for WoW Forever:
+-- in the zones new in Forever, and in the others where no point of theirs stood.
 
 local ADDON, ns = ...
 -- Names straight from the client tables. Used only if a later client renumbers a map:
@@ -56,7 +58,9 @@ ns.ZoneNames = {
 	[1457] = { enUS = "Darnassus", esES = "Darnassus", deDE = "Darnassus", frFR = "Darnassus", ptBR = "Darnassus", itIT = "Darnassus", ruRU = "Дарнасс", esMX = "Darnassus", zhCN = "达纳苏斯", zhTW = "達納蘇斯", koKR = "다르나서스" },
 	[1458] = { enUS = "Undercity", esES = "Entrañas", deDE = "Undercity", frFR = "Undercity", ptBR = "Cidade Baixa", itIT = "Sepulcra", ruRU = "Подгород", esMX = "Entrañas", zhCN = "幽暗城", zhTW = "幽暗城", koKR = "언더시티" },
 	[1459] = { enUS = "Alterac Valley", esES = "Valle de Alterac", deDE = "Alteractal", frFR = "Vallée d'Alterac", ptBR = "Vale Alterac", itIT = "Valle d'Alterac", ruRU = "Альтеракская долина", esMX = "Valle de Alterac", zhCN = "奥特兰克山谷", zhTW = "奧特蘭克山谷", koKR = "알터랙 계곡" },
+	[2482] = { enUS = "Mount Hyjal", esES = "Monte Hyjal", deDE = "Hyjal", frFR = "Mont Hyjal", ptBR = "Monte Hyjal", itIT = "Mount Hyjal", ruRU = "Гора Хиджал", esMX = "Monte Hyjal", zhCN = "海加尔山", zhTW = "海加爾山", koKR = "하이잘 산" },
 	[2521] = { enUS = "Zephras Isle", esES = "Isla de Zephras", deDE = "Die Insel Zephras", frFR = "Île de Zéphras", ptBR = "Ilha de Zefras", itIT = "Zephras Isle", ruRU = "Остров Зефрис", esMX = "Isla Zephras", zhCN = "泽风岛", zhTW = "微風島", koKR = "제프라스 섬" },
+	[2548] = { enUS = "Riverglades", esES = "Clarofluvial", deDE = "Flusslande", frFR = "Rives Claires", ptBR = "Sendas do Rio", itIT = "Valle di Norlanda", ruRU = "Лесоречье", esMX = "Claros del Río", zhCN = "河林", zhTW = "大河林地", koKR = "강물터" },
 }
 
 -- capitalMapID = { outdoorMapID, x, y }: where a route starts when you are in that city.
