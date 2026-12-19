@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s ready: %d ore patches in %d zones. Type /oref for options."
 L.firstRun = "First time here: open the map and press the ore button at its left edge for the settings; /oref alone opens them too. /oref where tin vein says where a vein is found."
 -- Said once to a character that last played an earlier version. Rewritten with every version.
-L.updated = "Updated to %s: every trainer of WoW: Forever is on the list now, 22 in all, and Artisan Mining is seen as learned."
+L.updated = "Updated to %s: every patch wears its ore's own icon now, and there are twice as many patches: 5129 places in 42 zones."
 L.zonesUnresolved = "These zones are not on this client, so their patches are hidden: %s"
 
 L.noSkill = "Mining not learned"

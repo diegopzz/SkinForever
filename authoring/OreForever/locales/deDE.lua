@@ -28,7 +28,7 @@ L.title = "Ore Forever"
 L.loaded = "%s bereit: %d Erzfundorte in %d Zonen. /oref öffnet die Optionen."
 L.firstRun = "Erstes Mal hier: Öffnet die Weltkarte und drückt die Erz-Schaltfläche an ihrem linken Rand für die Optionen; |cff6ed1ff/oref|r allein öffnet sie ebenfalls. /oref where Zinnvorkommen sagt, wo ein Vorkommen zu finden ist."
 -- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-L.updated = "Aktualisiert auf %s: alle 22 Ausbilder von WoW: Forever stehen jetzt auf der Liste, und Fachmännischer Bergbau gilt als gelernt."
+L.updated = "Aktualisiert auf %s: jeder Erzfundort trägt jetzt das Symbol seines Erzes, und es gibt doppelt so viele Fundorte: 5129 Stellen in 42 Zonen."
 L.zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Fundorte sind daher verborgen: %s"
 
 L.noSkill = "Bergbau nicht gelernt"

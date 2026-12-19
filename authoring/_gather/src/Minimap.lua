@@ -1,4 +1,5 @@
--- Icons on the minimap for the patches of the zone the character is standing in.
+-- Icons on the minimap for the patches of the zone the character is standing in: the same faces
+-- as on the map, in the ring of their band of skill.
 local ADDON, ns = ...
 
 local active, pool = {}, {}
@@ -18,8 +19,6 @@ local function CreatePin()
 	pin.ring:SetPoint("TOPLEFT", -3, 3)
 	pin.ring:SetPoint("BOTTOMRIGHT", 3, -3)
 	pin.icon = pin:CreateTexture(nil, "OVERLAY")
-	pin.icon:SetTexture(ns.MARKER)
-	pin.icon:SetTexCoord(0.06, 0.94, 0.06, 0.94)
 	pin.icon:SetAllPoints(pin)
 
 	ns.Script(pin, "OnEnter", function(self)
@@ -76,6 +75,8 @@ function ns.RefreshMinimapPins()
 			end
 			pin.spot = spot
 			ApplySize(pin)
+			-- The herb's or the ore's own icon, as on the map.
+			ns.SetIconFace(pin, spot)
 			-- As on the map: the opacity setting, and a patch entirely above the skill dimmer.
 			pin:SetAlpha(spot.ring == "locked" and ns.db.iconAlpha * 0.55 or ns.db.iconAlpha)
 			local colour = ns.BAND_COLORS[spot.ring] or ns.BAND_COLORS.unknown

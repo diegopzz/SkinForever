@@ -5,6 +5,7 @@ local ADDON, ns = ...
 local L = ns.L
 
 local named = {} -- itemID -> its name in the character's language, once the client has told it
+local nodeIcons = {} -- kindID -> the icon of what gathering it gives, once the client has told it
 
 -- The name of an item as the client shows it, in the character's language: nothing until the
 -- client has told it, as it learns items one at a time. Told once, it is remembered.
@@ -64,6 +65,49 @@ function ns.ItemIcon(itemID)
 		icon = GetItemIcon(itemID)
 	end
 	return type(icon) == "string" and icon ~= "" and icon or nil
+end
+
+-- The icon the client gives the item that stands for `node`: the herb or the ore itself, where
+-- gathering gives it; a kind of the like where nothing is on record yet (see ns.KindItem). Nothing
+-- where neither is. Told once, it is kept: every icon on the map asks for it.
+function ns.NodeIcon(node)
+	local icon = nodeIcons[node.id]
+	if icon then
+		return icon
+	end
+	local item = ns.KindItem and ns.KindItem[node.id]
+	icon = item and ns.ItemIcon(item) or nil
+	if icon then
+		nodeIcons[node.id] = icon
+	end
+	return icon
+end
+
+-- The texture for the icon of `spot`: that of its best kind of node, the one the ring's colour
+-- speaks of; where the client has none, that of the next; and the add-on's own marker where it
+-- has none of any. Says as well whether it is a node's own.
+function ns.SpotIcon(spot)
+	for _, row in ipairs(spot.rows or {}) do
+		local icon = ns.NodeIcon(row.node)
+		if icon then
+			return icon, true
+		end
+	end
+	return ns.MARKER, false
+end
+
+local MARKER_INSET, ICON_INSET = 0.06, 0.07 -- as a share of the texture's side, cut off on every side
+-- Gives the `icon` texture of a pin with `spot` its face: the plant's or the ore's own icon in its
+-- ring, as the map and the minimap draw it. An icon of the client's has a border of its own, cut
+-- off with a wider margin than the marker's. Asked again for the same face, nothing is set again.
+function ns.SetIconFace(pin, spot)
+	local texture, own = ns.SpotIcon(spot)
+	if pin.face ~= texture then
+		pin.face = texture
+		local inset = own and ICON_INSET or MARKER_INSET
+		pin.icon:SetTexture(texture)
+		pin.icon:SetTexCoord(inset, 1 - inset, inset, 1 - inset)
+	end
 end
 
 -- What gathering `node` gives, the likeliest `limit` of them: the first with how many, as

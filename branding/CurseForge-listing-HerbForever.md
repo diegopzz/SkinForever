@@ -1,6 +1,6 @@
 # What to put on Herb Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/HerbForever-1.0.2.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/HerbForever-1.0.3.zip`, which GitHub
 uploads by itself once the add-on's project number is in `tools/curseforge.json` and a change is
 merged to `main` (see "Release" in the root README). Until the project exists, the packaging
 makes the zip and nothing is uploaded.
@@ -28,9 +28,11 @@ and the minimap, with the Herbalism skill each herb takes and what gathering it 
 
 ### What it does
 
-- **Every herb of WoW: Forever.** 45 kinds in 3,417 patches across 42 zones, each with the skill
+- **Every herb of WoW: Forever.** 45 kinds in 9,252 patches across 42 zones, each with the skill
   it takes. The newest ones, for which no table of results is on record yet, say "nothing on
   record" instead of guessing.
+- **The herb's own icon.** Inside its ring, every icon on the map and on the minimap wears the
+  icon the game gives the herb: Peacebloom's, Dreamfoil's. One icon for each place they grow.
 - **Coloured rings.** The ring around an icon is the rank of the herb you can pick there right
   now: pale for Apprentice, green for Journeyman, blue for Expert, orange for Artisan. Grey and
   dimmed is above your skill. The settings say what each colour stands for.
@@ -123,6 +125,16 @@ GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.m
 Herb Forever shows every herb of WoW: Forever on the world map and the minimap: what gathering
 each gives, where an item comes from, where a herb grows, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.0.3
+
+- Every icon on the map and on the minimap wears the herb's own icon, the one the game gives it.
+- Three times as many places on the map: patches are much finer, each the spawn points within
+  1.2%
+  of its map where it was 3.5%. 9,252 patches in 42 zones.
+- Fixed: with the icons switched off, nothing said so and the map stayed empty. Now the
+  chat says so on loading, the button on the map is dimmed, and one click brings them back.
+- `/herbf status` lists each switch, on or off.
 
 ### 1.0.2
 

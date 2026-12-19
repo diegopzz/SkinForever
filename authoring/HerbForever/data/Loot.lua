@@ -1,4 +1,4 @@
--- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.0.1.
+-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.0.2.
 -- Where each node stands, the skill it takes and what gathering it gives: players' own counts as
 -- Wowhead's WoW Forever database keeps them, every object of a node's, with what the table the
 -- GatherLite add-on ships (MIT) adds; where no page was read, pfQuest (MIT) and the classic
@@ -94,4 +94,52 @@ ns.Items = {
 	[268416] = "Uncommon Herb Seeds",
 	[268417] = "Unusual Herb Seeds",
 	[268418] = "Scarce Herb Seeds",
+}
+
+-- The item whose icon stands for each kind of node: what gathering it gives first, and, where
+-- nothing is on record yet, a kind of the like.
+ns.KindItem = {
+	[1617] = 765,
+	[1618] = 2447,
+	[1619] = 2449,
+	[1620] = 785,
+	[1621] = 2450,
+	[1622] = 2453,
+	[1623] = 3355,
+	[1624] = 3356,
+	[1628] = 3369,
+	[2041] = 3357,
+	[2042] = 3818,
+	[2043] = 3358,
+	[2044] = 3819,
+	[2045] = 3820,
+	[2046] = 3821,
+	[2866] = 4625,
+	[13891] = 5339,
+	[141853] = 8526,
+	[142140] = 8831,
+	[142141] = 8836,
+	[142142] = 8838,
+	[142143] = 8839,
+	[142144] = 8845,
+	[142145] = 8846,
+	[175566] = 12737,
+	[175928] = 12732,
+	[176583] = 13464,
+	[176584] = 13463,
+	[176586] = 13465,
+	[176587] = 13466,
+	[176588] = 13467,
+	[176589] = 13468,
+	[176753] = 13702,
+	[439557] = 3369, -- like "Grave Moss"
+	[439627] = 2449, -- like "Earthroot"
+	[439762] = 13468, -- like "Black Lotus"
+	[439810] = 13463, -- like "Dreamfoil"
+	[566786] = 13465,
+	[566788] = 13463,
+	[654624] = 2447, -- like "Peacebloom"
+	[656160] = 2447,
+	[656161] = 765,
+	[694732] = 3369, -- like "Grave Moss"
 }

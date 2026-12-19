@@ -28,7 +28,7 @@ L.title = "Herb Forever"
 L.loaded = "%s listo: %d nodos de hierbas en %d zonas. Escribe /herbf para ver las opciones."
 L.firstRun = "Primera vez: abre el mapa y pulsa el botón de hierbas de su borde izquierdo para ver los ajustes; |cff6ed1ff/herbf|r a secas también los abre. /herbf donde flor de paz dice dónde sale una hierba."
 -- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-L.updated = "Actualizado a %s: faltaban instructores; ya están en la lista los 31 de WoW: Forever, también los que enseñan a ambos bandos."
+L.updated = "Actualizado a %s: cada nodo lleva ya el icono de su hierba, y hay el triple de nodos: 9252 lugares en 42 zonas."
 L.zonesUnresolved = "Estas zonas no existen en este cliente, así que no se muestran sus nodos: %s"
 
 L.noSkill = "Herboristería no aprendida"

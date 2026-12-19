@@ -47,10 +47,20 @@ NAMED = ('deDE', 'esES', 'esMX', 'frFR', 'koKR', 'ptBR', 'ruRU', 'zhCN', 'zhTW')
 SAME_NAMES = {'esMX': 'esES'}
 BUILD = '1.60.1.70205'
 # A patch is the spawn points within this share of its map. Herbs and veins stand still, so a
-# patch is finer than a skinning area: the smallest whose icons, at the usual size, do not cover
-# one another in the fullest zone.
-CLUSTER_RADIUS = 0.035
+# patch is far finer than a skinning area: about what one icon covers on a zone's map at the usual
+# size, so that two icons never stand for one place. GatherLite draws a point for every spawn
+# recorded, where this draws one icon for the spawn points of a place; at a wider patch the map
+# looked bare beside it, as if places were missing.
+CLUSTER_RADIUS = 0.012
 SAME_PLACE = 0.005  # two spawn points of one kind closer than this, as a share of the map, are one recorded twice
+# Where nothing is on record yet of what gathering a kind gives, the kind whose item's icon stands
+# for it on the map. GatherLite, which gives the game's newest herbs the icon of an older one, says
+# which: Dreamroot has Earthroot's, and so on.
+STAND_IN = {
+    'Dreamroot': 'Earthroot', 'Moonroot': 'Dreamfoil', 'Star Lotus': 'Black Lotus', 'Nightmare Moss': 'Grave Moss',
+    'Tomb Weed': 'Grave Moss', 'Hyjal Silphium': 'Peacebloom', 'Cold Iron Deposit': 'Copper Vein',
+    'Starsilver Vein': 'Truesilver Deposit',
+}
 LOOT_CHANCE_MINIMUM = 1  # percent below which a result is not named
 LOOT_RESULTS = 6
 PROFESSIONS = {
@@ -476,6 +486,24 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
     used = {item for kind in kinds.values() for item, _, _, _ in kind['loot']}
     for item in sorted(used):
         lines.append('\t[%d] = %s,' % (item, lua_string(items.get(item, str(item)))))
+    lines.append('}')
+    # The item whose icon stands for a kind on the map: what gathering it gives first; and where
+    # nothing is on record yet, a kind of the like, as GatherLite gives the newest herbs the icon
+    # of an older one.
+    by_name = {kind['name']: kind for kind in kinds.values()}
+    stand_in = {}
+    for kind in kinds.values():
+        if not kind['loot']:
+            alike = by_name.get(STAND_IN.get(kind['name']))
+            if alike and alike['loot']:
+                stand_in[kind['id']] = alike['loot'][0][0]
+    lines += ['', '-- The item whose icon stands for each kind of node: what gathering it gives first, and, where',
+              '-- nothing is on record yet, a kind of the like.', 'ns.KindItem = {']
+    for kind_id in sorted(kinds):
+        kind = kinds[kind_id]
+        if kind['loot'] or kind_id in stand_in:
+            lines.append('\t[%d] = %d,%s' % (kind_id, kind['loot'][0][0] if kind['loot'] else stand_in[kind_id],
+                                             '' if kind['loot'] else ' -- like ' + lua_string(items.get(stand_in[kind_id], str(stand_in[kind_id])))))
     lines.append('}')
     sizes['Loot.lua'] = (write(os.path.join(data, 'Loot.lua'), lines), sum(1 for kind in kinds.values() if kind['loot']))
 

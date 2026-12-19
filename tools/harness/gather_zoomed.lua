@@ -131,7 +131,7 @@ TEST("zoomed out to a continent, the patches of its zones are dots in their plac
 		CHECK(expected > 20, "the continent has many patches to show")
 		EQUAL(#placed, expected, "one dot per shown patch of its zones")
 		for _, pin in ipairs(placed) do
-			isDot(pin.icon, "continent", 12)
+			isDot(pin.icon, "continent", 8)
 			CHECK(under(pin.icon.spot.mapID, continent), "of a zone under this continent")
 			CHECK(pin.icon.spot.shown, "and one that passes the filter")
 			local x, y = onContinent(pin.icon.spot)
@@ -177,7 +177,7 @@ TEST("zoomed out to the world, every patch is a dot on its own continent's part 
 	EQUAL(countView("zone"), 0, "no full icons on the world map")
 	local left, right = 0, 0
 	for _, pin in ipairs(placed) do
-		isDot(pin.icon, "world", 9)
+		isDot(pin.icon, "world", 6)
 		local x, y = onWorld(pin.icon.spot)
 		CHECK(x ~= nil, "the patch's continent has a part of the world map")
 		CHECK(same(x, y, pin.nx, pin.ny), "on the part its continent occupies, where its zone puts it")
@@ -248,7 +248,7 @@ TEST("with 'show all' on, the dots of patches above the skill are dimmed; the si
 	ns.db.iconScale = 1.5
 	ns.RefreshPinAppearance()
 	for _, pin in ipairs(dots()) do
-		EQUAL(pin.icon.dot:GetWidth(), 18, "the size setting grows the dots")
+		EQUAL(pin.icon.dot:GetWidth(), 12, "the size setting grows the dots")
 	end
 	ns.db.iconScale = 1
 	ns.ApplySettings()

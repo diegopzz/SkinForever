@@ -1,5 +1,33 @@
 # Changes
 
+## 1.0.3
+
+### Added
+
+- Every icon on the map and on the minimap wears the ore's own icon, the one the game gives it:
+  Copper Ore's, Truesilver Ore's. For the ores of the newest zones, of which nothing is on record
+  yet of what mining gives, the icon of one of the like, as GatherLite gives them: Cold Iron
+  Deposit has Copper Ore's.
+
+### Changed
+
+- Patches are twice finer: each takes the spawn points within 1.2% of its map, where it took
+  3.5%. One icon stood for a stretch of the zone, and beside GatherLite, which draws a point
+  for every spawn recorded, the map looked as if places were missing. 5,129 patches in 42 zones,
+  from 11,012 spawn points, where 1.0.2 had 2,622.
+- The dots on the continent and world maps are smaller, as there are many more of them.
+- The table of spawn points GatherLite ships is taken from its version 8.5.5, where it was
+  8.1.16's: 140 spawn points more.
+
+### Fixed
+
+- With the icons switched off in the add-on's settings, nothing said so and the map stayed
+  empty. Now one line in chat says so as the add-on loads, the button on the map is dimmed
+  and says so under the mouse, and `/oref status` lists each switch, on or off.
+- A right click on the map button said "on" over a map that stayed empty where the add-on
+  itself was off, and `/oref show` said "shown" with the map's own switch off. Each switches
+  both on.
+
 ## 1.0.2
 
 ### Fixed

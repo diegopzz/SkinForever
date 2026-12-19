@@ -1,5 +1,6 @@
--- Icons on the world map: one per patch, ringed in the colour of its band of skill. Zoomed out
--- to a continent or to the world, the same patches appear as small dots of that colour.
+-- Icons on the world map: one per patch, the herb's or the ore's own icon in a ring of the colour
+-- of its band of skill. Zoomed out to a continent or to the world, the same patches appear as
+-- small dots of that colour.
 local ADDON, ns = ...
 
 local L, C = ns.L, ns.C
@@ -15,7 +16,8 @@ local SHOW_WORLD = HBD_PINS_WORLDMAP_SHOW_WORLD or 3
 -- Only what is on screen owns anything, so a session never holds more than one view's worth.
 local active, pool = {}, {} -- the icons of a single zone
 local dots, dotPool = {}, {} -- the dots of a continent or of the world map
-local DOT_SIZE = { continent = 12, world = 9 }
+-- Small, as the patches are many now: a dot each keeps a continent's map readable.
+local DOT_SIZE = { continent = 8, world = 6 }
 local RING_SCALE = 1.45 -- the ring around a zone icon, as a multiple of the marker's size
 local TOOLTIP_ROWS = 8
 local SUMMARY_KINDS = 3
@@ -163,7 +165,8 @@ end
 local function CreatePin()
 	local pin = NewFrame()
 
-	-- Three layers: a dark rim, the tinted ring for the band of skill and the outlined marker.
+	-- Three layers: a dark rim, the tinted ring for the band of skill and, inside it, the icon of
+	-- what the patch gives, a herb's or an ore's own where the client has it (ns.SetIconFace).
 	pin.ringShadow = pin:CreateTexture(nil, "BORDER")
 	pin.ringShadow:SetTexture(ns.RING)
 	pin.ringShadow:SetVertexColor(0, 0, 0, 0.85)
@@ -172,8 +175,6 @@ local function CreatePin()
 	pin.ring:SetTexture(ns.RING)
 	pin.ring:SetPoint("CENTER")
 	pin.icon = pin:CreateTexture(nil, "OVERLAY")
-	pin.icon:SetTexture(ns.MARKER)
-	pin.icon:SetTexCoord(0.06, 0.94, 0.06, 0.94)
 	pin.icon:SetPoint("CENTER")
 
 	WireUp(pin, 1.2)
@@ -194,6 +195,9 @@ local function StylePin(pin)
 	local colour = ns.BAND_COLORS[pin.spot.ring] or ns.BAND_COLORS.unknown
 	local texture = pin.dot or pin.ring
 	texture:SetVertexColor(colour[1], colour[2], colour[3])
+	if pin.icon then
+		ns.SetIconFace(pin, pin.spot)
+	end
 	-- A patch entirely above the character's skill is only on screen because "show all" is on.
 	pin:SetAlpha(pin.spot.ring == "locked" and ns.db.iconAlpha * 0.55 or ns.db.iconAlpha)
 end

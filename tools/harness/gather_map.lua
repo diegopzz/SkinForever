@@ -2,6 +2,32 @@
 local W, ns = WOW_STUB.world, NS
 local ADDON = WOW_STUB.addon
 
+-- The face an icon of `spot` wears, worked out from the data: the client's icon of the item that
+-- stands for the first kind of the patch that has one; the add-on's marker where no kind of it
+-- has. Says as well whether the face is a herb's own.
+local function faceOf(spot)
+	for _, row in ipairs(spot.rows or {}) do
+		local item = ns.KindItem and ns.KindItem[row.node.id]
+		if item then
+			return C_Item.GetItemIconByID(item), true
+		end
+	end
+	return ns.MARKER, false
+end
+
+local function texCoords(texture)
+	return table.concat(texture.texCoord, ",")
+end
+
+-- The margin an icon's texture is cut to, as the share of its side cut off on every side: the
+-- client's icons have a border of their own, the add-on's marker has not.
+local MARGIN = { [true] = 0.07, [false] = 0.06 }
+
+local function marginOf(isOwn)
+	local inset = MARGIN[isOwn]
+	return table.concat({ inset, 1 - inset, inset, 1 - inset }, ",")
+end
+
 TEST("opening a zone's map shows exactly the patches that pass the filter", function()
 	W.player.skill = 100
 	WOW_STUB.Fire("SKILL_LINES_CHANGED")
@@ -46,6 +72,85 @@ TEST("icons are ringed in the colour of the band of skill that can be gathered",
 	for _ in pairs(colours) do distinct = distinct + 1 end
 	EQUAL(distinct, bestBands, "each band on screen has its own colour")
 	CHECK(distinct >= 3, "the zone shows at least three bands")
+end)
+
+TEST("each icon wears the herb's own icon, the client's, in the ring of its band", function()
+	W.player.skill = 400
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	-- Worked out from the data by hand, over every patch: how many have a herb's icon to wear.
+	local own, recorded = 0, 0
+	for _, mapID in ipairs(ns.zoneIDs) do
+		for _, spot in ipairs(ns.zones[mapID].spots) do
+			if (faceOf(spot)) then
+				own = own + 1
+			end
+			recorded = recorded + 1
+		end
+	end
+	CHECK(own > recorded * 0.9, "of the data's " .. recorded .. " patches, most wear a herb's own icon: " .. own)
+	-- On two zones one after the other, so that an icon taken back from the first zone's pool for the
+	-- second changes its face with its patch.
+	for _, mapID in ipairs({ ns.zoneIDs[1], ns.zoneIDs[2] }) do
+		OPEN_MAP(mapID)
+		local icons, faces = WOW_STUB.MapIcons(), 0
+		CHECK(#icons > 1, "icons on the map")
+		for _, icon in ipairs(icons) do
+			local texture, isOwn = faceOf(icon.spot)
+			EQUAL(icon.icon:GetTexture(), texture, "the face is the herb's the patch gives first, as the client draws it")
+			EQUAL(texCoords(icon.icon), marginOf(isOwn), "cut to its margin")
+			if isOwn then
+				faces = faces + 1
+				CHECK(texture ~= ns.MARKER and texture:find("Icons", 1, true), "the client's icon, not the add-on's marker")
+			end
+		end
+		CHECK(faces > 0, "a herb's own icon is on the map")
+		EQUAL(icons[1].ring:GetTexture(), ns.RING, "in the add-on's ring")
+	end
+	-- A kind nothing is on record yet of what gathering gives wears the icon of a kind of the like,
+	-- as the data says; one the data names no kind for wears the add-on's marker.
+	local alike, bare, dressed = nil, nil, nil
+	for kindID, node in pairs(ns.nodes) do
+		if not ns.Loot[kindID] then
+			if ns.KindItem[kindID] then
+				alike = node
+			else
+				bare = node
+			end
+		elseif not dressed then
+			dressed = node
+		end
+	end
+	CHECK(alike ~= nil, "the data has a kind with nothing on record yet, and a kind of the like whose icon stands for it")
+	EQUAL(ns.NodeIcon(alike), C_Item.GetItemIconByID(ns.KindItem[alike.id]), "so it wears that kind's icon, the client's")
+	local texture, isOwn = ns.SpotIcon({ rows = { { node = alike } } })
+	EQUAL(isOwn, true, "and it counts as a herb's own on the map")
+	if bare then
+		EQUAL(ns.NodeIcon(bare), nil, "a kind the data names no item for: the client is asked for nothing")
+		texture, isOwn = ns.SpotIcon({ rows = { { node = bare } } })
+		EQUAL(texture, ns.MARKER, "so its patch wears the marker")
+		EQUAL(isOwn, false, "which is not a herb's own")
+	end
+	-- Where the first kind of a patch has no icon, the next stands for it.
+	texture, isOwn = ns.SpotIcon({ rows = { { node = bare or alike }, { node = dressed or alike } } })
+	if bare and dressed then
+		EQUAL(texture, C_Item.GetItemIconByID(ns.KindItem[dressed.id]), "the marker is worn only where no kind of the patch has an icon")
+	end
+	-- An icon the client has told once is kept, and not asked for again.
+	local asked, answer = 0, C_Item.GetItemIconByID
+	C_Item.GetItemIconByID = function(id)
+		asked = asked + 1
+		return answer(id)
+	end
+	for _ = 1, 100 do
+		ns.NodeIcon(dressed)
+	end
+	local told = asked
+	for _ = 1, 100 do
+		ns.NodeIcon(dressed)
+	end
+	C_Item.GetItemIconByID = answer
+	CHECK(told <= 1, "asked for an icon at most once in a hundred looks, not " .. told)
+	EQUAL(asked, told, "and not once more in another hundred")
 end)
 
 TEST("changing zone swaps the icons and reuses the same frames", function()
@@ -265,10 +370,10 @@ TEST("icon size and opacity apply to the icons already on screen", function()
 	EQUAL(icon:GetWidth(), 20, "and nothing beyond the ring to take the mouse")
 	ns.db.iconScale, ns.db.iconAlpha = 1.5, 0.4
 	ns.RefreshPinAppearance()
-	EQUAL(icon.icon:GetWidth(), 21, "at 150% the marker is 21 pixels")
+	EQUAL(icon.icon:GetWidth(), 21, "at 150% the icon is 21 pixels")
 	EQUAL(icon.ring:GetWidth(), 30, "the ring grows with it")
-	EQUAL(icon.icon:GetTexture(), ns.MARKER, "the marker is the add-on's own")
-	EQUAL(icon.ring:GetTexture(), ns.RING, "and so is the ring")
+	EQUAL(icon.icon:GetTexture(), (faceOf(icon.spot)), "and the face is still the herb's own")
+	EQUAL(icon.ring:GetTexture(), ns.RING, "in the add-on's ring")
 	EQUAL(icon:GetAlpha(), 0.4, "opacity applied")
 	ns.db.iconScale = 2.3
 	ns.RefreshPinAppearance()
@@ -335,7 +440,9 @@ TEST("the minimap shows the patches of the zone the character is in", function()
 		if frame.spot and frame.parent == Minimap then
 			pins = pins + 1
 			EQUAL(frame.spot.mapID, zone, "each minimap icon belongs to the zone")
-			EQUAL(frame.icon:GetTexture(), ns.MARKER, "with the add-on's marker")
+			local texture, isOwn = faceOf(frame.spot)
+			EQUAL(frame.icon:GetTexture(), texture, "wearing the herb's own icon, as on the map")
+			EQUAL(texCoords(frame.icon), marginOf(isOwn), "cut to its margin, as on the map")
 		end
 	end
 	local shown = select(1, COUNTS(zone))

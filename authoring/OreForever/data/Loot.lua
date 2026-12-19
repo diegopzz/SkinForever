@@ -1,4 +1,4 @@
--- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Ore Forever 1.0.1.
+-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Ore Forever 1.0.2.
 -- Where each node stands, the skill it takes and what gathering it gives: players' own counts as
 -- Wowhead's WoW Forever database keeps them, every object of a node's, with what the table the
 -- GatherLite add-on ships (MIT) adds; where no page was read, pfQuest (MIT) and the classic
@@ -80,4 +80,35 @@ ns.Items = {
 	[249426] = "Pitchblende",
 	[275842] = "Fossilized Insect",
 	[275843] = "Tuft of Hair",
+}
+
+-- The item whose icon stands for each kind of node: what gathering it gives first, and, where
+-- nothing is on record yet, a kind of the like.
+ns.KindItem = {
+	[324] = 10620,
+	[1610] = 3340,
+	[1731] = 2770,
+	[1732] = 2771,
+	[1733] = 2775,
+	[1734] = 2776,
+	[1735] = 2772,
+	[2040] = 3858,
+	[2047] = 7911,
+	[2653] = 4278,
+	[73940] = 2775,
+	[73941] = 2776,
+	[123309] = 7911,
+	[123310] = 3858,
+	[123848] = 10620,
+	[165658] = 11370,
+	[175404] = 10620,
+	[177388] = 10620,
+	[181068] = 22202,
+	[181069] = 22202,
+	[439558] = 2770, -- like "Copper Ore"
+	[439778] = 7911, -- like "Truesilver Ore"
+	[562111] = 2770,
+	[566779] = 10620,
+	[656332] = 2770,
+	[656333] = 2770,
 }

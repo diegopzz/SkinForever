@@ -1,6 +1,6 @@
 # What to put on Ore Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/OreForever-1.0.2.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/OreForever-1.0.3.zip`, which GitHub
 uploads by itself once the add-on's project number is in `tools/curseforge.json` and a change is
 merged to `main` (see "Release" in the root README). Until the project exists, the packaging
 makes the zip and nothing is uploaded.
@@ -28,9 +28,11 @@ map and the minimap, with the Mining skill each vein takes and what mining it gi
 
 ### What it does
 
-- **Every vein of WoW: Forever that stands on a map.** 26 kinds in 2,622 patches across 42
+- **Every vein of WoW: Forever that stands on a map.** 26 kinds in 5,129 patches across 42
   zones, each with the skill it takes. The newest ones, for which no table of results is on
   record yet, say "nothing on record" instead of guessing.
+- **The ore's own icon.** Inside its ring, every icon on the map and on the minimap wears the
+  icon the game gives the ore: Copper Ore's, Truesilver Ore's. One icon for each place they stand.
 - **Coloured rings.** The ring around an icon is the rank of the vein you can mine there right
   now: pale for Apprentice, green for Journeyman, blue for Expert, orange for Artisan. Grey and
   dimmed is above your skill. The settings say what each colour stands for.
@@ -123,6 +125,15 @@ GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.m
 Ore Forever shows every ore vein of WoW: Forever on the world map and the minimap: what mining
 each gives, where an item comes from, where a vein stands, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.0.3
+
+- Every icon on the map and on the minimap wears the ore's own icon, the one the game gives it.
+- Twice as many places on the map: patches are finer, each the spawn points within 1.2% of its
+  map where it was 3.5%. 5,129 patches in 42 zones.
+- Fixed: with the icons switched off, nothing said so and the map stayed empty. Now the chat
+  says so on loading, the button on the map is dimmed, and one click brings them back.
+- `/oref status` lists each switch, on or off.
 
 ### 1.0.2
 

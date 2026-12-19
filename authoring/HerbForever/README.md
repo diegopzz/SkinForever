@@ -6,7 +6,7 @@ sibling of [Skin Forever](https://www.curseforge.com/wow/addons/skinforever), on
 written for it, with data of its own; **Ore Forever** does the same for Mining.
 
 **Status: checked offline, never yet in the game.** Every file is compiled with Lua 5.1, the
-version the game uses, and 166 scenarios run the add-on against a stand-in for the game client:
+version the game uses, and 171 scenarios run the add-on against a stand-in for the game client:
 loading, the map icons and where they sit on zone, continent and world maps, the tooltips, the
 window a click opens, routes, the minimap, zoomed-out maps, what the mouse finds, the settings
 page and what each setting says to the mouse, the commands, the lookups of a herb, an item and a
@@ -35,10 +35,14 @@ No other add-on is needed. It can be installed next to Skin Forever and Ore Fore
   them, Dreamroot, Star Lotus and Nightmare Moss among them, nothing is on record yet of what
   gathering gives: they are on the map, and their line says "nothing on record" instead of
   guessing.
-- **One icon per patch.** 3,417 patches across 42 zones, from 12,727 spawn points, each with
-  every herb found there. A patch is the spawn points within 3.5% of its map, so its icon stands
-  close to the herbs it marks. The icons are small by default, a 14-pixel marker in a 20-pixel
-  ring, and the settings' size setting scales them from 65% to 230%.
+- **One icon per patch, wearing the herb's own icon.** 9,252 patches across 42 zones, from
+  12,913 spawn points, each with every herb found there. A patch is the spawn points within 1.2%
+  of its map, about what one icon covers, so an icon stands for one place and the map shows
+  about as many places as GatherLite's, which draws every spawn point recorded. Inside each ring
+  is the icon the game gives the herb itself, Peacebloom's flower, Dreamfoil's and so on; where
+  nothing is on record yet of what gathering gives, a herb of the like stands in. The icons are
+  small by default, 14 pixels in a 20-pixel ring, and the settings' size setting scales them
+  from 65% to 230%.
 - **Coloured rings.** The ring around an icon is the rank of the herb you can pick there right
   now: pale for Apprentice (skill 1–49), green for Journeyman (50–124), blue for Expert
   (125–199), orange for Artisan (200 and more). A grey, dimmed icon sits entirely above your
@@ -201,9 +205,9 @@ worth that list.
   every client language, and the skill each herb takes.
 
 A gathering recorded twice, within half a percent of the map of another of the same herb, counts
-once. The spawn points were grouped into patches so that each one sits within 3.5% of its map of
-its icon: herbs stand still, so a patch is finer than a skinning area, and this is the smallest
-whose icons, at the usual size, do not cover one another in the fullest zone. Where the classic
+once. The spawn points were grouped into patches so that each one sits within 1.2% of its map of
+its icon: herbs stand still, so a patch is far finer than a skinning area, about what one icon
+covers at the usual size, so that two icons never stand for one place. Where the classic
 tables and Forever's disagree on what gathering gives, Forever's own record, Wowhead's, wins. See
 `THIRD_PARTY_NOTICES.md`.
 
@@ -235,11 +239,12 @@ anything that goes wrong is worth a report with `/herbf status` and what the gam
 
 1. In the list of add-ons, Herb Forever has its own icon, a leaf in a ring of four colours, and
    its notes in the client's language. After logging in, the chat says
-   `Herb Forever: 1.0.2 ready: 3417 herb patches in 42 zones. Type /herbf for options.`, and
+   `Herb Forever: 1.0.3 ready: 9252 herb patches in 42 zones. Type /herbf for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.0.2 brings. `/herbf status` begins `Version 1.0.2, client locale
-   enUS` (on a Spanish client, `Versión 1.0.2, idioma del cliente esES`), says
-   `Zones: 42 loaded with 3417 patches, 0 not found on this client`, lists four libraries, each
+   one line more says what 1.0.3 brings. `/herbf status` begins `Version 1.0.3, client locale
+   enUS` (on a Spanish client, `Versión 1.0.3, idioma del cliente esES`), says
+   `Zones: 42 loaded with 9252 patches, 0 not found on this client`, lists the switches, four
+   libraries, each with a version number, and `Errors on record: 0`.
    with a version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the herbs, right-click for a waypoint on the patch. Zoom and pan: the

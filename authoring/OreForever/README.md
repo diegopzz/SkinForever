@@ -6,7 +6,7 @@ sibling of [Skin Forever](https://www.curseforge.com/wow/addons/skinforever), on
 written for it, with data of its own; **Herb Forever** does the same for Herbalism.
 
 **Status: checked offline, never yet in the game.** Every file is compiled with Lua 5.1, the
-version the game uses, and 166 scenarios run the add-on against a stand-in for the game client:
+version the game uses, and 171 scenarios run the add-on against a stand-in for the game client:
 loading, the map icons and where they sit on zone, continent and world maps, the tooltips, the
 window a click opens, routes, the minimap, zoomed-out maps, what the mouse finds, the settings
 page and what each setting says to the mouse, the commands, the lookups of a vein, an item and a
@@ -35,10 +35,14 @@ No other add-on is needed. It can be installed next to Skin Forever and Herb For
   Forever. For the two newest, Cold Iron Deposit and Starsilver Vein, nothing is on record yet of
   what mining gives: they are on the map, and their line says "nothing on record" instead of
   guessing.
-- **One icon per patch.** 2,622 patches across 42 zones, from 10,872 spawn points, each with
-  every vein found there. A patch is the spawn points within 3.5% of its map, so its icon stands
-  close to the veins it marks. The icons are small by default, a 14-pixel marker in a 20-pixel
-  ring, and the settings' size setting scales them from 65% to 230%.
+- **One icon per patch, wearing the ore's own icon.** 5,129 patches across 42 zones, from
+  11,012 spawn points, each with every vein found there. A patch is the spawn points within 1.2%
+  of its map, about what one icon covers, so an icon stands for one place and the map shows
+  about as many places as GatherLite's, which draws every spawn point recorded. Inside each ring
+  is the icon the game gives the ore itself, Copper Ore's, Truesilver Ore's and so on; where
+  nothing is on record yet of what mining gives, an ore of the like stands in. The icons are
+  small by default, 14 pixels in a 20-pixel ring, and the settings' size setting scales them
+  from 65% to 230%.
 - **Coloured rings.** The ring around an icon is the rank of the vein you can mine there right
   now: pale for Apprentice (skill 1–49), green for Journeyman (50–124), blue for Expert
   (125–199), orange for Artisan (200 and more). A grey, dimmed icon sits entirely above your
@@ -201,9 +205,9 @@ worth that list.
   every client language, and the skill each vein takes.
 
 A gathering recorded twice, within half a percent of the map of another of the same vein, counts
-once. The spawn points were grouped into patches so that each one sits within 3.5% of its map of
-its icon: veins stand still, so a patch is finer than a skinning area, and this is the smallest
-whose icons, at the usual size, do not cover one another in the fullest zone. Where the classic
+once. The spawn points were grouped into patches so that each one sits within 1.2% of its map of
+its icon: veins stand still, so a patch is far finer than a skinning area, about what one icon
+covers at the usual size, so that two icons never stand for one place. Where the classic
 tables and Forever's disagree on what mining gives, Forever's own record, Wowhead's, wins. Three
 veins of the classic game are left out, for no source has a spawn point of them on a map of this
 client: Hakkari Thorium Vein, Indurium Mineral Vein and Ooze Covered Iron Deposit; and one of
@@ -235,11 +239,12 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 
 1. In the list of add-ons, Ore Forever has its own icon, an ore crystal in a ring of four
    colours, and its notes in the client's language. After logging in, the chat says
-   `Ore Forever: 1.0.2 ready: 2622 ore patches in 42 zones. Type /oref for options.`, and
+   `Ore Forever: 1.0.3 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.0.2 brings. `/oref status` begins `Version 1.0.2, client locale
-   enUS` (on a Spanish client, `Versión 1.0.2, idioma del cliente esES`), says
-   `Zones: 42 loaded with 2622 patches, 0 not found on this client`, lists four libraries, each
+   one line more says what 1.0.3 brings. `/oref status` begins `Version 1.0.3, client locale
+   enUS` (on a Spanish client, `Versión 1.0.3, idioma del cliente esES`), says
+   `Zones: 42 loaded with 5129 patches, 0 not found on this client`, lists the switches, four
+   libraries, each with a version number, and `Errors on record: 0`.
    with a version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the veins, right-click for a waypoint on the patch. Zoom and pan: the

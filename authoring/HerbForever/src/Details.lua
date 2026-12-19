@@ -7,10 +7,8 @@ local WIDTH, ROW_STEP, MAX_ROWS, MAX_BUILT, ROW_HEIGHT = 500, 72, 6, 40, 68
 local frame
 
 -- The icon of what gathering `node` gives, as the client has it, or the add-on's own.
-local function NodeIcon(node)
-	local results = ns.Loot and ns.Loot[node.id]
-	local icon = results and results[1] and ns.ItemIcon(results[1][1])
-	return icon or "Interface\\AddOns\\" .. ADDON .. "\\assets\\icon.tga"
+local function RowIcon(node)
+	return ns.NodeIcon(node) or "Interface\\AddOns\\" .. ADDON .. "\\assets\\icon.tga"
 end
 
 local function Row(index)
@@ -64,7 +62,7 @@ end
 local function FillRow(row, entry)
 	local node = entry.node
 	row.node = node
-	row.icon:SetTexture(NodeIcon(node))
+	row.icon:SetTexture(RowIcon(node))
 	row.name:SetText((entry.status == "locked" and C.bad or C.white) .. ns.NodeName(node) .. "|r")
 	if node.required then
 		row.skill:SetText(C.gold .. ns.SkillName() .. " " .. node.required .. "|r   " .. ns.StatusText(node, ns.skill))

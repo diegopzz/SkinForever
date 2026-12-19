@@ -17,8 +17,10 @@ minimap, the discoveries, the settings page, the commands and the error log are 
   serves, with the pages of those new in Forever for where they stand.
 - **GatherLite**, Copyright (c) 2019 Wuild (<https://www.curseforge.com/wow/addons/gatherlite>,
   <https://github.com/wuild/gatherlite>), MIT License: the table of spawn points of WoW: Forever
-  that it ships in version 8.1.16, `forever.lua`, made from Wowhead's pages. Its points are in
-  `data/Spots.lua` where a page read for this add-on did not show them.
+  that it ships in version 8.5.5, `forever.lua`, made from Wowhead's pages. Its points are in
+  `data/Spots.lua` where a page read for this add-on did not show them; and for the veins of
+  which nothing is on record yet of what mining gives, the vein whose icon it gives stands
+  for each in `data/Loot.lua`.
 - **pfQuest**, Copyright (c) 2017-2021 Eric Mauser / Shagu (<https://github.com/shagu/pfQuest>),
   MIT License: where each trainer of Mining that the classic game had stands, and its
   localisation of the names of veins and trainers. The game's own names come first, as the client
