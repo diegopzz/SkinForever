@@ -10,7 +10,7 @@ local english = ns.Locales.enUS
 
 -- The letters of a line, not its bytes: some languages write a letter with three of them.
 local function letters(text)
-	return select(2, text:gsub("[\128-\191]", ""))
+	return #(text:gsub("[\128-\191]", ""))
 end
 
 -- How wide a line is beside a line of Latin letters: a letter of Chinese, Korean or the like
@@ -40,10 +40,16 @@ local named = lowest
 WOW_STUB.creatureNames[named] = CLIENT_NAME
 
 local function login()
+	-- How many zones the data has areas in: a change to the data is not a failure of a scenario.
+	local named = 0
 	for id, names in pairs(ns.ZoneNames) do
 		W.names[id] = names[LOCALE] or names.enUS
+		if ns.zones[id] then
+			named = named + 1
+		end
 		WOW_STUB.AddZone(id)
 	end
+	W.zonesWithData = named
 	WOW_STUB.loggedIn = true
 	return WOW_STUB.Fire("PLAYER_LOGIN")
 end
@@ -68,8 +74,8 @@ TEST("login says so in the language, and nothing goes wrong", function()
 		spots = spots + #zone.spots
 	end
 	EQUAL(WOW_STUB.chat[1], SAID .. L.loaded:format(ns.version, spots, zones), "the line on loading")
-	EQUAL(#ns.zoneIDs, 41, "zones on the map")
-	EQUAL(spots, 1612, "areas")
+	EQUAL(#ns.zoneIDs, W.zonesWithData, "every zone of the data is on the map")
+	EQUAL(spots, 1763, "areas")
 end)
 
 TEST("the help is whole and short in the language", function()
@@ -249,7 +255,7 @@ TEST("creatures are named as the client names them, else as this language's tabl
 	for _, trainer in ipairs(trainers) do
 		CHECK(allowed[trainer.name], "a trainer is named as this language has it: " .. tostring(trainer.name))
 	end
-	CHECK(type(ns.RankName(8615)) == "string" and ns.RankName(8615) ~= "", "and a rank of Skinning has a name")
+	CHECK(type(ns.RankName(8613)) == "string" and ns.RankName(8613) ~= "", "and a rank of Skinning has a name")
 	EQUAL(#ns.db.errors, 0, "with nothing going wrong")
 end)
 

@@ -1,0 +1,59 @@
+# Changes
+
+## 1.0.2
+
+### Fixed
+
+- Trainers were missing. Wowhead's list of the trainers of Mining in WoW: Forever has 22; the
+  add-on had 10. All are in now, each by the side it serves, the Alliance, the Horde or both: the
+  13 that the classic database knows, and the 9 that are new in Forever, standing where their own
+  pages in Wowhead's database have them: a Junior Mining Trainer in six starting zones, and three
+  more in Zephras Isle and in Riverglades.
+- A trainer that serves both sides is listed to both sides, where each side saw only its own.
+- `/oref where trainer` lists the trainers that teach the rank the character learns next: a
+  Junior Mining Trainer teaches Apprentice only, and is not listed for the other ranks.
+- Artisan Mining was asked of the game under a spell a character in WoW: Forever never
+  learns, so it was never seen as learned. The trainers of Forever teach it as another, 10248.
+
+## 1.0.1
+
+### Fixed
+
+- Many patches were missing. A vein is several of the game's objects (Copper Vein is five), and
+  only the object with the most spawn points was read. Every object's are read now: The Barrens
+  has 56 patches where it had 31, and Felwood, full of veins, has 38 where it had none. 2,622
+  patches in 42 zones, where 1.0.0 had 1,727 in 41.
+- The spawn points the GatherLite add-on's table adds, made from the same pages of Wowhead, are
+  in where a page read here did not show them.
+
+### Changed
+
+- Patches are finer: each takes the spawn points within 3.5% of its map, where it took 5%, so an
+  icon stands closer to the veins it marks. Veins stand still; Skin Forever's skinning areas,
+  where beasts roam, are as they were.
+- A gathering recorded twice, within half a percent of the map of another of the same vein,
+  counts as one spawn point.
+
+## 1.0.0
+
+### Added
+
+- First release. Every ore vein of WoW: Forever that stands on a map, on the world map and the
+  minimap, one icon per patch, with the Mining skill each takes and what mining it gives. The
+  sibling of Skin Forever, on the engine written for it.
+- Coloured rings: the ring around an icon is the rank of the vein you can mine there, pale for
+  Apprentice, green for Journeyman, blue for Expert, orange for Artisan; grey and dimmed is above
+  your skill.
+- What mining gives, from players' own counts, in the tooltip, in the window a click opens and in
+  a tooltip on the vein in the world. The newest veins, for which no table of results is on
+  record yet, are on the map and say "nothing on record".
+- Routes through a zone's patches, to raise your skill or for one vein; a minimap; small dots on
+  the continent and world maps.
+- `/oref where` finds a vein, an item that mining gives, a zone, the best place to raise your
+  skill, and the trainers of the next rank.
+- What the mouse finds: a vein the map has no patch of is put on the map and kept.
+- A page in the game's own options, with the game's own switches, sliders and dropdowns, each
+  saying what it does under the mouse. `/oref` and the round button on the map open it.
+- Every language of the game: English, German, Spanish (of Spain and of Mexico), French, Italian,
+  Korean, Portuguese, Russian and Chinese, Simplified and Traditional. Names come from the game
+  itself. Every command understands English and Spanish words.

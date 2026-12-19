@@ -15,7 +15,7 @@ ns.Locales.deDE = {
 	zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Gebiete sind daher verborgen: %s",
 	noLibrary = "Die Kartenbibliothek (HereBeDragons-Pins) wurde nicht geladen. Die Symbole bleiben aus, bis das AddOn neu installiert wird.",
 	-- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-	updated = "Aktualisiert auf %s: Die Namen von Kürschnerei, ihren Rängen und den Ledern sind nun in jeder Sprache die des Spiels selbst, und jede Übersetzung wurde noch einmal gelesen.",
+	updated = "Aktualisiert auf %s: Die Ränge werden richtig erkannt, alle 23 Ausbilder sind auf der Liste und 70 weitere Bestien haben ihre Gebiete auf der Karte.",
 
 	skill = "Kürschnerei",
 	level = "Stufe",
@@ -68,10 +68,10 @@ ns.Locales.deDE = {
 	share = "Kürschnerei-Gebiet bei %s: %s",
 	sharePlain = "Kürschnerei-Gebiet bei %s",
 	rank = {
-		[8615] = "Kürschnerlehrling",
-		[8619] = "Kürschnergeselle",
-		[8620] = "Kürschnerexperte",
-		[10769] = "Kürschnereifachmann",
+		[8613] = "Kürschnerlehrling",
+		[8617] = "Kürschnergeselle",
+		[8618] = "Kürschnerexperte",
+		[10768] = "Kürschnereifachmann",
 	},
 
 	-- Was die Schaltfläche auf der Karte über sich und über die Zone sagt.
@@ -117,7 +117,7 @@ ns.Locales.deDE = {
 	routeNone = "Nichts in dieser Zone passt zur aktuellen Route.",
 
 	find = {
-		heading = "Wo Häute %s geben: der Anteil der Häute, die es geben, und in wie vielen Gebieten",
+		heading = "Wo Häute %s geben, zuerst die Zonen, die es am meisten geben: der Anteil der Häute, die es geben, und in wie vielen Gebieten",
 		line = "%d. %s   %d%%   Stufen %s   %s",
 		more = "... und %d weitere Zonen",
 		oneBeast = "Wo %s lebt: die Zonen mit den meisten Gebieten zuerst",
@@ -144,9 +144,11 @@ ns.Locales.deDE = {
 		trainerNextLevel = "Eure Kürschnerei ist %d. %s ist gelernt; %s braucht %d Fertigkeit und Stufe %d.",
 		trainerAll = "Eure Kürschnerei ist %d und jeder Rang ist gelernt: Kein Ausbilder hat mehr zu lehren.",
 		trainerList = "Kürschnerei-Ausbilder, je eine Zeile. Anklicken öffnet die Karte, auf der er steht.",
+		trainerListRank = "Kürschnerei-Ausbilder, die %s lehren, je eine Zeile. Anklicken öffnet die Karte, auf der er steht.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... und %d der anderen Seite, nicht aufgeführt.",
 		trainerNoZone = 'In einer Zone namens "%s" steht kein Kürschnerei-Ausbilder.',
+		trainerNoRankZone = 'In einer Zone namens "%s" lehrt kein Kürschnerei-Ausbilder %s: /skinf where trainer zeigt, wer es tut.',
 	},
 
 	chat = {

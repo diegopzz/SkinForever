@@ -14,7 +14,7 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s: the names of Skinning, of its ranks and of the leathers are now the game's own in every language, and every translation was read again.",
+	updated = "Updated to %s: the ranks are read right, all 23 trainers are listed, and 70 more beasts have their areas on the map.",
 
 	skill = "Skinning",
 	level = "Level",
@@ -67,10 +67,10 @@ ns.Locales.enUS = {
 	share = "Skinning area at %s: %s",
 	sharePlain = "Skinning area at %s",
 	rank = {
-		[8615] = "Apprentice Skinning",
-		[8619] = "Journeyman Skinning",
-		[8620] = "Expert Skinning",
-		[10769] = "Artisan Skinning",
+		[8613] = "Apprentice Skinning",
+		[8617] = "Journeyman Skinning",
+		[8618] = "Expert Skinning",
+		[10768] = "Artisan Skinning",
 	},
 
 	-- What the button on the map says of itself and of the zone.
@@ -116,7 +116,7 @@ ns.Locales.enUS = {
 	routeNone = "Nothing in this zone matches the current route.",
 
 	find = {
-		heading = "Where skins give %s: the share of skins that give it, and in how many areas",
+		heading = "Where skins give %s, the zones that give the most first: the share of skins that give it, and in how many areas",
 		line = "%d. %s   %d%%   levels %s   %s",
 		more = "... and %d more zones",
 		oneBeast = "Where %s lives: the zones with the most areas first",
@@ -143,9 +143,11 @@ ns.Locales.enUS = {
 		trainerNextLevel = "Your Skinning is %d. %s is learned; %s needs %d skill and level %d.",
 		trainerAll = "Your Skinning is %d, and every rank is learned: no trainer has more to teach.",
 		trainerList = "Skinning trainers, a line each. Click one to open the map where it stands.",
+		trainerListRank = "Skinning trainers that teach %s, a line each. Click one to open the map where they stand.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... and %d of the other side, not listed.",
 		trainerNoZone = 'No Skinning trainer stands in a zone called "%s".',
+		trainerNoRankZone = 'No Skinning trainer in "%s" teaches %s: /skinf where trainer lists those that do.',
 	},
 
 	chat = {

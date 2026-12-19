@@ -2,13 +2,17 @@
 
 Usage: python -I build_data.py <original-addon-folder> <wago-dir> <addon-output-folder> <client-build>
        [optional: <pfquest-units.lua> <pfquest-esES-units.lua> <skin-to-win-Data.lua> <cmangos-full.sql.gz>
-                  [<wowhead-skinnable.json>]]
+                  [<wowhead-skinnable.json> [<wowhead-forever-npcs-dir>]]]
 
 With the first four, all or none: the skinnable creatures the original add-on did not list are
 added, every creature gets the spawn points pfQuest holds for it today, data/Skins.lua is written
 with what a skin of each creature gives, and the creatures of the original's lists that WoW Forever
 has no skin of on record are left out. With the fifth as well, what can be skinned in WoW Forever
-is Wowhead's own list of it: the creatures on that list that nothing else added are added too.
+is Wowhead's own list of it: the creatures on that list that nothing else added are added too. With
+the sixth as well, the creatures whose pages of Wowhead's database for WoW Forever are saved there,
+one file to a creature, get the spawn points those pages show in the zones nothing else had them in
+(the zones new in Forever), and, in a zone they were already in, the page's points that lie beyond
+an area's reach of every point there.
 
 <wago-dir> holds UiMapAssignment.csv and AreaTable.<locale>.csv exported from wago.tools for
 <client-build> (for example 1.60.1.70205).
@@ -52,6 +56,11 @@ SOURCES_TEXT = chr(10).join((
     '-- (MIT License, Copyright (c) 2026 T-ayy-lor), from Wowhead' + chr(39) + 's WoW Forever database.',
     '-- Spawn points: pfQuest' + chr(39) + 's own tables as they stand today. Models and ranks of the',
     '-- added creatures: the classic creature table of cMaNGOS. See THIRD_PARTY_NOTICES.md.',
+)) + chr(10)
+# Said with the lines above when the pages of Wowhead's database for WoW Forever were read too.
+PAGES_TEXT = chr(10).join((
+    '-- Spawn points of the creatures whose pages were read in Wowhead' + chr(39) + 's database for WoW Forever:',
+    '-- in the zones new in Forever, and in the others where no point of theirs stood.',
 )) + chr(10)
 
 
@@ -182,8 +191,10 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
     version = source_version(addon)
     zone_maps = skdata.load_zone_maps(wago_dir, LOCALES)
     names = skdata.zone_name_map(zone_maps)
-    extra = skdata.read_extra(wago_dir, *extra_paths) if len(extra_paths) in (4, 5) else None
-    SOURCES = SOURCES_TEXT if extra else ''
+    # The paths after the first four come all or none, then one at a time.
+    pages = skdata.wowhead_points(extra_paths[5], zone_maps) if len(extra_paths) == 6 else {}
+    extra = skdata.read_extra(wago_dir, *extra_paths[:5], pages=pages) if len(extra_paths) in (4, 5, 6) else None
+    SOURCES = SOURCES_TEXT + (PAGES_TEXT if pages else '') if extra else ''
     report = skdata.build(os.path.join(addon, 'data', 'HunterSeed.lua'),
                           os.path.join(addon, 'data', 'HunterSeed_esES.lua'), zone_maps, extra=extra)
     summary = skdata.summary(report)
@@ -219,6 +230,9 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
             print("from Wowhead's list of the skinnable in WoW Forever: %d more creatures, %d of them placed on the map" % (
                 len(report['listed']), sum(1 for cid in report['listed'] if cid in report['shown'])))
         print('spawn points refreshed from pfQuest: %d groups grew by %d points' % report['refreshed'])
+        if extra['pages']:
+            print("spawn points from the pages of %d creatures in Wowhead's database for WoW Forever: %d groups, and %d points where the other sources have none"
+                  % (len(extra['pages']), report['fromPages'], report['beyondPages']))
         print('what a skin gives: %d creatures, %d items' % (len(report['skins']), len(report['items'])))
         families = collections.Counter(family or 'no family' for _, _, family, _ in report['unskinnable'])
         if families:
@@ -232,4 +246,4 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
 
 
 if __name__ == '__main__':
-    sys.exit(main(*sys.argv[1:10]))
+    sys.exit(main(*sys.argv[1:11]))

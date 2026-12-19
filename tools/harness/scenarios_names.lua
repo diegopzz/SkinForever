@@ -22,13 +22,20 @@ TEST("a leather is named as the client names its item, and by the strings until 
 	EQUAL(ns.LeatherName("rugged"), L.leather.rugged, "another the client has not named: the strings")
 end)
 
-TEST("the ranks of Skinning and the skill are named as the client names them, else as the strings", function()	EQUAL(ns.RankName(8615), "Apprentice Skinning", "the client's name for the spell")
-	local learned = WOW_STUB.spellNames.enUS[8615]
-	WOW_STUB.spellNames.enUS[8615] = "Leather, first steps"
-	EQUAL(ns.RankName(8615), "Leather, first steps", "whatever the client calls it")
-	WOW_STUB.spellNames.enUS[8615] = false -- the client knows no name for it
-	EQUAL(ns.RankName(8615), L.rank[8615], "and where the client says nothing, the strings")
-	WOW_STUB.spellNames.enUS[8615] = learned
+TEST("the ranks of Skinning are named as the strings have them, for the client calls every rank's spell as the profession; the skill is the client's name, else the strings'", function()
+	-- Forever teaches the ranks as spells the client names "Skinning" one and all: they cannot be
+	-- told apart by the client's names, so the strings name them.
+	local ranks = ns.Ranks
+	EQUAL(#ranks, 4, "four ranks")
+	for index, rank in ipairs(ranks) do
+		EQUAL(ns.RankName(rank.spell), L.rank[rank.spell], "rank " .. index .. ": the strings' name")
+		CHECK(type(L.rank[rank.spell]) == "string" and L.rank[rank.spell] ~= "", "rank " .. index .. " is named")
+		for other = index + 1, #ranks do
+			CHECK(L.rank[rank.spell] ~= L.rank[ranks[other].spell], "ranks " .. index .. " and " .. other .. " are told apart")
+		end
+	end
+	EQUAL(WOW_STUB.spellNames.enUS[ranks[1].spell], "Skinning", "as the client names the spell")
+	EQUAL(ns.RankName(861999), "861999", "a spell that is no rank: its number")
 	EQUAL(ns.SkillName(), L.skill, "without Skinning learned the client says nothing: the strings")
 	local before = W.player.skill
 	W.player.skill = 100

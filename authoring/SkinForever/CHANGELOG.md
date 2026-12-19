@@ -1,5 +1,38 @@
 # Changes
 
+## 2.10.0
+
+### Added
+
+- The areas of 70 more skinnable beasts are on the map: in Mount Hyjal, Zephras Isle,
+  Riverglades and Shen'dralas, and in places of the older zones where no other source had
+  them. Their spawn points are read from the page of each creature on Wowhead's database for
+  WoW: Forever, where players' own counts are kept. 1,763 areas in 44 zones now, where 2.9.1
+  had 1,612 in 41.
+
+### Fixed
+
+- The pages of some beasts had spawn points in zones they were already shown in, beyond every
+  area they had there (Black Drake in Burning Steppes had 48 on record and 3). The 272 points
+  beyond the areas are on the map now.
+- No rank of Skinning was ever seen as learned. The add-on asked the game about the spells the
+  classic database's trainers teach, and the trainers of WoW: Forever teach the ranks under
+  other numbers. So `/skinf where trainer` always spoke of Apprentice, and the line that a rank
+  can be learned was never said.
+- Trainers were missing: Wowhead's list of the trainers of Skinning in WoW: Forever has 23, the
+  add-on had 15. The 8 new in Forever are in, a Junior Skinning Trainer in six starting zones and
+  two Skinners on Zephras Isle, standing where their own pages in Wowhead's database have them.
+- Jayla, whose faction Forever changed, and Rand Rhobart serve both sides, and are listed to both;
+  each side saw only its own before.
+- `/skinf where trainer` lists only the trainers that teach the rank the character learns next: a
+  Junior Skinning Trainer teaches Apprentice only.
+
+### Changed
+
+- `/skinf where` with a leather or an item says in its first line how its zones are ordered:
+  the ones that give the most first, by how often skinning gives the item taken with how many
+  areas lie there.
+
 ## 2.9.1
 
 ### Fixed

@@ -1,0 +1,92 @@
+## Interface: 16001
+## Title: Ore Forever
+## Notes: Ore veins on the world map and minimap: what each vein gives, where a vein is found, where to raise your skill and where to learn its next rank.
+## Title-deDE: Ore Forever
+## Notes-deDE: Erzadern auf der Weltkarte und der Minimap: was jede Ader gibt, wo eine Ader zu finden ist, wo Ihr Eure Fertigkeit steigert und wo Ihr den nächsten Rang lernt.
+## Title-esES: Ore Forever
+## Notes-esES: Filones de mineral en el mapa y el minimapa: lo que da cada filón, dónde se encuentra, dónde subir tu habilidad y dónde aprender el siguiente rango.
+## Title-esMX: Ore Forever
+## Notes-esMX: Vetas de mineral en el mapa y el minimapa: lo que da cada veta, dónde se encuentra, dónde subir tu habilidad y dónde aprender el siguiente rango.
+## Title-frFR: Ore Forever
+## Notes-frFR: Filon de minerai sur la carte du monde et la minicarte : ce que donne chaque filon, où se trouve un minerai, où monter votre compétence et où apprendre le rang suivant.
+## Title-itIT: Ore Forever
+## Notes-itIT: Veni minerari sulla mappa del mondo e sulla minimappa: cosa dà ogni vena, dove si trova, dove aumentare la tua abilità e dove imparare il grado successivo.
+## Title-koKR: Ore Forever
+## Notes-koKR: 세계 지도와 미니맵에 광맥 표시: 어떤 광석을 얻을 수 있는지, 광맥이 어디 있는지, 숙련도를 어디서 올리고 다음 단계를 어디서 배우는지 알려 줍니다.
+## Title-ptBR: Ore Forever
+## Notes-ptBR: Veios de minério no mapa-múndi e no minimapa: o que cada veio dá, onde um veio é encontrado, onde subir sua habilidade e onde aprender a próxima graduação.
+## Title-ruRU: Ore Forever
+## Notes-ruRU: Рудные жилы на карте мира и мини-карте: что дает каждая жила, где она находится, где поднять навык и где изучить следующий ранг.
+## Title-zhCN: Ore Forever
+## Notes-zhCN: 在世界地图和小地图上标出矿脉：每个矿脉能采到什么、矿脉在哪里、去哪里提升技能、去哪里学习下一个等级。
+## Title-zhTW: Ore Forever
+## Notes-zhTW: 在世界地圖和小地圖上標出礦脈：每個礦脈能採到什麼、礦脈在哪裡、去哪裡提升技能、去哪裡學習下一個階級。
+## Author: Ore Forever contributors
+## Version: 1.0.2
+## Category: Map
+## IconTexture: Interface\AddOns\OreForever\assets\icon.tga
+## X-License: GPL-3.0-or-later
+## X-Credits: Where each vein stands and what mining it gives: players' own counts, as Wowhead's WoW Forever database keeps them. Trainers and ranks: cMaNGOS classic-db. Trainer names in seven languages: pfQuest. Game names checked against the client's own tables. Ships LibStub, CallbackHandler-1.0 and HereBeDragons.
+## X-Engine: _gather
+## SavedVariables: OreForeverDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\HereBeDragons\HereBeDragons-2.0.lua
+Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
+
+locales\enUS.lua
+locales\deDE.lua
+locales\esES.lua
+locales\esMX.lua
+locales\frFR.lua
+locales\itIT.lua
+locales\koKR.lua
+locales\ptBR.lua
+locales\ruRU.lua
+locales\zhCN.lua
+locales\zhTW.lua
+locales\nodes_deDE.lua
+locales\nodes_esES.lua
+locales\nodes_esMX.lua
+locales\nodes_frFR.lua
+locales\nodes_koKR.lua
+locales\nodes_ptBR.lua
+locales\nodes_ruRU.lua
+locales\nodes_zhCN.lua
+locales\nodes_zhTW.lua
+
+data\Nodes.lua
+data\Loot.lua
+data\Spots.lua
+data\Zones.lua
+data\Trainers.lua
+
+Profession.lua
+
+src\Strings-enUS.lua
+src\Strings-deDE.lua
+src\Strings-esES.lua
+src\Strings-frFR.lua
+src\Strings-itIT.lua
+src\Strings-koKR.lua
+src\Strings-ptBR.lua
+src\Strings-ruRU.lua
+src\Strings-zhCN.lua
+src\Strings-zhTW.lua
+
+src\Core.lua
+src\Skill.lua
+src\Database.lua
+src\Loot.lua
+src\Trainers.lua
+src\Route.lua
+src\MapPins.lua
+src\Minimap.lua
+src\Announce.lua
+src\Details.lua
+src\MapButton.lua
+src\Options.lua
+src\Hover.lua
+src\Slash.lua
+src\Main.lua

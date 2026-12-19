@@ -5,6 +5,8 @@
 -- (MIT License, Copyright (c) 2026 T-ayy-lor), from Wowhead's WoW Forever database.
 -- Spawn points: pfQuest's own tables as they stand today. Models and ranks of the
 -- added creatures: the classic creature table of cMaNGOS. See THIRD_PARTY_NOTICES.md.
+-- Spawn points of the creatures whose pages were read in Wowhead's database for WoW Forever:
+-- in the zones new in Forever, and in the others where no point of theirs stood.
 
 local ADDON, ns = ...
 ns.Creatures = {

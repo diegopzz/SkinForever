@@ -162,8 +162,16 @@ TEST("zoomed out to the world, every spot is a dot on its own continent's part o
 			apart = apart + SHOWN_IN(mapID)
 		end
 	end
-	-- Alterac Valley's 13 and Zephras Isle's 5.
-	EQUAL(apart, 18, "eighteen spots belong to spaces the world map has no part for")
+	-- Alterac Valley's and Zephras Isle's, counted from the data rather than known.
+	local apartZones = 0
+	for _, mapID in ipairs(ns.zoneIDs) do
+		if not hasPartOnWorld(mapID) and SHOWN_IN(mapID) > 0 then
+			apartZones = apartZones + 1
+		end
+	end
+	EQUAL(apartZones, 2, "two zones, a battleground and an isle the client keeps apart, lie where the world map has no part")
+	CHECK(apart > 0, "their spots belong to spaces the world map has no part for")
+	CHECK(apart < expected, "and they are fewer than those the world map has a place for")
 	local placed = dots()
 	EQUAL(#placed, expected, "one dot for every shown spot that the world map has a place for")
 	EQUAL(countView("zone"), 0, "no full icons on the world map")

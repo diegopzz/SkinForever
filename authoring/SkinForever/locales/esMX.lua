@@ -14,7 +14,7 @@ ns.Locales.esMX = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que sus áreas no se muestran: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos quedan apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: los nombres de Desuello, de sus rangos y de los cueros son ya en cada idioma los del propio juego, y cada traducción se ha releído.",
+	updated = "Actualizado a %s: los rangos se reconocen bien, están los 23 entrenadores y 70 bestias más tienen sus áreas en el mapa.",
 
 	skill = "Desuello",
 	level = "Nivel",
@@ -67,10 +67,10 @@ ns.Locales.esMX = {
 	share = "Área de desuello en %s: %s",
 	sharePlain = "Área de desuello en %s",
 	rank = {
-		[8615] = "Aprendiz de desuello",
-		[8619] = "Oficial de desuello",
-		[8620] = "Desuello experto",
-		[10769] = "Artesano de desuello",
+		[8613] = "Aprendiz de desuello",
+		[8617] = "Oficial de desuello",
+		[8618] = "Desuello experto",
+		[10768] = "Artesano de desuello",
 	},
 
 	-- Lo que dice de sí mismo y de la zona el botón del mapa.
@@ -116,7 +116,7 @@ ns.Locales.esMX = {
 	routeNone = "Nada en esta zona coincide con la ruta actual.",
 
 	find = {
-		heading = "Dónde da un desuello %s: qué parte de los desuellos lo dan y en cuántas áreas",
+		heading = "Dónde da un desuello %s, primero las zonas que más lo dan: qué parte de los desuellos lo dan y en cuántas áreas",
 		line = "%d. %s   %d%%   niveles %s   %s",
 		more = "... y %d zonas más",
 		oneBeast = "Dónde vive %s: primero las zonas con más áreas",
@@ -143,9 +143,11 @@ ns.Locales.esMX = {
 		trainerNextLevel = "Tu Desuello es %d. %s está aprendido; %s necesita %d de habilidad y nivel %d.",
 		trainerAll = "Tu Desuello es %d y ya sabes todos los rangos: ningún instructor tiene más que enseñar.",
 		trainerList = "Instructores de Desuello, uno por línea. Haz clic en uno para abrir el mapa donde está.",
+		trainerListRank = "Instructores de Desuello que enseñan %s, uno por línea. Haz clic en uno para abrir el mapa donde está.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... y %d del otro bando, que no se listan.",
 		trainerNoZone = 'Ningún instructor de Desuello está en una zona llamada "%s".',
+		trainerNoRankZone = 'Ningún instructor de Desuello de la zona "%s" enseña %s: /skinf where trainer indica quién lo enseña.',
 	},
 
 	chat = {

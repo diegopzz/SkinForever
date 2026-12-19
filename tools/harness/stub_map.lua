@@ -4,6 +4,8 @@
 local W = WOW_STUB.world
 UIParent = CreateFrame("Frame", "UIParent")
 
+-- The world itself, which owns the tooltip of whatever the mouse is over in it.
+WorldFrame = CreateFrame("Frame", "WorldFrame", UIParent)
 local map = CreateFrame("Frame", "WorldMapFrame", UIParent)
 map.providers, map.pinPools, map.pins = {}, {}, {}
 map.cursorX, map.cursorY = 0.5, 0.5
@@ -81,16 +83,18 @@ function map:Show()
 end
 map:Hide()
 
--- A frame pool like the client's: a released frame is handed out again.
+-- A frame pool like the client's: a released frame is hidden and handed out again, shown.
 function CreateFramePool()
 	local pool = { free = {} }
 	function pool:Acquire()
 		local frame = tremove(self.free) or self.createFunc()
 		frame.pool = self
+		frame:Show()
 		return frame
 	end
 	function pool:Release(frame)
 		self.resetFunc(self, frame)
+		frame:Hide()
 		tinsert(self.free, frame)
 	end
 	return pool
@@ -117,6 +121,8 @@ function tooltip:SetText(text, _, _, _, _, wrap) self.lines = { { text, wrap = w
 function tooltip:SetOwner(owner, anchor) self.owner, self.anchor, self.lines = owner, anchor, {} end
 function tooltip:IsOwned(owner) return self.owner == owner end
 function tooltip:GetUnit() return nil, self.unit end
+-- The first line of the game's tooltip: what the client writes there names the node under the mouse.
+GameTooltipTextLeft1 = tooltip:CreateFontString("GameTooltipTextLeft1")
 function tooltip:ClearLines() self.lines = {} end
 
 TooltipDataProcessor = { AddTooltipPostCall = function(kind, handler)

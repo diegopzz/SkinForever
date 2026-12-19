@@ -1,0 +1,58 @@
+# Changes
+
+## 1.0.2
+
+### Fixed
+
+- Trainers were missing. Wowhead's list of the trainers of Herbalism in WoW: Forever has 31; the
+  add-on had 11. All are in now, each by the side it serves, the Alliance, the Horde or both: the
+  22 that the classic database knows, and the 9 that are new in Forever, standing where their own
+  pages in Wowhead's database have them: a Junior Herbalism Trainer in six starting zones, and
+  three more in Zephras Isle and in Alterac Mountains.
+- A trainer that serves both sides is listed to both sides, where each side saw only its own.
+- `/herbf where trainer` lists the trainers that teach the rank the character learns next: a
+  Junior Herbalism Trainer teaches Apprentice only, and is not listed for the other ranks.
+
+## 1.0.1
+
+### Fixed
+
+- Many patches were missing. A herb is several of the game's objects (Peacebloom is one in the
+  starting zones and another in The Barrens), and only the object with the most spawn points was
+  read. Every object's are read now: The Barrens has 64 patches where it had 28, Peacebloom
+  standing in 36 of them where it stood in 8, and Felwood, full of herbs, has 44 where it had
+  none. 3,417 patches in 42 zones, where 1.0.0 had 2,021 in 41.
+- The spawn points the GatherLite add-on's table adds, made from the same pages of Wowhead, are
+  in where a page read here did not show them.
+
+### Changed
+
+- Patches are finer: each takes the spawn points within 3.5% of its map, where it took 5%, so an
+  icon stands closer to the herbs it marks. Herbs stand still; Skin Forever's skinning areas,
+  where beasts roam, are as they were.
+- A gathering recorded twice, within half a percent of the map of another of the same herb,
+  counts as one spawn point.
+
+## 1.0.0
+
+### Added
+
+- First release. Every herb of WoW: Forever on the world map and the minimap, one icon per patch,
+  with the Herbalism skill each takes and what gathering it gives. The sibling of Skin Forever, on
+  the engine written for it.
+- Coloured rings: the ring around an icon is the rank of the herb you can pick there, pale for
+  Apprentice, green for Journeyman, blue for Expert, orange for Artisan; grey and dimmed is above
+  your skill.
+- What gathering gives, from players' own counts, in the tooltip, in the window a click opens
+  and in a tooltip on the herb in the world. The newest herbs, for which no table of results is
+  on record yet, are on the map and say "nothing on record".
+- Routes through a zone's patches, to raise your skill or for one herb; a minimap; small dots on
+  the continent and world maps.
+- `/herbf where` finds a herb, an item that gathering gives, a zone, the best place to raise your
+  skill, and the trainers of the next rank.
+- What the mouse finds: a herb the map has no patch of is put on the map and kept.
+- A page in the game's own options, with the game's own switches, sliders and dropdowns, each
+  saying what it does under the mouse. `/herbf` and the round button on the map open it.
+- Every language of the game: English, German, Spanish (of Spain and of Mexico), French, Italian,
+  Korean, Portuguese, Russian and Chinese, Simplified and Traditional. Names come from the game
+  itself. Every command understands English and Spanish words.
