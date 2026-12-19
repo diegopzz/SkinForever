@@ -1,5 +1,26 @@
 # Changes
 
+## 1.0.4
+
+### Fixed
+
+- The green route line stayed where it had been planned, and jumped at every skill point
+  of Herbalism. It follows you now: it starts where you stand and moves with you as you walk, a
+  patch you reach leaves it and the line goes on to the next ones, and those keep their order,
+  so a skill point or a changed setting no longer makes the line jump. `/herbf route skill` and
+  `/herbf route herb` plan it anew from where you stand, as does entering another zone, and the
+  route no longer leads into the patch you are standing in.
+- A waypoint put on a patch was not followed by the game's arrow: the arrow stayed on a quest
+  or went from one quest to another. It follows the marker now, as it does for a marker you
+  click on the map.
+
+### Changed
+
+- A marker goes away when you arrive, with one line in chat; one you put where you already
+  are stays. After a reload, the marker is still known as this add-on's.
+- `/herbf waypoint`, and Control with a click on the map button, go to the nearest patch you are
+  not standing in already.
+
 ## 1.0.3
 
 ### Added

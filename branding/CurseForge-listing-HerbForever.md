@@ -1,6 +1,6 @@
 # What to put on Herb Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/HerbForever-1.0.3.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/HerbForever-1.0.4.zip`, which GitHub
 uploads by itself once the add-on's project number is in `tools/curseforge.json` and a change is
 merged to `main` (see "Release" in the root README). Until the project exists, the packaging
 makes the zip and nothing is uploaded.
@@ -39,8 +39,10 @@ and the minimap, with the Herbalism skill each herb takes and what gathering it 
 - **What gathering gives.** From players' own counts: "Mageroyal 1-3, Swiftthistle 21%".
 - **Hover** an icon for every herb there, the skill it takes and what gathering it gives.
   **Left-click** for a window with them all; a click on a herb in it says where it lives.
-  **Right-click** for a waypoint.
-- **Routes.** A line through your zone's patches, for raising your skill or for one herb.
+  **Right-click** for a waypoint, which the arrow at the top of the screen follows; it
+  goes away when you arrive.
+- **Routes.** A line through your zone's patches, for raising your skill or for one herb. It
+  starts where you stand and follows you; a patch you reach leaves it.
 - **Where does an item come from?** `/herbf where swiftthistle` ranks the zones that give it and
   opens the best one's map.
 - **Where does a herb grow?** `/herbf where dreamfoil` lists the zones that hold it, the ones
@@ -93,7 +95,7 @@ command. English and Spanish words both work, on a client in any language.
 | `/herbf kind dreamfoil` · `/herbf tipo hojasueño` | which herb; `auto` picks the best you can pick |
 | `/herbf map` · `/herbf mapa` | switch the world map icons on or off |
 | `/herbf minimap` · `/herbf minimapa` | toggle minimap icons |
-| `/herbf waypoint` · `/herbf marcador` | waypoint to the nearest patch in your zone |
+| `/herbf waypoint` · `/herbf marcador` | waypoint to the nearest patch in your zone, one you are not in already |
 | `/herbf save` · `/herbf guardar` | put the herb under the mouse on the map |
 | `/herbf where swiftthistle` · `/herbf donde swiftthistle` | where gathering gives an item |
 | `/herbf where dreamfoil` · `/herbf donde hojasueño` | where a herb grows |
@@ -125,6 +127,14 @@ GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.m
 Herb Forever shows every herb of WoW: Forever on the world map and the minimap: what gathering
 each gives, where an item comes from, where a herb grows, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.0.4
+
+- Fixed: the green route line stayed where it had been planned and jumped at every skill
+  point. It follows you now: it starts where you stand, a patch you reach leaves it, and the
+  rest keep their order.
+- Fixed: the arrow at the top of the screen follows a waypoint put on a patch.
+- A waypoint goes away when you arrive, with one line in chat.
 
 ### 1.0.3
 

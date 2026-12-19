@@ -30,6 +30,7 @@ L.moreKinds = "还有 %d 种 - 左键点击查看全部"
 L.spotHint = "左键点击：详细信息    右键点击：路径点    Shift+右键点击：分享"
 L.waypoint = "路径点"
 L.waypointSet = "路径点已设置：%s (%d, %d)"
+L.waypointArrived = "路径点已移除：你已到达。"
 L.waypointUnavailable = "此客户端不允许插件在地图上设置路径点。"
 
 L.discoveredSpot = "鼠标发现的采集点"

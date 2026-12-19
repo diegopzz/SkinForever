@@ -6,7 +6,7 @@ sibling of [Skin Forever](https://www.curseforge.com/wow/addons/skinforever), on
 written for it, with data of its own; **Herb Forever** does the same for Herbalism.
 
 **Status: checked offline, never yet in the game.** Every file is compiled with Lua 5.1, the
-version the game uses, and 171 scenarios run the add-on against a stand-in for the game client:
+version the game uses, and 187 scenarios run the add-on against a stand-in for the game client:
 loading, the map icons and where they sit on zone, continent and world maps, the tooltips, the
 window a click opens, routes, the minimap, zoomed-out maps, what the mouse finds, the settings
 page and what each setting says to the mouse, the commands, the lookups of a vein, an item and a
@@ -54,17 +54,21 @@ No other add-on is needed. It can be installed next to Skin Forever and Herb For
   it gives; veins you can mine come first.
 - **Click for more.** Left-click opens a window with every vein of the patch; a click on a vein
   in it says in chat where it lives, and opens the map of the zone with the most of it.
-  Right-click on the icon puts the client's waypoint marker on the patch. With Shift held, a
-  right-click puts the place into the chat box, as a link that shows it on the map of whoever
-  clicks it.
+  Right-click on the icon puts the client's waypoint marker on the patch, and the arrow at the top
+  of the screen leads there; on arrival the marker goes away by itself. (One put where you
+  already are stays: there was no way to it.) With Shift held, a right-click puts the place
+  into the chat box, as a link that shows it on the map of whoever clicks it.
 - **Minimap icons** for the patches of the zone you are in. They take the size and the opacity
   settings, as the map's icons do.
 - **Zoomed out.** On a continent's map and on the world map the same patches are small dots in
   the colour of their ring, to take a whole continent in at a glance. They answer the mouse like
   the icons do, and a switch in the settings turns them off.
 - **Routes.** A skill-up route joins the hardest veins you can mine; a vein route joins the
-  patches of one vein. A route begins where you are standing, or at the city's gate when you are
-  in a capital. It is drawn as a real line that follows pans and zooms.
+  patches of one vein. The line begins where you are standing and follows you as you walk, or
+  begins at the city's gate when you are in a capital. A patch you reach leaves the route, which
+  goes on to the next ones in their order: a skill point does not make the line jump. Typing
+  the route command again plans it anew from where you stand, and it never leads into the
+  patch you are standing in. It is drawn as a real line that follows pans and zooms.
 - **World tooltips.** Veins you mouse over show the skill they take, the three likeliest results
   of mining and whether you can mine them.
 - **What the mouse finds.** The game shows a vein's name when the mouse is over it. Where the map
@@ -99,7 +103,8 @@ among the round buttons of Questie, RareScanner and GatherLite. It wears the cli
 for Mining, filling its ring as those add-ons' icons fill theirs. Hovering it names the add-on,
 says your Mining skill and how much of the zone on the map lies within it, and what its clicks
 do: a left click opens the settings, a right click switches the icons off and on, and a click
-with Control held puts a waypoint on the nearest patch of the zone you are in.
+with Control held puts a waypoint on the nearest patch of the zone you are in, passing over one you
+are standing in already.
 
 The settings are a page of the game's own options, where every other add-on's are: the game
 menu, Options, Add-ons, Ore Forever. `/oref` on its own and `/oref options` open the options
@@ -137,7 +142,7 @@ command. English and Spanish words both work, on a client in any language.
 | `/oref kind tin vein` · `/oref tipo filón de estaño` | which vein; `auto` picks the best you can mine |
 | `/oref map` · `/oref mapa` | switch the world map icons on or off |
 | `/oref minimap` · `/oref minimapa` | toggle minimap icons |
-| `/oref waypoint` · `/oref marcador` | waypoint to the nearest patch in your zone |
+| `/oref waypoint` · `/oref marcador` | waypoint to the nearest patch in your zone that you are not standing in |
 | `/oref save` · `/oref guardar` | put the vein under the mouse on the map |
 | `/oref where tin ore` · `/oref donde mineral de estaño` | where mining gives an item |
 | `/oref where tin vein` · `/oref donde filón de estaño` | where a vein stands |
@@ -239,18 +244,21 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 
 1. In the list of add-ons, Ore Forever has its own icon, an ore crystal in a ring of four
    colours, and its notes in the client's language. After logging in, the chat says
-   `Ore Forever: 1.0.3 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
+   `Ore Forever: 1.0.4 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.0.3 brings. `/oref status` begins `Version 1.0.3, client locale
-   enUS` (on a Spanish client, `Versión 1.0.3, idioma del cliente esES`), says
+   one line more says what 1.0.4 brings. `/oref status` begins `Version 1.0.4, client locale
+   enUS` (on a Spanish client, `Versión 1.0.4, idioma del cliente esES`), says
    `Zones: 42 loaded with 5129 patches, 0 not found on this client`, lists the switches, four
    libraries, each with a version number, and `Errors on record: 0`.
    with a version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
-   for the window with the veins, right-click for a waypoint on the patch. Zoom and pan: the
-   icons stay on their places. Change zone on the map and come back: the icons are back, whole.
+   for the window with the veins, right-click for a waypoint on the patch: the arrow at the top of
+   the screen leads to it. Zoom and pan: the icons stay on their places. Change zone on the map
+   and come back: the icons are back, whole.
 3. `/oref route skill`. A line runs from where you stand through several patches and follows
-   pans and zooms. `/oref route off` removes it.
+   pans and zooms. Walk on with the map open: the line's start follows you; come to the
+   first patch and it leaves the route, which goes on to the next in their order.
+   `/oref route off` removes it.
 4. The minimap shows icons for the patches near you.
 5. Zoom out to the continent, then to the world map: the patches are small dots there, each on
    the part of the world map its continent occupies. If the continents show dots but the world

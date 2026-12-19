@@ -321,6 +321,10 @@ local function ValidateSettings(db)
 	if type(db.errors) ~= "table" then
 		db.errors = {}
 	end
+	-- The marker this add-on put last, { mapID, x, y }, while the client still has it.
+	if type(db.waypoint) ~= "table" then
+		db.waypoint = nil
+	end
 end
 
 local function LoadSettings()

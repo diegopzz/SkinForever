@@ -30,6 +30,7 @@ L.moreKinds = "還有 %d 種 - 左鍵點擊查看全部"
 L.spotHint = "左鍵點擊：詳細資訊    右鍵點擊：導航點    Shift+右鍵點擊：分享"
 L.waypoint = "導航點"
 L.waypointSet = "導航點已設置：%s (%d, %d)"
+L.waypointArrived = "導航點已移除：你已抵達。"
 L.waypointUnavailable = "此用戶端不允許插件在地圖上設置導航點。"
 
 L.discoveredSpot = "滑鼠發現的採集點"

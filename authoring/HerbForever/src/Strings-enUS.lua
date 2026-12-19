@@ -31,6 +31,7 @@ L.moreKinds = "and %d more - left-click to see them all"
 L.spotHint = "Left-click: details    Right-click: waypoint    Shift-right-click: share"
 L.waypoint = "Waypoint"
 L.waypointSet = "Waypoint set: %s (%d, %d)"
+L.waypointArrived = "Waypoint removed: you have arrived."
 L.waypointUnavailable = "This client does not let add-ons set map waypoints."
 
 L.discoveredSpot = "Found by the mouse"

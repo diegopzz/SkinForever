@@ -31,6 +31,7 @@ L.moreKinds = "и еще %d - щелкните слева, чтобы увиде
 L.spotHint = "ЛКМ: подробности    ПКМ: метка    Shift + ПКМ: поделиться"
 L.waypoint = "Метка"
 L.waypointSet = "Метка поставлена: %s (%d, %d)"
+L.waypointArrived = "Метка снята: вы на месте."
 L.waypointUnavailable = "Этот клиент не позволяет аддонам ставить метки на карте."
 
 L.discoveredSpot = "Найдено мышью"

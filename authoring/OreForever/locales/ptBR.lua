@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s pronto: %d nós de minério em %d zonas. Digite /oref para ver as opções."
 L.firstRun = "Primeira vez: abra o mapa e clique no botão de minério na borda esquerda dele para ver as opções; só |cff6ed1ff/oref|r também as abre. /oref where Filão de estanho diz onde fica um filão."
 -- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-L.updated = "Atualizado para %s: cada nó mostra agora o ícone do seu minério, e há o dobro de nós: 5129 lugares em 42 zonas."
+L.updated = "Atualizado para %s: a linha verde agora segue você. Ela começa onde você está, um nó alcançado sai dela, e um ponto de habilidade não a faz mais pular."
 L.zonesUnresolved = "Estas zonas não existem neste cliente, então seus nós não aparecem: %s"
 
 L.noSkill = "Mineração não aprendida"

@@ -1,6 +1,6 @@
 # What to put on Ore Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/OreForever-1.0.3.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/OreForever-1.0.4.zip`, which GitHub
 uploads by itself once the add-on's project number is in `tools/curseforge.json` and a change is
 merged to `main` (see "Release" in the root README). Until the project exists, the packaging
 makes the zip and nothing is uploaded.
@@ -39,8 +39,10 @@ map and the minimap, with the Mining skill each vein takes and what mining it gi
 - **What mining gives.** From players' own counts: "Silver Ore 1, Pyrite 2%, Moss Agate 1.7%".
 - **Hover** an icon for every vein there, the skill it takes and what mining it gives.
   **Left-click** for a window with them all; a click on a vein in it says where it lives.
-  **Right-click** for a waypoint.
-- **Routes.** A line through your zone's patches, for raising your skill or for one vein.
+  **Right-click** for a waypoint, which the arrow at the top of the screen follows; it
+  goes away when you arrive.
+- **Routes.** A line through your zone's patches, for raising your skill or for one vein. It
+  starts where you stand and follows you; a patch you reach leaves it.
 - **Where does an item come from?** `/oref where tin ore` ranks the zones that give it and opens
   the best one's map.
 - **Where does a vein stand?** `/oref where tin vein` lists the zones that hold it, the ones with
@@ -93,7 +95,7 @@ command. English and Spanish words both work, on a client in any language.
 | `/oref kind tin vein` · `/oref tipo filón de estaño` | which vein; `auto` picks the best you can mine |
 | `/oref map` · `/oref mapa` | switch the world map icons on or off |
 | `/oref minimap` · `/oref minimapa` | toggle minimap icons |
-| `/oref waypoint` · `/oref marcador` | waypoint to the nearest patch in your zone |
+| `/oref waypoint` · `/oref marcador` | waypoint to the nearest patch in your zone, one you are not in already |
 | `/oref save` · `/oref guardar` | put the vein under the mouse on the map |
 | `/oref where tin ore` · `/oref donde mineral de estaño` | where mining gives an item |
 | `/oref where tin vein` · `/oref donde filón de estaño` | where a vein stands |
@@ -125,6 +127,14 @@ GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.m
 Ore Forever shows every ore vein of WoW: Forever on the world map and the minimap: what mining
 each gives, where an item comes from, where a vein stands, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.0.4
+
+- Fixed: the green route line stayed where it had been planned and jumped at every skill
+  point. It follows you now: it starts where you stand, a patch you reach leaves it, and the
+  rest keep their order.
+- Fixed: the arrow at the top of the screen follows a waypoint put on a patch.
+- A waypoint goes away when you arrive, with one line in chat.
 
 ### 1.0.3
 

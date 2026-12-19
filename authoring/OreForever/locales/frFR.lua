@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s prêt : %d nœuds de minerai dans %d zones. Écrivez /oref pour voir les options."
 L.firstRun = "Première fois : ouvrez la carte et cliquez, sur son bord gauche, sur le bouton du minerai pour voir les options ; |cff6ed1ff/oref|r seul les ouvre aussi. /oref where Filon d’étain dit où se trouve un filon."
 -- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-L.updated = "Mis à jour en %s : chaque nœud porte désormais l'icône de son minerai, et il y a deux fois plus de nœuds : 5129 lieux dans 42 zones."
+L.updated = "Mis à jour en %s : la ligne verte vous suit désormais. Elle part de l'endroit où vous êtes, une parcelle atteinte la quitte, et un point de compétence ne la fait plus sauter."
 L.zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs nœuds ne sont donc pas montrés : %s"
 
 L.noSkill = "Minage non appris"

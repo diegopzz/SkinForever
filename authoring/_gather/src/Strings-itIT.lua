@@ -31,6 +31,7 @@ L.moreKinds = "e altri %d - clic sinistro per vederli tutti"
 L.spotHint = "Clic sinistro: dettagli    Clic destro: segnalino    Maiusc + clic destro: condividi"
 L.waypoint = "Segnalino"
 L.waypointSet = "Segnalino impostato: %s (%d, %d)"
+L.waypointArrived = "Segnalino rimosso: sei arrivato."
 L.waypointUnavailable = "Questo client non permette agli addon di mettere segnalini sulla mappa."
 
 L.discoveredSpot = "Trovato con il mouse"

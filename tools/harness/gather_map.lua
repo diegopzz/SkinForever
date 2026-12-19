@@ -320,19 +320,22 @@ TEST("Escape closes the details window", function()
 	CHECK(not window:IsShown(), "closed by Escape")
 end)
 
-TEST("right-click puts the client's waypoint on that patch", function()
+TEST("right-click puts the client's waypoint on that patch, followed by its arrow", function()
 	local zone = MIXED_ZONE() or ns.zoneIDs[1]
 	OPEN_MAP(zone)
 	local icon = WOW_STUB.MapIcons()[1]
-	W.waypoint = nil
+	W.waypoint, W.tracking = nil, false
 	local before = #WOW_STUB.chat
 	WOW_STUB.Run(icon, "OnClick", "RightButton")
 	CHECK(W.waypoint ~= nil, "a waypoint was set")
 	EQUAL(W.waypoint.mapID, zone, "on this zone")
 	EQUAL(W.waypoint.x, icon.spot.x, "at the patch's x")
 	EQUAL(W.waypoint.y, icon.spot.y, "at the patch's y")
+	EQUAL(W.tracking, true, "and the game is asked to follow it")
 	CHECK(WOW_STUB.chat[#WOW_STUB.chat]:find(ns.L.waypointSet:match("^%S+"), 1, true), "confirmed in chat")
 	EQUAL(#WOW_STUB.chat, before + 1, "with one line")
+	W.waypoint, W.tracking = nil, false
+	WOW_STUB.Tick(0.6, 2)
 end)
 
 TEST("the 'all' filter shows every patch and dims those above the skill", function()

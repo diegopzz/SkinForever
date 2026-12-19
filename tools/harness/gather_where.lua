@@ -275,28 +275,34 @@ TEST("the kind command chooses the kind of node a route follows, by its name in 
 	SKILL(before)
 end)
 
-TEST("the waypoint command aims at the nearest patch shown in the character's zone", function()
+TEST("the waypoint command aims at the nearest patch shown that the character is not standing on", function()
 	local before = SKILL(100)
 	local zone = MIXED_ZONE() or ns.zoneIDs[1]
 	local spot = ns.zones[zone].spots[1]
 	WOW_STUB.Zone(zone, spot.x, spot.y)
+	-- The character stands on the first patch: within twenty yards of it nothing else is
+	-- chosen, so the nearest one beyond that is.
+	local width, height = C_Map.GetMapWorldSize(zone)
 	local nearest, best = nil, math.huge
 	for _, candidate in ipairs(ns.zones[zone].spots) do
 		if candidate.shown then
-			local distance = (candidate.x - spot.x) ^ 2 + (candidate.y - spot.y) ^ 2
-			if distance < best then
-				nearest, best = candidate, distance
+			local yards = ((candidate.x - spot.x) * width) ^ 2 + ((candidate.y - spot.y) * height) ^ 2
+			if yards > 400 and yards < best then
+				nearest, best = candidate, yards
 			end
 		end
 	end
-	CHECK(nearest ~= nil, "a patch is shown in this zone")
-	W.waypoint = nil
+	CHECK(nearest ~= nil, "a patch is shown beyond twenty yards in this zone")
+	W.waypoint, W.tracking = nil, false
 	local from = #WOW_STUB.chat
 	WOW_STUB.Slash("marcador")
 	CHECK(W.waypoint ~= nil, "a waypoint is set")
 	EQUAL(W.waypoint.mapID, zone, "in this zone")
-	CHECK(W.waypoint.x == nearest.x and W.waypoint.y == nearest.y, "on the nearest patch shown")
+	CHECK(W.waypoint.x == nearest.x and W.waypoint.y == nearest.y, "on the nearest patch not underfoot")
+	EQUAL(W.tracking, true, "followed by the arrow")
 	EQUAL(SAID(from)[1], L.waypointSet:format(ns.SpotKinds(nearest)[1], nearest.x * 100 + 0.5, nearest.y * 100 + 0.5), "said in chat")
+	W.waypoint, W.tracking = nil, false
+	WOW_STUB.Tick(0.6, 2)
 
 	WOW_STUB.Zone(2600, 0.5, 0.5) -- a map the data has no patch in
 	W.waypoint = nil

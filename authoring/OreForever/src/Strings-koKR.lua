@@ -30,6 +30,7 @@ L.moreKinds = "외 %d개 - 왼쪽 클릭으로 모두 보기"
 L.spotHint = "왼쪽 클릭: 세부 정보    오른쪽 클릭: 표식    Shift + 오른쪽 클릭: 공유"
 L.waypoint = "표식"
 L.waypointSet = "표식 설정: %s (%d, %d)"
+L.waypointArrived = "표식 해제됨: 도착했습니다."
 L.waypointUnavailable = "이 클라이언트에서는 애드온이 지도에 표식을 설정할 수 없습니다."
 
 L.discoveredSpot = "마우스로 찾은 장소"

@@ -28,7 +28,7 @@ L.title = "Ore Forever"
 L.loaded = "%s pronto: %d nodi di minerale in %d zone. Scrivi /oref per vedere le opzioni."
 L.firstRun = "Prima volta: apri la mappa e premi il pulsante del minerale sul suo bordo sinistro per vedere le opzioni; anche solo |cff6ed1ff/oref|r le apre. /oref where Tin Vein dice dove si trova una vena."
 -- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-L.updated = "Aggiornato alla %s: ogni nodo porta ora l'icona del suo minerale, e i nodi sono il doppio: 5129 luoghi in 42 zone."
+L.updated = "Aggiornato alla %s: la linea verde ora ti segue. Parte da dove sei, un nodo raggiunto la lascia, e un punto di abilità non la fa più saltare."
 L.zonesUnresolved = "Queste zone non esistono su questo client, quindi i loro nodi non sono mostrati: %s"
 
 L.noSkill = "Estrazione non imparata"

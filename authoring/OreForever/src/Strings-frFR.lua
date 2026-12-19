@@ -31,6 +31,7 @@ L.moreKinds = "et %d de plus - clic gauche pour tout voir"
 L.spotHint = "Clic gauche : fiche    Clic droit : marqueur    Maj + clic droit : partager"
 L.waypoint = "Marqueur"
 L.waypointSet = "Marqueur posé : %s (%d, %d)"
+L.waypointArrived = "Marqueur retiré : vous êtes arrivé."
 L.waypointUnavailable = "Ce client ne laisse pas les addons poser de marqueurs sur la carte."
 
 L.discoveredSpot = "Trouvé à la souris"

@@ -1,7 +1,15 @@
--- Routes: picks the patches worth visiting and draws a line between them on the zone map.
+-- Routes: picks the patches worth visiting and draws a line from where the character stands to
+-- them, in their order, on the zone map. The line follows the character: it sets out from where
+-- the character is now, and a patch reached leaves it.
 local ADDON, ns = ...
 
 local LINE = { 0.68, 1, 0.20 }
+
+-- This close to the middle of a patch, as a share of the map, the character has reached it. The
+-- nodes of a patch all lie within 0.012 of its middle.
+local REACHED = 0.012
+-- How often, in seconds, the route looks whether the character has reached a patch of it.
+local CHECK_EVERY = 0.5
 
 -- ---------------------------------------------------------------------------------------------
 -- planning
@@ -62,6 +70,56 @@ function ns.OrderRoute(stops, startX, startY, maxStops)
 		end
 	end
 	return route
+end
+
+-- The stops of `previous` that are still among `open`, in their order, and after them the
+-- patches of `open` that are new to the route, the nearest to the last stop first, up to
+-- `maxStops`. Nothing when none of `previous` is left: the route is then ordered anew.
+local function KeepOrder(previous, open, maxStops)
+	local left = {}
+	for _, spot in ipairs(open) do
+		left[spot] = true
+	end
+	local kept = {}
+	for _, spot in ipairs(previous) do
+		if left[spot] and #kept < maxStops then
+			kept[#kept + 1] = spot
+			left[spot] = nil
+		end
+	end
+	if #kept == 0 then
+		return nil
+	end
+	local fromX, fromY = kept[#kept].x, kept[#kept].y
+	while #kept < maxStops do
+		local best, bestDistance = nil, math.huge
+		for _, spot in ipairs(open) do
+			if left[spot] then
+				local distance = Distance(fromX, fromY, spot.x, spot.y)
+				if distance < bestDistance then
+					best, bestDistance = spot, distance
+				end
+			end
+		end
+		if not best then
+			break
+		end
+		left[best] = nil
+		kept[#kept + 1] = best
+		fromX, fromY = best.x, best.y
+	end
+	return kept
+end
+
+-- Whether the character stands in `spot` already. In another zone, or on another map, not.
+function ns.SpotReached(spot)
+	local position = spot.mapID == ns.playerMapID and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(spot.mapID, "player")
+	local x, y = ns.SplitPosition(position)
+	if not x then
+		return false
+	end
+	local dx, dy = spot.x - x, spot.y - y
+	return dx * dx + dy * dy <= REACHED * REACHED
 end
 
 -- The kind of node a "kind" route goes for in `zone`: the chosen kind, or with "auto" the best
@@ -141,8 +199,11 @@ function ns.RouteStart(mapID)
 	return 0.5, 0.5
 end
 
--- The route for the zone on screen, or nil when the zone has nothing for the current mode.
-function ns.BuildRoute(mapID)
+-- The route for the zone on screen, or nil when the zone has nothing for the current mode. With
+-- `before`, the route drawn before in this zone, mode and kind, its patches keep their order:
+-- planned again at every change of the skill, the line would jump about the map. A patch the
+-- character stands in is reached, and is left out of the route unless there is no other.
+function ns.BuildRoute(mapID, before)
 	local mode = ns.db.routeMode
 	local zone = mapID and ns.zones[mapID]
 	if mode == "off" or not zone then
@@ -156,11 +217,25 @@ function ns.BuildRoute(mapID)
 	if #candidates == 0 then
 		return nil
 	end
+	local open = {}
+	for _, spot in ipairs(candidates) do
+		if not ns.SpotReached(spot) then
+			open[#open + 1] = spot
+		end
+	end
+	local allReached = #open == 0
 	local startX, startY = ns.RouteStart(mapID)
+	local stops
+	if not allReached and before and before.mapID == mapID and before.mode == mode and before.kind == kind then
+		stops = KeepOrder(before.stops, open, ns.db.routeStops)
+	end
+	if not stops then
+		stops = ns.OrderRoute(allReached and candidates or open, startX, startY, ns.db.routeStops)
+	end
 	return {
 		mapID = mapID, mode = mode, kind = kind, total = total,
-		startX = startX, startY = startY,
-		stops = ns.OrderRoute(candidates, startX, startY, ns.db.routeStops),
+		startX = startX, startY = startY, allReached = allReached,
+		stops = stops,
 	}
 end
 
@@ -172,7 +247,7 @@ end
 -- canvas instead buries them under that art and rescales them with every zoom step.
 local overlay, startMarker
 local lines = {}
-local route, elapsed
+local route, elapsed, checked
 local updater = CreateFrame("Frame")
 
 local function EnsureOverlay()
@@ -251,8 +326,11 @@ local function Draw()
 		return -(value - top) / (bottom - top) * height
 	end
 
+	-- The line sets out from where the character is now, not from where the route was planned:
+	-- walking on with the map open, it is not left behind.
+	local startX, startY = ns.RouteStart(route.mapID)
 	local count = 0
-	local previousX, previousY = route.startX, route.startY
+	local previousX, previousY = startX, startY
 	for _, stop in ipairs(route.stops) do
 		local x1, y1, x2, y2 = ns.ClipSegment(previousX, previousY, stop.x, stop.y, left, right, top, bottom)
 		if x1 then
@@ -282,13 +360,26 @@ local function Draw()
 		end
 	end
 
-	if route.startX >= left and route.startX <= right and route.startY >= top and route.startY <= bottom then
+	if startX >= left and startX <= right and startY >= top and startY <= bottom then
 		startMarker:ClearAllPoints()
-		startMarker:SetPoint("TOPLEFT", overlay, "TOPLEFT", toX(route.startX) - 7, toY(route.startY) - 7)
+		startMarker:SetPoint("TOPLEFT", overlay, "TOPLEFT", toX(startX) - 7, toY(startY) - 7)
 		startMarker:Show()
 	else
 		startMarker:Hide()
 	end
+end
+
+-- Whether the character has reached a patch of the route on screen.
+local function RouteReached()
+	if not (route and route.mapID == ns.playerMapID) then
+		return false
+	end
+	for _, stop in ipairs(route.stops) do
+		if ns.SpotReached(stop) then
+			return true
+		end
+	end
+	return false
 end
 
 ns.Script(updater, "OnUpdate", function(self, delta)
@@ -300,13 +391,25 @@ ns.Script(updater, "OnUpdate", function(self, delta)
 	if elapsed < 0.03 then
 		return
 	end
-	elapsed = 0
+	-- Twice a second at most: a patch reached leaves the route, which goes on from where the
+	-- character stands.
+	checked, elapsed = checked + elapsed, 0
+	if checked >= CHECK_EVERY then
+		checked = 0
+		if RouteReached() ~= route.allReached then
+			ns.UpdateRoute()
+			return
+		end
+	end
 	Draw()
 end)
 
--- Rebuilds the route for the zone on screen. Called when that zone, the skill or a route
--- setting changes; the line itself follows every pan and zoom.
-function ns.UpdateRoute()
+-- Rebuilds the route for the zone on screen. Called when that zone, the skill or a route setting
+-- changes, and when the character reaches a patch of it; the line itself follows every pan and
+-- zoom. With `anew`, the patches are ordered again from where the character stands; without it,
+-- the patches of the route drawn before keep their order.
+function ns.UpdateRoute(anew)
+	local before = not anew and route or nil
 	route, ns.route = nil, nil
 	updater:Hide()
 	if overlay then
@@ -315,7 +418,7 @@ function ns.UpdateRoute()
 	if ns.db.routeMode == "off" or not ns.db.enabled then
 		return
 	end
-	route = ns.BuildRoute(ns.viewedMapID)
+	route = ns.BuildRoute(ns.viewedMapID, before)
 	if not route then
 		return
 	end
@@ -325,7 +428,7 @@ function ns.UpdateRoute()
 	end
 	ns.route = route
 	overlay:Show()
-	elapsed = 1
+	elapsed, checked = 1, 0
 	updater:Show()
 end
 
@@ -336,10 +439,10 @@ local function KindName(kind)
 end
 
 -- Switches the route mode and says in chat what is drawn now. The commands and the settings
--- page both come through here.
+-- page both come through here; the route is then planned anew.
 function ns.SetRouteMode(mode)
 	ns.db.routeMode = mode
-	ns.UpdateRoute()
+	ns.UpdateRoute(true)
 	local L = ns.L
 	if mode == "off" then
 		ns.Print(L.chat.routeOff)
@@ -376,4 +479,9 @@ ns.OnMessage("SpotsChanged", function()
 	if ns.db.routeMode ~= "off" then
 		ns.UpdateRoute()
 	end
+end)
+
+-- Another zone, another way in: the route is planned again from there.
+ns.OnMessage("PlayerZoneChanged", function()
+	ns.UpdateRoute(true)
 end)

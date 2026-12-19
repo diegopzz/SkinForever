@@ -31,6 +31,7 @@ L.moreKinds = "und %d weitere - Linksklick zeigt alle"
 L.spotHint = "Linksklick: Details    Rechtsklick: Wegpunkt    Shift + Rechtsklick: teilen"
 L.waypoint = "Wegpunkt"
 L.waypointSet = "Wegpunkt gesetzt: %s (%d, %d)"
+L.waypointArrived = "Wegpunkt entfernt: Ihr seid angekommen."
 L.waypointUnavailable = "Dieser Client erlaubt AddOns nicht, Wegpunkte auf der Karte zu setzen."
 
 L.discoveredSpot = "Mit der Maus entdeckt"
