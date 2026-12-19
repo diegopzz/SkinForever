@@ -14,7 +14,7 @@ ns.Locales.zhTW = {
 	zonesUnresolved = "這些區域不存在於此用戶端，因此其剝皮區已隱藏：%s",
 	noLibrary = "地圖函式庫（HereBeDragons-Pins）未載入。在重新安裝插件之前，圖示將保持關閉。",
 	-- 只對上次遊玩時使用舊版的角色說一次。每個版本都會重新改寫。
-	updated = "已更新至 %s：圖示關閉時，聊天欄和地圖按鈕會說明，點一下即可重新開啟。",
+	updated = "已更新至 %s：綠線現在跟著你走：從你所在處出發，抵達的區域會退出，技能提升也不再讓它跳動。",
 	switchedOff = "圖示已關閉。在地圖上右鍵點擊剝皮按鈕，或輸入 |cff6ed1ff/skinf|r show，即可重新開啟。",
 
 	skill = "剝皮",
@@ -49,6 +49,7 @@ ns.Locales.zhTW = {
 	spotHint = "左鍵點擊：詳細資訊    右鍵點擊：導航點    Shift+右鍵點擊：分享",
 	waypoint = "導航點",
 	waypointSet = "導航點已設置：%s (%d, %d)",
+	waypointArrived = "導航點已移除：你已抵達。",
 	waypointUnavailable = "此用戶端不允許插件在地圖上設置導航點。",
 
 	spot = "剝皮區",

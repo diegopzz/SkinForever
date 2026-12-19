@@ -14,7 +14,7 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s: when the icons are switched off, the chat and the map button say so, and one click switches them back on.",
+	updated = "Updated to %s: the green line follows you now. It starts where you stand, an area you reach leaves it, and a skill point no longer makes it jump.",
 	switchedOff = "The icons are switched off. Right-click the skinning button on the map, or type |cff6ed1ff/skinf|r show, and they are back.",
 
 	skill = "Skinning",
@@ -49,6 +49,7 @@ ns.Locales.enUS = {
 	spotHint = "Left-click: details    Right-click: waypoint    Shift-right-click: share",
 	waypoint = "Waypoint",
 	waypointSet = "Waypoint set: %s (%d, %d)",
+	waypointArrived = "Waypoint removed: you have arrived.",
 	waypointUnavailable = "This client does not let add-ons set map waypoints.",
 
 	spot = "Skinning area",

@@ -1,5 +1,26 @@
 # Changes
 
+## 2.10.2
+
+### Fixed
+
+- The green route line stayed where it had been planned, and jumped at every skinning skill
+  point. It follows you now: it starts where you stand and moves with you as you walk, an area
+  you reach leaves it and the line goes on to the next ones, and those keep their order, so a
+  skill point or a changed setting no longer makes the line jump. `/skinf route skill` and
+  `/skinf route leather` plan it anew from where you stand, as does entering another zone, and
+  the route no longer leads into the area you are standing in.
+- A waypoint put on an area was not followed by the game's arrow: the arrow stayed on a quest
+  or went from one quest to another. It follows the marker now, as it does for a marker you
+  click on the map.
+
+### Changed
+
+- A marker goes away when you arrive, with one line in chat; one you put where you already are
+  stays. After a reload, the marker is still known as this add-on's.
+- `/skinf waypoint`, and Control with a click on the map button, go to the nearest area you are
+  not standing in already.
+
 ## 2.10.1
 
 ### Fixed

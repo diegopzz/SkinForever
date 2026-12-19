@@ -8,7 +8,7 @@ ELcomePiedrasVolador, built on its data, added to from three more sources, and k
 same licence (GPL-3.0-or-later).
 
 **Status: checked offline.** Every file is compiled with Lua 5.1, the version the game uses, and
-206 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
+226 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
 where they sit on zone, continent and world maps, routes, the minimap, discoveries, tooltips, the
 settings page and what each setting says to the mouse, the commands, what a skin gives, the
 lookups of a leather, a beast and a zone, the line said on entering a zone, the trainers and when a
@@ -56,9 +56,11 @@ conflict, and the discoveries that one had saved are carried over the first time
   what its skin gives; creatures you can skin come first.
 - **Click for more.** Left-click opens a window with every creature's 3D model; a click on a
   creature in it says in chat where it lives, and opens the map of the zone with the most of it.
-  Right-click on the icon puts the client's waypoint marker on the area. With Shift held, a
-  right-click puts the place into the chat box, as a link that shows it on the map of whoever
-  clicks it, the player or anyone it is said to.
+  Right-click on the icon puts the client's waypoint marker on the area, and the arrow at the top
+  of the screen leads there; on arrival the marker goes away by itself. (One put where you
+  already are stays: there was no way to it.) With Shift held, a right-click puts the place
+  into the chat box, as a link that shows it on the map of whoever clicks it, the player or
+  anyone it is said to.
 - **Minimap icons** for the areas of the zone you are in. They take the size and the opacity
   settings, as the map's icons do.
 - **Zoomed out.** On a continent's map and on the world map the same areas are small dots in the
@@ -69,8 +71,11 @@ conflict, and the discoveries that one had saved are carried over the first time
   each of them in a space of its own, which the world map has no part for. Their areas are on
   their own zone maps as usual.
 - **Routes.** A skill-up route joins the hardest creatures you can skin; a leather route joins the
-  areas of one leather. A route begins where you are standing, or at the city's gate when you are
-  in a capital. It is drawn as a real line that follows pans and zooms.
+  areas of one leather. The line begins where you are standing and follows you as you walk, or
+  begins at the city's gate when you are in a capital. An area you reach leaves the route, which
+  goes on to the next ones in their order: a skill point does not make the line jump. Typing
+  the route command again plans it anew from where you stand, and it never leads into the
+  area you are standing in. It is drawn as a real line that follows pans and zooms.
 - **World tooltips.** Beasts you mouse over show level, required skill, the three likeliest
   results of skinning it and whether you can skin them.
 - **Where does it come from?** `/skinf where` ranks the zones by how much of a leather, or of
@@ -103,9 +108,9 @@ among the round buttons of Questie, RareScanner and GatherLite. It wears the cli
 for Skinning, filling its ring as those add-ons' icons fill theirs. Hovering it names the add-on,
 says your Skinning skill and how much of the zone on the map lies within it, and what its clicks
 do: a left click opens the settings, a right click switches the icons off and on, and a click
-with Control held puts a waypoint on the nearest area of the zone you are in. While the icons are
-switched off the button is dimmed, and under the mouse it says so: a map without icons is most
-often that, and one right click brings them back.
+with Control held puts a waypoint on the nearest area of the zone you are in, passing over one you
+are standing in already. While the icons are switched off the button is dimmed, and under the
+mouse it says so: a map without icons is most often that, and one right click brings them back.
 
 The settings are a page of the game's own options, where every other add-on's are: the game
 menu, Options, Add-ons, Skin Forever. `/skinf` on its own and `/skinf options` open the options
@@ -147,7 +152,7 @@ command. English and Spanish words both work, on a client in any language.
 | `/skinf route off` | no route |
 | `/skinf leather thick` · `/skinf cuero grueso` | which leather; `auto` picks the best you can skin |
 | `/skinf minimap` · `/skinf minimapa` | toggle minimap icons |
-| `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone |
+| `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone that you are not standing in |
 | `/skinf discover` · `/skinf descubrir` | save the targeted beast by hand |
 | `/skinf status` · `/skinf estado` | what loaded, your skill, each switch on or off, library versions, errors on record |
 | `/skinf errors` · `/skinf errores` | the error log; with `clear` (Spanish `borrar`) it is emptied |
@@ -283,14 +288,16 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
    colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
    2.10.1 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
    zones that were not found; on a character that last played an earlier version, one line more
-   says what 2.10.1 brings. `/skinf status` begins `Version 2.10.1, client locale enUS` (on a
-   Spanish client, `Versión 2.10.1, idioma del cliente esES`), lists four libraries, each with a
+   says what 2.10.2 brings. `/skinf status` begins `Version 2.10.2, client locale enUS` (on a
+   Spanish client, `Versión 2.10.2, idioma del cliente esES`), lists four libraries, each with a
    version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
-   for the window with the creatures and their models, right-click for a waypoint on the area.
-   Zoom and pan: the icons stay on their places.
+   for the window with the creatures and their models, right-click for a waypoint on the area: the
+   arrow at the top of the screen leads to it. Zoom and pan: the icons stay on their places.
 3. `/skinf route skill`. A line runs from where you stand through several areas and follows pans
-   and zooms. `/skinf route off` removes it.
+   and zooms. Walk on with the map open: the line's start follows you; come to the first area
+   and it leaves the route, which goes on to the next in their order. `/skinf route off`
+   removes it.
 4. The minimap shows icons for the areas near you.
 5. Zoom out to the continent, then to the world map: the areas are small dots there, each on the
    part of the world map its continent occupies. If the continents show dots but the world map

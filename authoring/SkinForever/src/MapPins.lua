@@ -79,18 +79,6 @@ function ns.ShowSpotTooltip(owner, spot, anchor)
 	tooltip:Show()
 end
 
--- Puts the client's own waypoint marker on a spot, when the client offers that to add-ons.
-function ns.SetWaypoint(spot)
-	if not (C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates) then
-		ns.Print(L.waypointUnavailable)
-		return false
-	end
-	C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(spot.mapID, spot.x, spot.y))
-	local name = spot.best and ns.CreatureName(spot.best) or ns.ZoneDisplayName(spot.mapID)
-	ns.Print(L.waypointSet:format(name, spot.x * 100 + 0.5, spot.y * 100 + 0.5))
-	return true
-end
-
 -- Puts a line about `spot` into the chat box, to be said with Enter. The place is a link of the
 -- client's own kind for places, which shows it on the map of whoever clicks it. Where the client
 -- does not let an add-on open its chat box, the line is said in chat instead.

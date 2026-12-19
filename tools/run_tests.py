@@ -200,12 +200,17 @@ GATHERING = [
             "gather_helpers.lua",
             "gather_core.lua",
             "gather_map.lua",
+            "gather_waypoint.lua",
             "gather_where.lua",
             "gather_route.lua",
             "gather_zoomed.lua",
             "gather_hover.lua",
             "gather_panel.lua",
             "gather_errors.lua",
+            ), True, True),
+    ("after a reload, with the marker of the add-on's still in the client, English", "enUS", False, (
+            "gather_helpers.lua",
+            "gather_reload.lua",
             ), True, True),
     ("client that calls itself Classic, Spanish, a zone renumbered and one missing", "esES", True, (
             "gather_helpers.lua",
@@ -232,6 +237,7 @@ def main(addon):
             ("standard client, English", "enUS", False, (
                     "scenarios_core.lua",
                     "scenarios_map.lua",
+                    "scenarios_waypoint.lua",
                     "scenarios_features.lua",
                     "scenarios_panel.lua",
                     "scenarios_zoomed.lua",
@@ -246,6 +252,9 @@ def main(addon):
                     ), True, True),
             ("fresh install next to the original add-on, English", "enUS", False, (
                     "scenarios_fresh.lua",
+                    ), True, True),
+            ("after a reload, with the marker of the add-on's still in the client, English", "enUS", False, (
+                    "scenarios_reload.lua",
                     ), True, True),
             ("client that calls itself Classic, Spanish, a zone renumbered and one missing", "esES", True, (
                     "scenarios_second.lua",

@@ -264,6 +264,180 @@ TEST("a leather route can go for any one leather", function()
 	EQUAL(ns.db.routeLeather, "rugged", "remembered")
 end)
 
+-- A zone with at least `least` areas worth a stop in a skill route: one to draw a route in.
+local function ROUTE_ZONE(least)
+	for _, mapID in ipairs(ns.zoneIDs) do
+		if #ns.RouteCandidates(ns.zones[mapID], "skill") >= least then
+			return mapID
+		end
+	end
+end
+
+-- The character with a skinning skill of 100, standing in a zone of twelve areas to route
+-- through, with its map open and a skill route drawn: the zone, and the route.
+local function skillRoute()
+	W.player.skill = 100
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	local zone = ROUTE_ZONE(12)
+	CHECK(zone ~= nil, "a zone with twelve areas to route through")
+	WOW_STUB.Zone(zone, 0.4, 0.6)
+	OPEN_MAP(zone)
+	WOW_STUB.Slash("route skill")
+	local route = ns.route
+	CHECK(route ~= nil and #route.stops >= 3, "a route of three areas at least")
+	return zone, route
+end
+
+-- The areas of `stops` after the first that are not reached from `first`, in their order: what
+-- is left of the route once the character stands in its first area.
+local function restAfterFirst(stops, first)
+	local rest = {}
+	for index = 2, #stops do
+		local dx, dy = stops[index].x - first.x, stops[index].y - first.y
+		if dx * dx + dy * dy > 0.03 * 0.03 then
+			rest[#rest + 1] = stops[index]
+		end
+	end
+	return rest
+end
+
+-- A place of the zone to walk to where no area of the route is reached on the way.
+local function walkTo(stops)
+	local choices = { { 0.45, 0.55 }, { 0.35, 0.65 }, { 0.6, 0.4 }, { 0.3, 0.3 }, { 0.7, 0.75 } }
+	for _, place in ipairs(choices) do
+		local clear = true
+		for _, stop in ipairs(stops) do
+			local dx, dy = stop.x - place[1], stop.y - place[2]
+			if dx * dx + dy * dy <= 0.03 * 0.03 then
+				clear = false
+			end
+		end
+		if clear then
+			return place[1], place[2]
+		end
+	end
+	error("nowhere of the zone lies clear of the route")
+end
+
+TEST("the line sets out from where the character stands now; walking on leaves the order of the areas", function()
+	local zone, planned = skillRoute()
+	local x, y = walkTo(planned.stops)
+	-- Walking on with the map open: before, the line stayed where the route had been planned.
+	WOW_STUB.Zone(zone, x, y)
+	WOW_STUB.Tick(0.1)
+	CHECK(ns.route == planned, "the route is not planned again")
+	WOW_STUB.Tick(0.6, 2)
+	local legs = drawnLegs()
+	CHECK(isOnePath(legs, x, y, ns.route.stops), "the line begins where the character is now")
+	for index, stop in ipairs(planned.stops) do
+		EQUAL(ns.route.stops[index], stop, "area " .. index .. " is the same, in the same place")
+	end
+	WOW_STUB.Slash("route off")
+end)
+
+TEST("an area the character reaches leaves the route, and the rest keep their order", function()
+	local zone, planned = skillRoute()
+	local first = planned.stops[1]
+	local rest = restAfterFirst(planned.stops, first)
+	CHECK(#rest >= 1, "another area lies farther on")
+	-- The character comes to the middle of the first area.
+	WOW_STUB.Zone(zone, first.x, first.y)
+	WOW_STUB.Tick(0.6, 2)
+	local after = ns.route
+	CHECK(after ~= nil and after ~= planned, "the route is made again")
+	for index, stop in ipairs(rest) do
+		if index <= ns.db.routeStops then
+			EQUAL(after.stops[index], stop, "the area that was " .. index + 1 .. " is now " .. index)
+		end
+	end
+	for _, stop in ipairs(after.stops) do
+		CHECK(stop ~= first, "the area reached is not a stop any more")
+		CHECK(not ns.SpotReached(stop), "nor is any area the character stands in")
+	end
+	CHECK(same(after.startX, after.startY, first.x, first.y), "planned again from where the character stands")
+	local open = 0
+	for _, spot in ipairs(ns.RouteCandidates(ns.zones[zone], "skill")) do
+		local dx, dy = spot.x - first.x, spot.y - first.y
+		if dx * dx + dy * dy > 0.03 * 0.03 then
+			open = open + 1
+		end
+	end
+	EQUAL(#after.stops, math.min(ns.db.routeStops, open), "as long as the stop limit, with new areas added for the one left behind")
+	WOW_STUB.Tick(0.1)
+	CHECK(isOnePath(drawnLegs(), first.x, first.y, after.stops), "and the line begins there")
+	WOW_STUB.Slash("route off")
+end)
+
+TEST("a skill point, or another setting changed, does not make the line jump", function()
+	local _, planned = skillRoute()
+	local kept = {}
+	for index, stop in ipairs(planned.stops) do
+		kept[stop] = index
+	end
+	W.player.skill = 101
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	local after = ns.route
+	CHECK(after ~= nil and after ~= planned, "the route is made again")
+	local last = 0
+	for _, stop in ipairs(after.stops) do
+		if kept[stop] then
+			CHECK(kept[stop] > last, "area " .. kept[stop] .. " keeps its place after " .. last)
+			last = kept[stop]
+		end
+	end
+	CHECK(last > 0, "most of the route is the one that was drawn")
+	SET_OPTION("minimap", false)
+	SET_OPTION("minimap", true)
+	local again = ns.route
+	local order = {}
+	for index, stop in ipairs(again.stops) do
+		order[stop] = index
+	end
+	last = 0
+	for _, stop in ipairs(after.stops) do
+		if order[stop] then
+			CHECK(order[stop] > last, "a setting changed: area " .. order[stop] .. " keeps its place")
+			last = order[stop]
+		end
+	end
+	W.player.skill = 100
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	WOW_STUB.Slash("route off")
+end)
+
+TEST("the route command plans the route again from where the character stands", function()
+	local zone = skillRoute()
+	-- Far from where it was planned, the order stays until the character asks for a new one.
+	WOW_STUB.Zone(zone, 0.8, 0.2)
+	WOW_STUB.Slash("route skill")
+	local anew = ns.route
+	CHECK(anew ~= nil, "a route")
+	CHECK(same(anew.startX, anew.startY, 0.8, 0.2), "planned from where the character stands")
+	local expected = ns.OrderRoute(ns.RouteCandidates(ns.zones[zone], "skill"), 0.8, 0.2, ns.db.routeStops)
+	EQUAL(#anew.stops, #expected, "as many areas as the planner orders")
+	for index, stop in ipairs(expected) do
+		EQUAL(anew.stops[index], stop, "area " .. index .. " as the planner orders them")
+	end
+	WOW_STUB.Slash("route off")
+end)
+
+TEST("the route does not lead into the area the character stands in", function()
+	W.player.skill = 100
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	local zone = ROUTE_ZONE(12)
+	local candidates = ns.RouteCandidates(ns.zones[zone], "skill")
+	local standing = candidates[1]
+	WOW_STUB.Zone(zone, standing.x, standing.y)
+	OPEN_MAP(zone)
+	WOW_STUB.Slash("route skill")
+	CHECK(ns.route ~= nil and #ns.route.stops >= 1, "a route")
+	for _, stop in ipairs(ns.route.stops) do
+		CHECK(stop ~= standing and not ns.SpotReached(stop), "no stop is the area the character stands in")
+	end
+	CHECK(same(ns.route.startX, ns.route.startY, standing.x, standing.y), "planned from where the character stands")
+	WOW_STUB.Slash("route off")
+end)
+
 TEST("in a capital the map stays put, and the route outside is drawn when that zone's map opens", function()
 	local capital, exit = nil, nil
 	for id, e in pairs(ns.CapitalExits) do

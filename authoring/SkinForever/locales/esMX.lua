@@ -14,7 +14,7 @@ ns.Locales.esMX = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que sus áreas no se muestran: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos quedan apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: si los iconos están apagados, el chat y el botón del mapa lo dicen, y un clic los enciende.",
+	updated = "Actualizado a %s: la línea verde ahora te sigue. Empieza donde estás, un área a la que llegas sale de ella, y un punto de habilidad ya no la hace saltar.",
 	switchedOff = "Los iconos están apagados. Presiona con el clic derecho en el botón de Desuello del mapa, o escribe |cff6ed1ff/skinf|r show, y vuelven.",
 
 	skill = "Desuello",
@@ -49,6 +49,7 @@ ns.Locales.esMX = {
 	spotHint = "Clic izquierdo: ficha    Clic derecho: marcador    Shift + clic derecho: compartir",
 	waypoint = "Marcador",
 	waypointSet = "Marcador puesto: %s (%d, %d)",
+	waypointArrived = "Marcador quitado: has llegado.",
 	waypointUnavailable = "Este cliente no permite que los addons pongan marcadores en el mapa.",
 
 	spot = "Área de desuello",

@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.10.1.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.10.2.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -38,8 +38,10 @@ skin gives.
   40%".
 - **Hover** an icon for every creature there, its level, the skill it needs and what its skin
   gives. **Left-click** for a window with each creature's 3D model; a click on a creature in it
-  says where it lives. **Right-click** for a waypoint.
-- **Routes.** A line through your zone's areas, for raising your skill or for one leather.
+  says where it lives. **Right-click** for a waypoint, which the arrow at the top of the screen
+  follows; it goes away when you arrive.
+- **Routes.** A line through your zone's areas, for raising your skill or for one leather. It
+  starts where you stand and follows you; an area you reach leaves it.
 - **Where does a leather come from?** `/skinf where rugged` ranks the zones that give it and opens
   the best one's map.
 - **Where does a beast live?** `/skinf where boar` lists the zones that hold beasts with that in
@@ -87,7 +89,7 @@ command. English and Spanish words both work, on a client in any language.
 | `/skinf route off` | no route |
 | `/skinf leather thick` · `/skinf cuero grueso` | which leather; `auto` picks the best you can skin |
 | `/skinf minimap` · `/skinf minimapa` | toggle minimap icons |
-| `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone |
+| `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone, one you are not in already |
 | `/skinf discover` · `/skinf descubrir` | save the targeted beast by hand |
 | `/skinf status` · `/skinf estado` | what loaded, your skill, each switch on or off, library versions, errors on record |
 | `/skinf errors` · `/skinf errores` | the error log; with `clear` (Spanish `borrar`) it is emptied |
@@ -120,6 +122,14 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
 each skin gives, where a leather comes from, where a beast lives, and where to learn the next rank.
 In every language of the game.
+
+### 2.10.2
+
+- Fixed: the green route line stayed where it had been planned and jumped at every skinning
+  skill point. It follows you now: it starts where you stand, an area you reach leaves it, and
+  the rest keep their order.
+- Fixed: the arrow at the top of the screen follows a waypoint put on an area.
+- A waypoint goes away when you arrive, with one line in chat.
 
 ### 2.10.1
 
@@ -180,7 +190,8 @@ In every language of the game.
   client shows it, with or without its accents, and a plural is tried without its ending.
 - `/skinf where <zone>`: a zone's areas, how many are within your skill, and its levels.
 - In the window an area opens into, a click on a beast says where it lives.
-- With Control held, a click on the map's button puts a waypoint on the nearest area of the zone.
+- With Control held, a click on the map's button puts a waypoint on the nearest area of the zone,
+  passing over one you stand in already.
 - In the settings, a right click on Route or on Leather takes the choice before.
 - `/skinf` on its own opens the map and the settings. `/skinf help` lists the commands.
 - The icon size setting reaches the minimap's icons.

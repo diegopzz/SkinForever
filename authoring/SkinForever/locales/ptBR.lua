@@ -14,7 +14,7 @@ ns.Locales.ptBR = {
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s: com os ícones desligados, o chat e o botão do mapa avisam, e um clique os liga de novo.",
+	updated = "Atualizado para %s: a linha verde agora segue você. Ela começa onde você está, uma área alcançada sai dela, e um ponto de habilidade não a faz mais pular.",
 	switchedOff = "Os ícones estão desligados. Clique com o direito no botão de Esfolamento do mapa, ou digite |cff6ed1ff/skinf|r show, e eles voltam.",
 
 	skill = "Esfolamento",
@@ -49,6 +49,7 @@ ns.Locales.ptBR = {
 	spotHint = "Clique esquerdo: ficha    Clique direito: marcador    Shift + clique direito: compartilhar",
 	waypoint = "Marcador",
 	waypointSet = "Marcador colocado: %s (%d, %d)",
+	waypointArrived = "Marcador removido: você chegou.",
 	waypointUnavailable = "Este cliente não deixa os addons colocarem marcadores no mapa.",
 
 	spot = "Área de esfolamento",

@@ -231,7 +231,24 @@ function ns.WhereIs(query)
 	Show(found[1])
 end
 
--- Points the client's waypoint at the closest spot shown in the player's zone.
+-- The area shown in `zone` whose marker is nearest to (x, y). With `afar`, an area the
+-- character stands on already is passed over: to a marker there there is no way to go.
+local function NearestArea(zone, x, y, afar)
+	local nearest, best = nil, math.huge
+	for _, spot in ipairs(zone.spots) do
+		if spot.shown and not (afar and ns.AtSpot(spot)) then
+			local dx, dy = spot.x - x, spot.y - y
+			local distance = dx * dx + dy * dy
+			if distance < best then
+				nearest, best = spot, distance
+			end
+		end
+	end
+	return nearest
+end
+
+-- Points the client's waypoint, and with it the arrow, at the closest area shown in the player's
+-- zone: the next one when the character stands on the closest already, unless there is no other.
 function ns.WaypointToNearest()
 	local mapID = ns.playerMapID
 	local zone = mapID and ns.zones[mapID]
@@ -240,16 +257,7 @@ function ns.WaypointToNearest()
 	if not (zone and x and y) then
 		return false
 	end
-	local nearest, best = nil, math.huge
-	for _, spot in ipairs(zone.spots) do
-		if spot.shown then
-			local dx, dy = spot.x - x, spot.y - y
-			local distance = dx * dx + dy * dy
-			if distance < best then
-				nearest, best = spot, distance
-			end
-		end
-	end
+	local nearest = NearestArea(zone, x, y, true) or NearestArea(zone, x, y, false)
 	if not nearest then
 		return false
 	end

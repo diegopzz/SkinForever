@@ -14,7 +14,7 @@ ns.Locales.zhCN = {
 	zonesUnresolved = "这些区域不存在于此客户端，因此其剥皮区已隐藏：%s",
 	noLibrary = "地图库（HereBeDragons-Pins）未加载。在重新安装插件之前，图标将保持关闭。",
 	-- 只对上次游玩时使用旧版本的角色说一次。每个版本都会重新改写。
-	updated = "已更新至 %s：图标关闭时，聊天栏和地图按钮会说明，点一下即可重新开启。",
+	updated = "已更新至 %s：绿线现在跟着你走：从你所在处出发，到达的区域会退出，技能提升也不再让它跳动。",
 	switchedOff = "图标已关闭。在地图上右键点击剥皮按钮，或输入 |cff6ed1ff/skinf|r show，即可重新开启。",
 
 	skill = "剥皮",
@@ -49,6 +49,7 @@ ns.Locales.zhCN = {
 	spotHint = "左键点击：详细信息    右键点击：路径点    Shift+右键点击：分享",
 	waypoint = "路径点",
 	waypointSet = "路径点已设置：%s (%d, %d)",
+	waypointArrived = "路径点已移除：你已到达。",
 	waypointUnavailable = "此客户端不允许插件在地图上设置路径点。",
 
 	spot = "剥皮区",

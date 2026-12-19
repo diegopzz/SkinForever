@@ -179,17 +179,20 @@ TEST("left-click opens the details window; clicking the same icon again closes i
 	CHECK(not window:IsShown(), "a second click closes it")
 end)
 
-TEST("right-click puts the client's waypoint on that spot", function()
+TEST("right-click puts the client's waypoint on that spot, followed by its arrow", function()
 	local zone = mixedZone() or ns.zoneIDs[1]
 	OPEN_MAP(zone)
 	local icon = WOW_STUB.MapIcons()[1]
-	W.waypoint = nil
+	W.waypoint, W.tracking = nil, false
 	WOW_STUB.Run(icon, "OnClick", "RightButton")
 	CHECK(W.waypoint ~= nil, "a waypoint was set")
 	EQUAL(W.waypoint.mapID, zone, "on this zone")
 	EQUAL(W.waypoint.x, icon.spot.x, "at the spot's x")
 	EQUAL(W.waypoint.y, icon.spot.y, "at the spot's y")
+	EQUAL(W.tracking, true, "and the game is asked to follow it")
 	CHECK(WOW_STUB.chat[#WOW_STUB.chat]:find(ns.L.waypointSet:match("^%S+"), 1, true), "confirmed in chat")
+	W.waypoint, W.tracking = nil, false
+	WOW_STUB.Tick(0.6, 2)
 end)
 
 TEST("the 'all' filter shows every spot and dims those above the skill", function()

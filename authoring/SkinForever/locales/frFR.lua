@@ -14,7 +14,7 @@ ns.Locales.frFR = {
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mis à jour en %s : quand les icônes sont éteintes, le chat et le bouton de la carte le disent, et un clic les rallume.",
+	updated = "Mis à jour en %s : la ligne verte vous suit désormais. Elle part de l'endroit où vous êtes, un secteur atteint la quitte, et un point de compétence ne la fait plus sauter.",
 	switchedOff = "Les icônes sont éteintes. Clic droit sur le bouton de Dépeçage de la carte, ou tapez |cff6ed1ff/skinf|r show, et elles reviennent.",
 
 	skill = "Dépeçage",
@@ -49,6 +49,7 @@ ns.Locales.frFR = {
 	spotHint = "Clic gauche : fiche    Clic droit : marqueur    Maj + clic droit : partager",
 	waypoint = "Marqueur",
 	waypointSet = "Marqueur posé : %s (%d, %d)",
+	waypointArrived = "Marqueur retiré : vous êtes arrivé.",
 	waypointUnavailable = "Ce client ne laisse pas les addons poser de marqueurs sur la carte.",
 
 	spot = "Secteur de dépeçage",

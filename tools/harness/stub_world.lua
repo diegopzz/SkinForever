@@ -141,7 +141,19 @@ function C_Map.GetPlayerMapPosition(mapID)
 	end
 	return nil
 end
+-- The client's one waypoint marker, and whether its arrow follows it (W.tracking). As on the
+-- Forever client, a marker is not followed until the game is asked to follow it.
 function C_Map.SetUserWaypoint(point) W.waypoint = point end
+function C_Map.GetUserWaypoint()
+	if not W.waypoint then
+		return nil
+	end
+	return { uiMapID = W.waypoint.mapID, position = vector(W.waypoint.x, W.waypoint.y) }
+end
+function C_Map.ClearUserWaypoint() W.waypoint = nil end
+C_SuperTrack = {}
+function C_SuperTrack.SetSuperTrackedUserWaypoint(on) W.tracking = on end
+function UnitOnTaxi() return W.player.taxi == true end
 -- The map opened for an add-on, as this client can: shown on that zone.
 function C_Map.OpenWorldMap(mapID)
 	WOW_STUB.openedMap = mapID
