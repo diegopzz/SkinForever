@@ -35,9 +35,10 @@ No other add-on is needed. It can be installed next to Skin Forever and Herb For
   Forever. For the two newest, Cold Iron Deposit and Starsilver Vein, nothing is on record yet of
   what mining gives: they are on the map, and their line says "nothing on record" instead of
   guessing.
-- **One icon per patch.** 1,727 patches across 41 zones, from 12,750 spawn points, each with
-  every vein found there. The icons are small by default, a 14-pixel marker in a 20-pixel ring,
-  and the settings' size setting scales them from 65% to 230%.
+- **One icon per patch.** 2,622 patches across 42 zones, from 10,872 spawn points, each with
+  every vein found there. A patch is the spawn points within 3.5% of its map, so its icon stands
+  close to the veins it marks. The icons are small by default, a 14-pixel marker in a 20-pixel
+  ring, and the settings' size setting scales them from 65% to 230%.
 - **Coloured rings.** The ring around an icon is the rank of the vein you can mine there right
   now: pale for Apprentice (skill 1–49), green for Journeyman (50–124), blue for Expert
   (125–199), orange for Artisan (200 and more). A grey, dimmed icon sits entirely above your
@@ -184,7 +185,11 @@ worth that list.
 - **Wowhead's database for WoW: Forever**: the pages of the game's veins, read on 2026-12-16,
   2026-12-17 and 2026-12-18, which keep players' own counts of where each stands on every map and
   of what mining it gives, with how likely each result is; and its lists of objects in each
-  language, for the names of the veins.
+  language, for the names of the veins. Every object of a vein is read: Copper Vein, for one,
+  is five of the game's objects, with spawn points of their own.
+- **GatherLite**, by Wuild (<https://www.curseforge.com/wow/addons/gatherlite>), MIT License: the
+  table of spawn points of WoW: Forever that it ships, made from the same pages of Wowhead; a
+  point of it is in where the page read here did not show one.
 - **pfQuest**: where each trainer of Mining stands, and its names of veins and trainers in other
   languages, where Wowhead has none.
 - **cMaNGOS classic-db**: what mining gives where a page of Wowhead shows nothing of it, for a
@@ -193,12 +198,15 @@ worth that list.
 - **World of Warcraft: Forever** client tables, build 1.60.1.70205: map IDs, the zone names in
   every client language, and the skill each vein takes.
 
-The spawn points were grouped into patches so that each one sits within 5% of the zone width of
-its icon. Where the classic tables and Forever's disagree on what mining gives, Forever's own
-record, Wowhead's, wins. Three veins of the classic game are left out, for no source has a spawn
-point of them on a map of this client: Hakkari Thorium Vein, Indurium Mineral Vein and Ooze
-Covered Iron Deposit; and one of Forever's own, Gem-Encrusted Thorium Vein, has neither a spawn
-point nor a record of what it gives yet. See `THIRD_PARTY_NOTICES.md`.
+A gathering recorded twice, within half a percent of the map of another of the same vein, counts
+once. The spawn points were grouped into patches so that each one sits within 3.5% of its map of
+its icon: veins stand still, so a patch is finer than a skinning area, and this is the smallest
+whose icons, at the usual size, do not cover one another in the fullest zone. Where the classic
+tables and Forever's disagree on what mining gives, Forever's own record, Wowhead's, wins. Three
+veins of the classic game are left out, for no source has a spawn point of them on a map of this
+client: Hakkari Thorium Vein, Indurium Mineral Vein and Ooze Covered Iron Deposit; and one of
+Forever's own, Gem-Encrusted Thorium Vein, has neither a spawn point nor a record of what it gives
+yet. See `THIRD_PARTY_NOTICES.md`.
 
 The trainers are 10. Where each stands is pfQuest's point, checked against the standing position
 the database has for the same trainer. `tools/build_nodes.py` does all this and says when a
@@ -220,11 +228,11 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 
 1. In the list of add-ons, Ore Forever has its own icon, an ore crystal in a ring of four
    colours, and its notes in the client's language. After logging in, the chat says
-   `Ore Forever: 1.0.0 ready: 1727 ore patches in 41 zones. Type /oref for options.`, and
+   `Ore Forever: 1.0.1 ready: 2622 ore patches in 42 zones. Type /oref for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.0.0 brings. `/oref status` begins `Version 1.0.0, client locale
-   enUS` (on a Spanish client, `Versión 1.0.0, idioma del cliente esES`), says
-   `Zones: 41 loaded with 1727 patches, 0 not found on this client`, lists four libraries, each
+   one line more says what 1.0.1 brings. `/oref status` begins `Version 1.0.1, client locale
+   enUS` (on a Spanish client, `Versión 1.0.1, idioma del cliente esES`), says
+   `Zones: 42 loaded with 2622 patches, 0 not found on this client`, lists four libraries, each
    with a version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the veins, right-click for a waypoint on the patch. Zoom and pan: the
@@ -242,13 +250,13 @@ anything that goes wrong is worth a report with `/oref status` and what the game
    zone outside is drawn when that zone's map opens, from the city's gate.
 8. On the map's left edge, in the column of round buttons, there is one more, with the game's
    icon for Mining, and nothing else of the add-on. Hovering it names the add-on, your Mining
-   skill, and the zone as "33 of 33 patches within your skill". Press it: the game's options
-   open on the add-on's page, among the other add-ons', with *Ore Forever* chosen at the left.
-   The page has three parts, Map, Route and Messages: four switches and two sliders under Map,
-   two dropdowns under Route and two switches under Messages, each with its name at its left.
-   Keep the mouse a moment over each: a tooltip beside the control says in a sentence what it
-   does, and nothing of it is cut off by the edge of the screen. Move *Icon size*: the icons
-   behind shrink and grow. Close the options: the map is as it was, with the button alone.
+   skill, and the zone as "50 of 50 patches within your skill". Press it: the game's options open
+   on the add-on's page, among the other add-ons', with *Ore Forever* chosen at the left. The page
+   has three parts, Map, Route and Messages: four switches and two sliders under Map, two
+   dropdowns under Route and two switches under Messages, each with its name at its left. Keep the
+   mouse a moment over each: a tooltip beside the control says in a sentence what it does, and
+   nothing of it is cut off by the edge of the screen. Move *Icon size*: the icons behind shrink
+   and grow. Close the options: the map is as it was, with the button alone.
 9. Right-click that button: the icons leave the map and the chat says so; the options do not
    open. Right-click again: they are back. Hold Control and click it: a waypoint is set on the
    nearest patch of the zone, and the button's tooltip says so.

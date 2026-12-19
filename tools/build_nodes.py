@@ -2,11 +2,16 @@
 
 Usage: python -I build_nodes.py <herbs|ores> <wowhead-objects-dir> <wago-dir> <addon-folder>
           <cmangos full.sql.gz> <pfquest-objects-dir> <pfquest-names-dir> <pfquest units.lua>
+          <GatherLite forever.lua>
 
 Where every node stands, the skill it takes and what gathering it gives are WoW: Forever's own,
 as Wowhead's database for it keeps them from players' counts: the pages of its objects, each
-saved to a file of its own out of this repository's way. What the client's tables say of the
-maps (wago.tools, exported for the build) places each spawn on a map and names the zones in every
+saved to a file of its own out of this repository's way. One herb is several of the game's
+objects (Peacebloom is one in the starting zones and another in The Barrens), so a node's spawns
+are every object's, not only those of the object with the most. Where the page of one load shows
+a point another did not, the table the GatherLite add-on ships (MIT), made from the same pages,
+adds it: a point both have is one spawn, not two. What the client's tables say of the maps
+(wago.tools, exported for the build) places each spawn on a map and names the zones in every
 language. Where the page of a node has not been read yet, the node's spawns are pfQuest's and
 what it gives is the classic server database's (cMaNGOS classic-db, GPL-3.0), as Skinning
 Forever's data is; the report names each. A node whose page asks for the profession and shows
@@ -27,6 +32,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_data
 import build_trainers
+import lua_literal
 import pfquest
 import skdata
 
@@ -36,7 +42,11 @@ NAMED = ('deDE', 'esES', 'esMX', 'frFR', 'koKR', 'ptBR', 'ruRU', 'zhCN', 'zhTW')
 # has no Mexican Spanish, and the game's Mexican Spanish calls most things as the Spanish of Spain does.
 SAME_NAMES = {'esMX': 'esES'}
 BUILD = '1.60.1.70205'
-CLUSTER_RADIUS = 0.05
+# A patch is the spawn points within this share of its map. Herbs and veins stand still, so a
+# patch is finer than a skinning area: the smallest whose icons, at the usual size, do not cover
+# one another in the fullest zone.
+CLUSTER_RADIUS = 0.035
+SAME_PLACE = 0.005  # two spawn points of one kind closer than this, as a share of the map, are one recorded twice
 LOOT_CHANCE_MINIMUM = 1  # percent below which a result is not named
 LOOT_RESULTS = 6
 PROFESSIONS = {
@@ -133,6 +143,36 @@ def page_points(page, maps):
                 if len(pair) >= 2:
                     points[int(map_id)].append((pair[0] / 100.0, pair[1] / 100.0))
     return points
+
+
+def gatherlite_points(path, objects):
+    """The table GatherLite ships, made from Wowhead's pages as well: the spawn points of `objects`,
+    {objectID: {uiMapID: [(x, y), ...]}}, each as a share of its map."""
+    with open(path, encoding='utf-8') as handle:
+        text = handle.read()
+    table = lua_literal._value(text, text.index('{', text.index('addon.predefined =')))[0]
+    # The reader keeps a Lua array as {1: x, 2: y, 3: x, ...}: the map's points are its pairs.
+    return {int(object_id): {int(map_id): list(zip([flat[i] for i in range(1, len(flat) + 1, 2)], [flat[i] for i in range(2, len(flat) + 1, 2)]))
+                             for map_id, flat in zones.items()}
+            for object_id, zones in table.items() if int(object_id) in objects}
+
+
+def joined(tables):
+    """The spawn points of several sources of one kind, {uiMapID: [(x, y), ...]}: the first source's
+    kept whole, and of each next one the points where none kept stands within SAME_PLACE."""
+    out, grids = {}, {}
+    for table in tables:
+        for map_id, coords in table.items():
+            kept = out.setdefault(map_id, [])
+            grid = grids.setdefault(map_id, collections.defaultdict(list))
+            for x, y in coords:
+                cell = (int(x // SAME_PLACE), int(y // SAME_PLACE))
+                same = any(abs(px - x) <= SAME_PLACE and abs(py - y) <= SAME_PLACE
+                           for dx in (-1, 0, 1) for dy in (-1, 0, 1) for px, py in grid.get((cell[0] + dx, cell[1] + dy), ()))
+                if not same:
+                    kept.append((x, y))
+                    grid[cell].append((x, y))
+    return out
 
 
 # What a page's loot table puts into the cell of an item's name, besides the name: a tag of how
@@ -272,7 +312,7 @@ def pfquest_points(path, areas, parents, zone_names, objects):
 # the build
 # ----------------------------------------------------------------------------------------------
 
-def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, locks):
+def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, locks, gatherlite):
     spec = PROFESSIONS[profession]
     sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
     maps, names = client_areas(wago)
@@ -304,6 +344,8 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
         if lock and lock[0] == spec['lock'] and lock[1] >= 1:
             objects.add(entry)
 
+    others = gatherlite_points(gatherlite, objects) if gatherlite else {}
+
     # Kinds of node: the objects of one name and one skill.
     by_kind = collections.OrderedDict()
     for object_id in sorted(objects):
@@ -322,8 +364,10 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
         points = {entry: page_points(pages[entry], maps) for entry in entries if entry in pages}
         # The main object is the one with the most spawn points on record, the lowest of those.
         main = max(entries, key=lambda entry: (sum(len(coords) for coords in points.get(entry, {}).values()), -entry))
+        # Every object's spawn points, the main object's first; then what GatherLite's table adds.
+        ordered = [main] + [entry for entry in entries if entry != main]
         kind = {'id': entries[0], 'name': name, 'skill': skill, 'entries': entries, 'main': main,
-                'points': points.get(main, {}), 'loot': [], 'classic': main not in pages}
+                'points': joined([points.get(entry, {}) for entry in ordered]), 'loot': [], 'classic': main not in pages}
         kinds[kind['id']] = kind
         if kind['classic']:
             from_classic.append(kind)
@@ -333,8 +377,13 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
         loot = classic_loot(dump, templates, {entry for kind in from_classic for entry in kind['entries']}, items)
         for kind in from_classic:
             kind['loot'] = loot.get(kind['main'], [])
-            kind['points'] = pfquest_points(
-                os.path.join(pf_objects, 'objects-spawns.lua'), area_names, parents, zone_by_name, set(kind['entries']))
+            kind['points'] = joined([others.get(entry, {}) for entry in kind['entries']] + [pfquest_points(
+                os.path.join(pf_objects, 'objects-spawns.lua'), area_names, parents, zone_by_name, set(kind['entries']))])
+
+    from_pages = sum(len(coords) for kind in kinds.values() for coords in kind['points'].values())
+    for kind in kinds.values():
+        kind['points'] = joined([kind['points']] + [others.get(entry, {}) for entry in kind['entries']])
+    more = sum(len(coords) for kind in kinds.values() for coords in kind['points'].values()) - from_pages
 
     # A page that shows no table of what gathering gives is not the last word: the classic
     # database may have it, for a node that has always been in the game.
@@ -378,8 +427,9 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
     head = [
         '-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for %s %s.' % (spec['title'], version),
         '-- Where each node stands, the skill it takes and what gathering it gives: players\' own counts as',
-        '-- Wowhead\'s WoW Forever database keeps them; where its page was not read, pfQuest (MIT) and the',
-        '-- classic database of cMaNGOS (GPL-3.0). Map IDs and names: WoW Forever client tables, build',
+        '-- Wowhead\'s WoW Forever database keeps them, every object of a node\'s, with what the table the',
+        '-- GatherLite add-on ships (MIT) adds; where no page was read, pfQuest (MIT) and the classic',
+        '-- database of cMaNGOS (GPL-3.0). Map IDs and names: WoW Forever client tables, build',
         '-- %s. See THIRD_PARTY_NOTICES.md.' % BUILD,
         'local ADDON, ns = ...',
     ]
@@ -484,7 +534,8 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
     classic_names = sorted(kind['name'] for kind in kinds.values() if kind['classic'])
     print('source: Wowhead\'s database for WoW: Forever, %d pages read; client build %s' % (len(pages), BUILD))
     print('kinds: %d (%d from the classic database and pfQuest)' % (len(kinds), len(classic_names)))
-    print('patches: %d in %d zones, %d spawn points' % (count, len(spots), sum(spot['count'] for zone in spots.values() for spot in zone)))
+    print('patches: %d in %d zones, %d spawn points (%d from the pages of every object, %d more from GatherLite\'s table)' % (
+        count, len(spots), sum(spot['count'] for zone in spots.values() for spot in zone), from_pages, more))
     print('what gathering gives: %d kinds, %d items' % (sizes['Loot.lua'][1], len(used)))
     if classic_names:
         print('no page read yet, so from the classic database and pfQuest: %s' % ', '.join(classic_names))
@@ -583,4 +634,4 @@ def trainer_table(dump, units, wago, spec, zones, version):
 
 
 if __name__ == '__main__':
-    sys.exit(main(*sys.argv[1:10]) or 0)
+    sys.exit(main(*sys.argv[1:11]) or 0)

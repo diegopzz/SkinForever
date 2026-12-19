@@ -1,6 +1,6 @@
 # What to put on Herb Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/HerbForever-1.0.0.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/HerbForever-1.0.1.zip`, which GitHub
 uploads by itself once the add-on's project number is in `tools/curseforge.json` and a change is
 merged to `main` (see "Release" in the root README). Until the project exists, the packaging
 makes the zip and nothing is uploaded.
@@ -28,7 +28,7 @@ and the minimap, with the Herbalism skill each herb takes and what gathering it 
 
 ### What it does
 
-- **Every herb of WoW: Forever.** 45 kinds in 2,021 patches across 41 zones, each with the skill
+- **Every herb of WoW: Forever.** 45 kinds in 3,417 patches across 42 zones, each with the skill
   it takes. The newest ones, for which no table of results is on record yet, say "nothing on
   record" instead of guessing.
 - **Coloured rings.** The ring around an icon is the rank of the herb you can pick there right
@@ -110,9 +110,10 @@ command. English and Spanish words both work, on a client in any language.
 The sibling of
 [Skin Forever](https://www.curseforge.com/wow/addons/skinforever), on the engine written for it.
 Data from [Wowhead's database for WoW: Forever](https://www.wowhead.com/forever),
-[cMaNGOS classic-db](https://github.com/cmangos/classic-db) and
-[pfQuest](https://github.com/shagu/pfQuest). Licensed under GPL-3.0-or-later; the full notices
-are in the package, in `THIRD_PARTY_NOTICES.md`.
+[cMaNGOS classic-db](https://github.com/cmangos/classic-db),
+[pfQuest](https://github.com/shagu/pfQuest) and the table of spawn points
+[GatherLite](https://www.curseforge.com/wow/addons/gatherlite) ships. Licensed under
+GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.md`.
 
 ---
 
@@ -122,6 +123,13 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 Herb Forever shows every herb of WoW: Forever on the world map and the minimap: what gathering
 each gives, where an item comes from, where a herb grows, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.0.1
+
+- Fixed: many patches were missing. Only one object's spawn points were read for each herb that
+  is several of the game's objects. Now 3,417 patches in 42 zones (1.0.0 had 2,021 in 41): The
+  Barrens has 64 where it had 28, and Felwood, full of herbs, had none.
+- Patches are finer (3.5% of the map, where it was 5%), so each icon stands closer to its place.
 
 ### 1.0.0
 

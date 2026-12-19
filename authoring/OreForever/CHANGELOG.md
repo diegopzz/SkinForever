@@ -1,5 +1,24 @@
 # Changes
 
+## 1.0.1
+
+### Fixed
+
+- Many patches were missing. A vein is several of the game's objects (Copper Vein is five), and
+  only the object with the most spawn points was read. Every object's are read now: The Barrens
+  has 56 patches where it had 31, and Felwood, full of veins, has 38 where it had none. 2,622
+  patches in 42 zones, where 1.0.0 had 1,727 in 41.
+- The spawn points the GatherLite add-on's table adds, made from the same pages of Wowhead, are
+  in where a page read here did not show them.
+
+### Changed
+
+- Patches are finer: each takes the spawn points within 3.5% of its map, where it took 5%, so an
+  icon stands closer to the veins it marks. Veins stand still; Skin Forever's skinning areas,
+  where beasts roam, are as they were.
+- A gathering recorded twice, within half a percent of the map of another of the same vein,
+  counts as one spawn point.
+
 ## 1.0.0
 
 ### Added

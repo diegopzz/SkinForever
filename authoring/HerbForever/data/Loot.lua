@@ -1,7 +1,8 @@
--- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.0.0.
+-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.0.1.
 -- Where each node stands, the skill it takes and what gathering it gives: players' own counts as
--- Wowhead's WoW Forever database keeps them; where its page was not read, pfQuest (MIT) and the
--- classic database of cMaNGOS (GPL-3.0). Map IDs and names: WoW Forever client tables, build
+-- Wowhead's WoW Forever database keeps them, every object of a node's, with what the table the
+-- GatherLite add-on ships (MIT) adds; where no page was read, pfQuest (MIT) and the classic
+-- database of cMaNGOS (GPL-3.0). Map IDs and names: WoW Forever client tables, build
 -- 1.60.1.70205. See THIRD_PARTY_NOTICES.md.
 local ADDON, ns = ...
 -- What gathering one node gives, the likeliest first: kindID = { { itemID, chance in percent, least, most }, ... }

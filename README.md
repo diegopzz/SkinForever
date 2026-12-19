@@ -63,7 +63,8 @@ After a change to `authoring/_gather`:
 The checks need nothing else. The tools that make the textures and the branding need Pillow.
 
 The data tables are built from sources that are not in this repository: the original Skinning
-Forever add-on, Skin to Win, a cMaNGOS `classic-db` dump, pfQuest and the pages and lists of
+Forever add-on, Skin to Win, a cMaNGOS `classic-db` dump, pfQuest, the table of spawn points the
+GatherLite add-on ships, and the pages and lists of
 [Wowhead's database for WoW: Forever](https://www.wowhead.com/forever), read from client tables
 exported from <https://wago.tools> as well. Each script says in its first lines what it takes.
 What the tables are built from is listed in each add-on's `THIRD_PARTY_NOTICES.md`.

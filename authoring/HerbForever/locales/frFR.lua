@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s prêt : %d nœuds d'herbes dans %d zones. Écrivez /herbf pour voir les options."
 L.firstRun = "Première fois : ouvrez la carte et cliquez, sur son bord gauche, sur le bouton des herbes pour voir les options ; |cff6ed1ff/herbf|r seul les ouvre aussi. /herbf where Pacifique dit où se trouve une herbe."
 -- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-L.updated = "Mis à jour en %s."
+L.updated = "Mis à jour en %s : il manquait beaucoup de nœuds, ils sont sur la carte maintenant ; les nœuds sont aussi plus petits."
 L.zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs nœuds ne sont donc pas montrés : %s"
 
 L.noSkill = "Herboristerie non apprise"

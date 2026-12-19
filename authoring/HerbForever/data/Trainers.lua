@@ -1,4 +1,4 @@
--- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.0.0.
+-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.0.1.
 -- Who teaches the profession: the creature table of cMaNGOS classic-db (GPL-3.0). Where each trainer
 -- stands: pfQuest (MIT), each point checked against the database. See THIRD_PARTY_NOTICES.md.
 local ADDON, ns = ...

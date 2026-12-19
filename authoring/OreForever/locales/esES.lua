@@ -28,7 +28,7 @@ L.title = "Ore Forever"
 L.loaded = "%s listo: %d nodos de mineral en %d zonas. Escribe /oref para ver las opciones."
 L.firstRun = "Primera vez: abre el mapa y pulsa el botón de mineral de su borde izquierdo para ver los ajustes; |cff6ed1ff/oref|r a secas también los abre. /oref donde filón de estaño dice dónde sale un filón."
 -- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-L.updated = "Actualizado a %s."
+L.updated = "Actualizado a %s: faltaban muchos nodos y ya están en el mapa; además, los nodos son más pequeños."
 L.zonesUnresolved = "Estas zonas no existen en este cliente, así que no se muestran sus nodos: %s"
 
 L.noSkill = "Minería no aprendida"

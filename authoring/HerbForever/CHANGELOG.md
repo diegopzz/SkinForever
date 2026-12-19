@@ -1,5 +1,25 @@
 # Changes
 
+## 1.0.1
+
+### Fixed
+
+- Many patches were missing. A herb is several of the game's objects (Peacebloom is one in the
+  starting zones and another in The Barrens), and only the object with the most spawn points was
+  read. Every object's are read now: The Barrens has 64 patches where it had 28, Peacebloom
+  standing in 36 of them where it stood in 8, and Felwood, full of herbs, has 44 where it had
+  none. 3,417 patches in 42 zones, where 1.0.0 had 2,021 in 41.
+- The spawn points the GatherLite add-on's table adds, made from the same pages of Wowhead, are
+  in where a page read here did not show them.
+
+### Changed
+
+- Patches are finer: each takes the spawn points within 3.5% of its map, where it took 5%, so an
+  icon stands closer to the herbs it marks. Herbs stand still; Skin Forever's skinning areas,
+  where beasts roam, are as they were.
+- A gathering recorded twice, within half a percent of the map of another of the same herb,
+  counts as one spawn point.
+
 ## 1.0.0
 
 ### Added

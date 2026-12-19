@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s 已就绪：共有 %d 个草药采集点，分布于 %d 个区域。输入 /herbf 查看选项。"
 L.firstRun = "第一次使用：打开地图，点击其左侧边缘的草药按钮即可打开设置；单独输入 |cff6ed1ff/herbf|r 也可以。/herbf where 宁神花 可告诉你草药在哪里。"
 -- 对上次使用旧版本的玩家说一次。每个版本都会重写。
-L.updated = "已更新至 %s。"
+L.updated = "已更新至 %s：补上了许多此前缺失的采集点，采集点也划分得更细了。"
 L.zonesUnresolved = "这些区域在此客户端上不存在，因此其采集点不会显示：%s"
 
 L.noSkill = "尚未学习草药学"

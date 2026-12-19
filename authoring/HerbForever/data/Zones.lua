@@ -1,7 +1,8 @@
--- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.0.0.
+-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.0.1.
 -- Where each node stands, the skill it takes and what gathering it gives: players' own counts as
--- Wowhead's WoW Forever database keeps them; where its page was not read, pfQuest (MIT) and the
--- classic database of cMaNGOS (GPL-3.0). Map IDs and names: WoW Forever client tables, build
+-- Wowhead's WoW Forever database keeps them, every object of a node's, with what the table the
+-- GatherLite add-on ships (MIT) adds; where no page was read, pfQuest (MIT) and the classic
+-- database of cMaNGOS (GPL-3.0). Map IDs and names: WoW Forever client tables, build
 -- 1.60.1.70205. See THIRD_PARTY_NOTICES.md.
 local ADDON, ns = ...
 -- Names straight from the client tables. Used only if a later client renumbers a map:
@@ -41,6 +42,7 @@ ns.ZoneNames = {
 	[1445] = { enUS = "Dustwallow Marsh", deDE = "Marschen von Dustwallow", esES = "Marjal Revolcafango", esMX = "Marjal Revolcafango", frFR = "Marécage d'Âprefange", itIT = "Acquemorte", koKR = "먼지진흙 습지대", ptBR = "Pântano Vadeoso", ruRU = "Пылевые топи", zhCN = "尘泥沼泽", zhTW = "塵泥沼澤" },
 	[1446] = { enUS = "Tanaris", deDE = "Tanaris", esES = "Tanaris", esMX = "Tanaris", frFR = "Tanaris", itIT = "Tanaris", koKR = "타나리스", ptBR = "Tanaris", ruRU = "Танарис", zhCN = "塔纳利斯", zhTW = "塔納利斯" },
 	[1447] = { enUS = "Azshara", deDE = "Azshara", esES = "Azshara", esMX = "Azshara", frFR = "Azshara", itIT = "Azshara", koKR = "아즈샤라", ptBR = "Azshara", ruRU = "Азшара", zhCN = "艾萨拉", zhTW = "艾薩拉" },
+	[1448] = { enUS = "Felwood", deDE = "Teufelswald", esES = "Frondavil", esMX = "Frondavil", frFR = "Gangrebois (Felwood)", itIT = "Vilbosco", koKR = "악령의 숲", ptBR = "Selva Maleva", ruRU = "Оскверненный лес", zhCN = "费伍德森林", zhTW = "費伍德森林" },
 	[1449] = { enUS = "Un'Goro Crater", deDE = "Un'Goro-Krater", esES = "Cráter de Un'Goro", esMX = "Cráter de Un'Goro", frFR = "Cratère d'Un'Goro", itIT = "Cratere di Un'Goro", koKR = "운고로 분화구", ptBR = "Cratera Un'Goro", ruRU = "Кратер Ун'Горо", zhCN = "安戈洛环形山", zhTW = "安戈洛環形山" },
 	[1451] = { enUS = "Silithus", deDE = "Silithus", esES = "Silithus", esMX = "Silithus", frFR = "Silithus", itIT = "Silitus", koKR = "실리더스", ptBR = "Silithus", ruRU = "Силитус", zhCN = "希利苏斯", zhTW = "希利蘇斯" },
 	[1452] = { enUS = "Winterspring", deDE = "Winterspring", esES = "Cuna del Invierno", esMX = "Cuna del Invierno", frFR = "Berceau-de-l’Hiver", itIT = "Fontefredda", koKR = "여명의 설원", ptBR = "Hibérnia", ruRU = "Зимние Ключи", zhCN = "冬泉谷", zhTW = "冬泉谷" },

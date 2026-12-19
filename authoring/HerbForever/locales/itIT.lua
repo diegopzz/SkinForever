@@ -28,7 +28,7 @@ L.title = "Herb Forever"
 L.loaded = "%s pronto: %d nodi di erbe in %d zone. Scrivi /herbf per vedere le opzioni."
 L.firstRun = "Prima volta: apri la mappa e premi il pulsante delle erbe sul suo bordo sinistro per vedere le opzioni; anche solo |cff6ed1ff/herbf|r le apre. /herbf where Peacebloom dice dove si trova un'erba."
 -- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-L.updated = "Aggiornato alla %s."
+L.updated = "Aggiornato alla %s: mancavano molti nodi e ora sono sulla mappa; inoltre i nodi sono più piccoli."
 L.zonesUnresolved = "Queste zone non esistono su questo client, quindi i loro nodi non sono mostrati: %s"
 
 L.noSkill = "Erbalismo non imparato"
