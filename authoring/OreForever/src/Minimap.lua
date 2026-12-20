@@ -62,7 +62,8 @@ function ns.RefreshMinimapPins()
 	end
 	local mapID = ns.playerMapID
 	local zone = mapID and ns.zones[mapID]
-	if not (zone and ns.db.enabled and ns.db.minimap) then
+	-- The icons switched off, nothing is on the minimap either, whatever its own switch says.
+	if not (zone and ns.db.enabled and ns.db.mapIcons and ns.db.minimap) then
 		return
 	end
 	for _, spot in ipairs(zone.spots) do

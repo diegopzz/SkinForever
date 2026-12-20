@@ -1,5 +1,24 @@
 # Changes
 
+## 1.0.6
+
+### Fixed
+
+- With the icons switched off, the minimap kept its icons and a route kept its line, although the
+  switch's own word is that nothing is drawn then. So it is now: the icons' switch takes the
+  minimap's icons and the route off with them. The route command, and the minimap's switched on
+  while the icons are off, say why nothing is drawn, and the command that brings the icons back.
+- On OpenMap's map the route stood a good way from the character: where the line went was worked
+  out from the scroll of the client's map, which OpenMap moves its own way. Each end of a line is
+  now tied to a frame the map library keeps at the line's place, as it keeps the icons, so the
+  line runs between the places the icons are at: on the client's map, on OpenMap's, and on the
+  view OpenMap draws in a fight. What runs past the window is cut off at its edge.
+
+### Changed
+
+- The status command says how many of the errors on record come from the version running, so that
+  a log carried over from an older version no longer looks like the current one's errors.
+
 ## 1.0.5
 
 ### Fixed

@@ -86,15 +86,18 @@ TEST("the errors command reads the log, status counts it, and errors clear empti
 	WOW_STUB.Slash("errores")
 	EQUAL(WOW_STUB.chat[#WOW_STUB.chat], line, "the Spanish word reads it too")
 
+	-- A log carries over an update: an error of a version before this one is on record still,
+	-- and status counts it apart from those of this version.
+	table.insert(ns.db.errors, 1, { at = 0, err = "an old error", where = "Old.lua:1", version = "0.0.1" })
 	before = #WOW_STUB.chat
 	WOW_STUB.Slash("status")
 	local counted = false
 	for index = before + 1, #WOW_STUB.chat do
-		if WOW_STUB.chat[index] == prefix .. ns.L.status.errors:format(1) then
+		if WOW_STUB.chat[index] == prefix .. ns.L.status.errors:format(2, 1) then
 			counted = true
 		end
 	end
-	CHECK(counted, "status gives the number on record")
+	CHECK(counted, "status gives the number on record, and how many of them are this version's")
 	EQUAL(WOW_STUB.chat[#WOW_STUB.chat], line, "and ends with the latest error itself")
 
 	WOW_STUB.Slash("errors clear")

@@ -22,7 +22,7 @@
 ## Title-zhTW: Herb Forever
 ## Notes-zhTW: 在世界地圖和小地圖上標出草藥點：每種草藥能採到什麼、某種草藥在哪裡、去哪裡提升技能、去哪裡學習下一個階級。
 ## Author: Herb Forever contributors
-## Version: 1.0.5
+## Version: 1.0.6
 ## Category: Map
 ## IconTexture: Interface\AddOns\HerbForever\assets\icon.tga
 ## X-License: GPL-3.0-or-later

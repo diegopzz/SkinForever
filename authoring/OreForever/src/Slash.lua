@@ -329,7 +329,14 @@ local function Status()
 	end
 	ns.Print(L.status.discoveries:format(discoveries))
 	local errors = ns.db.errors
-	ns.Print(L.status.errors:format(#errors))
+	-- Errors from a version before this one say nothing of this one: counted apart.
+	local mine = 0
+	for _, record in ipairs(errors) do
+		if record.version == ns.version then
+			mine = mine + 1
+		end
+	end
+	ns.Print(L.status.errors:format(#errors, mine))
 	-- The last few, so that a screenshot of the status says what went wrong.
 	for index = math.max(1, #errors - 2), #errors do
 		ErrorLine(errors[index])
@@ -367,7 +374,10 @@ SlashCmdList[ADDON:upper()] = ns.Guard("command", function(message)
 	elseif name == "minimap" or name == "minimapa" then
 		ns.db.minimap = not ns.db.minimap
 		ns.ApplySettings()
-		ns.Print(ns.db.minimap and L.chat.minimapOn or L.chat.minimapOff)
+		-- Switched on while the icons are off, nothing comes on the minimap: said, not left to
+		-- look like a switch that does nothing.
+		local unseen = ns.db.minimap and not (ns.db.enabled and ns.db.mapIcons)
+		ns.Print(unseen and L.chat.minimapUnseen or ns.db.minimap and L.chat.minimapOn or L.chat.minimapOff)
 	elseif name == "filter" or name == "filtro" then
 		SetFilter(FILTERS[argument] or ns.Step({ "within", "all" }, ns.db.filter))
 	elseif name == "route" or name == "ruta" then

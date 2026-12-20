@@ -6,7 +6,7 @@ sibling of [Skin Forever](https://www.curseforge.com/wow/addons/skinforever), on
 written for it, with data of its own; **Ore Forever** does the same for Mining.
 
 **Status: checked offline, never yet in the game.** Every file is compiled with Lua 5.1, the
-version the game uses, and 199 scenarios run the add-on against a stand-in for the game client:
+version the game uses, and 202 scenarios run the add-on against a stand-in for the game client:
 loading, the map icons and where they sit on zone, continent and world maps and on the seamless
 map of OpenMap, the tooltips, the window a click opens, routes, the minimap, zoomed-out maps, what
 the mouse finds, the settings page and what each setting says to the mouse, the commands, the
@@ -60,7 +60,7 @@ No other add-on is needed. It can be installed next to Skin Forever and Ore Fore
   already are stays: there was no way to it.) With Shift held, a right-click puts the place
   into the chat box, as a link that shows it on the map of whoever clicks it.
 - **Minimap icons** for the patches of the zone you are in. They take the size and the opacity
-  settings, as the map's icons do.
+  settings, as the map's icons do, and go with them when the icons are switched off.
 - **Zoomed out.** On a continent's map and on the world map the same patches are small dots in
   the colour of their ring, to take a whole continent in at a glance. They answer the mouse like
   the icons do, and a switch in the settings turns them off.
@@ -72,7 +72,9 @@ No other add-on is needed. It can be installed next to Skin Forever and Ore Fore
   begins at the city's gate when you are in a capital. A patch you reach leaves the route, which
   goes on to the next ones in their order: a skill point does not make the line jump. Typing
   the route command again plans it anew from where you stand, and it never leads into the
-  patch you are standing in. It is drawn as a real line that follows pans and zooms.
+  patch you are standing in. It is drawn as a real line that follows pans and zooms, between the
+  places the icons are at, on the client's map and on OpenMap's; switched off with them, since the
+  icons' switch says that nothing is drawn then.
 - **World tooltips.** Herbs you mouse over show the skill they take, the three likeliest results
   of gathering and whether you can pick them.
 - **What the mouse finds.** The game shows a herb's name when the mouse is over it. Where the map
@@ -248,12 +250,12 @@ anything that goes wrong is worth a report with `/herbf status` and what the gam
 
 1. In the list of add-ons, Herb Forever has its own icon, a leaf in a ring of four colours, and
    its notes in the client's language. After logging in, the chat says
-   `Herb Forever: 1.0.5 ready: 9252 herb patches in 42 zones. Type /herbf for options.`, and
+   `Herb Forever: 1.0.6 ready: 9252 herb patches in 42 zones. Type /herbf for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.0.5 brings. `/herbf status` begins `Version 1.0.5, client locale
-   enUS` (on a Spanish client, `Versión 1.0.5, idioma del cliente esES`), says
+   one line more says what 1.0.6 brings. `/herbf status` begins `Version 1.0.6, client locale
+   enUS` (on a Spanish client, `Versión 1.0.6, idioma del cliente esES`), says
    `Zones: 42 loaded with 9252 patches, 0 not found on this client`, lists the switches, four
-   libraries, each with a version number, and `Errors on record: 0`.
+   libraries, each with a version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the herbs, right-click for a waypoint on the patch: the arrow at the top of
    the screen leads to it. Zoom and pan: the icons stay on their places. Change zone on the map
@@ -262,8 +264,11 @@ anything that goes wrong is worth a report with `/herbf status` and what the gam
 3. `/herbf route skill`. A line runs from where you stand through several patches and follows
    pans and zooms. Walk on with the map open: the line's start follows you; come to the
    first patch and it leaves the route, which goes on to the next in their order.
-   `/herbf route off` removes it.
-4. The minimap shows icons for the patches near you.
+   `/herbf route off` removes it. With OpenMap installed the line lies where its icons are, on its
+   map too.
+4. The minimap shows icons for the patches near you. `/herbf map` takes the icons off, and with
+   them these and the route; `/herbf route skill` then says why nothing is drawn, and
+   `/herbf map` brings everything back.
 5. Zoom out to the continent, then to the world map: the patches are small dots there, each on
    the part of the world map its continent occupies. If the continents show dots but the world
    map shows none, the chat says so. This rests on how the client answers a question no add-on had
