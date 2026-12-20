@@ -243,131 +243,136 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- drawing
 -- ---------------------------------------------------------------------------------------------
--- The lines live on a frame the size of the scroll container, above the map's exploration art,
--- and are re-drawn in screen pixels as the map is panned or zoomed. Drawing inside the map
--- canvas instead buries them under that art and rescales them with every zoom step.
-local overlay, startMarker
-local lines = {}
-local route, elapsed, checked
+-- The lines live on a frame the size of the scroll container, above the map's exploration art:
+-- inside the map's canvas they would be buried under that art, and scaled with it at every zoom
+-- step. Each end of a line is tied to a small empty frame, a knot, which the map library keeps
+-- at the line's place just as it keeps the add-on's icons at theirs: so a line runs between the
+-- places the icons are at, on the client's own map and on OpenMap's, which sets the icons its
+-- own way. Placed instead from the scroll container's scroll, the lines came out of place on
+-- OpenMap's map: the start ring stood a good way from the character it marks.
+local window, overlay, startMarker
+local lines, knots = {}, {}
+-- The knots are the library's under a name of their own, apart from the icons.
+local KNOTS = ADDON .. "Route"
+-- The start is tied anew once the character has come this far, as a share of the map.
+local MOVED = 0.002
+local route, elapsed, checked, tiedX, tiedY
 local updater = CreateFrame("Frame")
 
 local function EnsureOverlay()
-	if overlay or not WorldMapFrame then
+	if overlay or not WorldMapFrame or not ns.Pins then
 		return overlay ~= nil
 	end
 	local parent = WorldMapFrame.ScrollContainer or WorldMapFrame
 	if not parent.CreateLine then
 		return false
 	end
-	overlay = CreateFrame("Frame", nil, parent)
-	overlay:SetAllPoints(parent)
-	overlay:SetFrameLevel((parent:GetFrameLevel() or 0) + 100)
+	-- A frame that cuts its children off at its own edges, and on it the lines: what runs past
+	-- the window ends there, as the client's own pins do.
+	window = CreateFrame("Frame", nil, parent)
+	window:SetAllPoints(parent)
+	window:SetFrameLevel((parent:GetFrameLevel() or 0) + 100)
+	window:EnableMouse(false)
+	if window.SetClipsChildren then
+		window:SetClipsChildren(true)
+	end
+	overlay = CreateFrame("Frame", nil, window)
+	overlay:SetAllPoints(window)
+	overlay:SetFrameLevel(window:GetFrameLevel() + 1)
 	overlay:EnableMouse(false)
 	startMarker = overlay:CreateTexture(nil, "OVERLAY")
 	startMarker:SetTexture(RING)
 	startMarker:SetSize(14, 14)
 	startMarker:Hide()
-	overlay:Hide()
+	window:Hide()
 	return true
 end
 
--- The part of the map on screen, in the map's own 0-1 coordinates.
-local function Viewport(map)
-	local scroll, canvas = map.ScrollContainer, map:GetCanvas()
-	local scale = map:GetCanvasScale()
-	local width, height = canvas:GetWidth(), canvas:GetHeight()
-	if not scale or scale <= 0 or width <= 0 or height <= 0 then
-		return nil
+-- The knot number `index`: the start's is 1, and every area of the route has the next. Hidden
+-- until the library takes it: shown is then the same as on the map.
+local function Knot(index)
+	local knot = knots[index]
+	if not knot then
+		knot = CreateFrame("Frame", nil, UIParent)
+		knot:SetSize(1, 1)
+		knot:Hide()
+		knots[index] = knot
 	end
-	local left = scroll:GetHorizontalScroll() / width
-	local top = scroll:GetVerticalScroll() / height
-	local right = left + scroll:GetWidth() / (width * scale)
-	local bottom = top + scroll:GetHeight() / (height * scale)
-	return math.min(left, right), math.max(left, right), math.min(top, bottom), math.max(top, bottom)
+	return knot
 end
 
--- Crops a segment to a rectangle. Returns the cropped ends, or nil when none of it is inside.
-function ns.ClipSegment(x1, y1, x2, y2, left, right, top, bottom)
-	local dx, dy, first, last = x2 - x1, y2 - y1, 0, 1
-	local function crosses(p, q)
-		if p == 0 then
-			return q >= 0
-		end
-		local ratio = q / p
-		if p < 0 then
-			if ratio > last then
-				return false
-			end
-			first = math.max(first, ratio)
-		else
-			if ratio < first then
-				return false
-			end
-			last = math.min(last, ratio)
-		end
-		return true
+-- Takes every knot off the map.
+local function Untie()
+	if ns.Pins then
+		ns.Pins:RemoveAllWorldMapIcons(KNOTS)
 	end
-	local ok = crosses(-dx, x1 - left) and crosses(dx, right - x1) and crosses(-dy, y1 - top) and crosses(dy, bottom - y1)
-	if not ok then
-		return nil
-	end
-	return x1 + first * dx, y1 + first * dy, x1 + last * dx, y1 + last * dy
 end
 
-local function Draw()
-	local left, right, top, bottom = Viewport(WorldMapFrame)
-	if not left or right <= left or bottom <= top then
-		return
+-- The line sets out from where the character is now, not from where the route was planned:
+-- walking on with the map open, it is not left behind. The start's knot is tied anew only once
+-- the character has moved, and only while the library holds it, on a pin of its own: in a
+-- fight OpenMap takes every add-on's icons onto a layer of its own and sets them there its own
+-- way, and a knot given to the library again then went back to the client's canvas, out of
+-- sight, until OpenMap's next look. A line is shown while the library holds both its ends: a
+-- knot it has let go of is nowhere.
+local function Follow()
+	local x, y = ns.RouteStart(route.mapID)
+	local knot = Knot(1)
+	local holder = knot:GetParent()
+	if x and holder and holder.icon == knot and (not tiedX or math.abs(x - tiedX) > MOVED or math.abs(y - tiedY) > MOVED) then
+		ns.Pins:RemoveWorldMapIcon(KNOTS, knot)
+		if ns.Pins:AddWorldMapIconMap(KNOTS, knot, route.mapID, x, y) then
+			tiedX, tiedY = x, y
+		end
 	end
-	local width, height = overlay:GetWidth(), overlay:GetHeight()
-	local function toX(value)
-		return (value - left) / (right - left) * width
+	local count = #route.stops
+	for index, line in ipairs(lines) do
+		local on = index <= count and knots[index]:IsShown() and knots[index + 1]:IsShown()
+		for _, segment in ipairs(line) do
+			segment:SetShown(on)
+		end
 	end
-	local function toY(value)
-		return -(value - top) / (bottom - top) * height
-	end
+	startMarker:SetShown(knots[1]:IsShown())
+end
 
-	-- The line sets out from where the character is now, not from where the route was planned:
-	-- walking on with the map open, it is not left behind.
-	local startX, startY = ns.RouteStart(route.mapID)
-	local count = 0
-	local previousX, previousY = startX, startY
+-- Puts a knot at every place the line starts from or goes through, the start's first, and runs
+-- a line from each knot to the next. False when the library takes a knot not: none is left on
+-- the map then.
+local function Tie()
+	Untie()
+	local x, y = ns.RouteStart(route.mapID)
+	local places = { { x, y } }
 	for _, stop in ipairs(route.stops) do
-		local x1, y1, x2, y2 = ns.ClipSegment(previousX, previousY, stop.x, stop.y, left, right, top, bottom)
-		if x1 then
-			count = count + 1
-			local line = lines[count]
-			if not line then
-				local outer = overlay:CreateLine("BACKGROUND")
-				outer:SetColorTexture(0, 0, 0, 0.78)
-				outer:SetThickness(5)
-				local inner = overlay:CreateLine("OVERLAY")
-				inner:SetColorTexture(LINE[1], LINE[2], LINE[3], 0.95)
-				inner:SetThickness(2)
-				line = { outer, inner }
-				lines[count] = line
-			end
-			for _, segment in ipairs(line) do
-				segment:SetStartPoint("TOPLEFT", toX(x1), toY(y1))
-				segment:SetEndPoint("TOPLEFT", toX(x2), toY(y2))
-				segment:Show()
-			end
-		end
-		previousX, previousY = stop.x, stop.y
+		places[#places + 1] = { stop.x, stop.y }
 	end
-	for index = count + 1, #lines do
-		for _, segment in ipairs(lines[index]) do
-			segment:Hide()
+	for index, place in ipairs(places) do
+		if not ns.Pins:AddWorldMapIconMap(KNOTS, Knot(index), route.mapID, place[1], place[2]) then
+			Untie()
+			return false
 		end
 	end
-
-	if startX >= left and startX <= right and startY >= top and startY <= bottom then
-		startMarker:ClearAllPoints()
-		startMarker:SetPoint("TOPLEFT", overlay, "TOPLEFT", toX(startX) - 7, toY(startY) - 7)
-		startMarker:Show()
-	else
-		startMarker:Hide()
+	for index = 1, #route.stops do
+		local line = lines[index]
+		if not line then
+			local outer = overlay:CreateLine("BACKGROUND")
+			outer:SetColorTexture(0, 0, 0, 0.78)
+			outer:SetThickness(5)
+			local inner = overlay:CreateLine("OVERLAY")
+			inner:SetColorTexture(LINE[1], LINE[2], LINE[3], 0.95)
+			inner:SetThickness(2)
+			line = { outer, inner }
+			lines[index] = line
+		end
+		for _, segment in ipairs(line) do
+			segment:SetStartPoint("CENTER", Knot(index), "CENTER")
+			segment:SetEndPoint("CENTER", Knot(index + 1), "CENTER")
+		end
 	end
+	startMarker:ClearAllPoints()
+	startMarker:SetPoint("CENTER", Knot(1), "CENTER")
+	tiedX, tiedY = x, y
+	Follow()
+	return true
 end
 
 -- Whether the character has reached an area of the route on screen.
@@ -402,33 +407,35 @@ ns.Script(updater, "OnUpdate", function(self, delta)
 			return
 		end
 	end
-	Draw()
+	Follow()
 end)
 
 -- Rebuilds the route for the zone on screen. Called when that zone, the skill or a route setting
 -- changes, and when the character reaches an area of it; the line itself follows every pan and
 -- zoom. With `anew`, the areas are ordered again from where the character stands; without it,
--- the areas of the route drawn before keep their order.
+-- the areas of the route drawn before keep their order. With the icons switched off, nothing is
+-- drawn: the switch's own word is that then nothing is drawn on the map.
 function ns.UpdateRoute(anew)
 	local before = not anew and route or nil
 	route, ns.route = nil, nil
 	updater:Hide()
-	if overlay then
-		overlay:Hide()
+	if window then
+		window:Hide()
 	end
-	if ns.db.routeMode == "off" or not ns.db.enabled then
+	Untie()
+	if ns.db.routeMode == "off" or not (ns.db.enabled and ns.db.mapIcons) then
 		return
 	end
 	route = ns.BuildRoute(ns.viewedMapID, before)
 	if not route then
 		return
 	end
-	if not EnsureOverlay() then
+	if not (EnsureOverlay() and Tie()) then
 		route = nil
 		return
 	end
 	ns.route = route
-	overlay:Show()
+	window:Show()
 	elapsed, checked = 1, 0
 	updater:Show()
 end
@@ -441,6 +448,8 @@ function ns.SetRouteMode(mode)
 	local L = ns.L
 	if mode == "off" then
 		ns.Print(L.chat.routeOff)
+	elseif not ns.db.mapIcons then
+		ns.Print(L.chat.routeUnseen)
 	elseif not ns.route then
 		ns.Print(L.routeNone)
 	elseif mode == "skill" then

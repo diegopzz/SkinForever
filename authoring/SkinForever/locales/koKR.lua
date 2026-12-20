@@ -14,7 +14,7 @@ ns.Locales.koKR = {
 	zonesUnresolved = "이 지역들은 이 클라이언트에 없어서 해당 장소가 표시되지 않습니다: %s",
 	noLibrary = "지도 라이브러리(HereBeDragons-Pins)가 로드되지 않았습니다. 애드온을 다시 설치할 때까지 아이콘이 나오지 않습니다.",
 	-- 지난번에 이전 버전으로 플레이한 사람에게 한 번 말합니다. 버전마다 새로 씁니다.
-	updated = "%s(으)로 업데이트됨: OpenMap 지도에서 보고 있는 지역 옆의 지역들도 아이콘을 표시합니다.",
+	updated = "%s(으)로 업데이트됨: 아이콘을 끄면 미니맵과 경로에도 아무것도 그리지 않으며, 경로의 선은 아이콘과 함께 놓입니다. OpenMap에서도 같습니다.",
 	switchedOff = "아이콘이 꺼져 있습니다. 지도의 무두질 버튼을 오른쪽 클릭하거나 |cff6ed1ff/skinf|r show를 입력하면 다시 켜집니다.",
 
 	skill = "무두질",
@@ -158,13 +158,15 @@ ns.Locales.koKR = {
 		filterSkinnable = "무두질할 수 있는 생명체만 표시합니다.",
 		filterAll = "모든 생명체를 표시합니다.",
 		mapShown = "지도 아이콘을 켰습니다.",
-		mapHidden = "지도 아이콘을 껐습니다.",
+		mapHidden = "지도 아이콘을 껐습니다. 지도와 미니맵에 아무것도 그리지 않습니다.",
 		minimapOn = "미니맵 아이콘을 켰습니다.",
+		minimapUnseen = "미니맵 아이콘은 켜져 있지만 아이콘이 꺼져 있어 미니맵에 아무것도 표시되지 않습니다. /skinf map으로 다시 켤 수 있습니다.",
 		minimapOff = "미니맵 아이콘을 껐습니다.",
 		refreshed = "새로 고쳤습니다.",
 		inCombat = "전투 중에는 게임이 애드온의 창(지도와 설정 포함)을 열지 못하게 합니다. 전투가 끝나면 다시 시도하세요.",
 		canTrain = "이제 %s을(를) 배울 수 있습니다. 전문 기술 교육관이 가르칩니다: /skinf where trainer로 위치를 확인하세요.",
 		routeOff = "경로를 껐습니다.",
+		routeUnseen = "경로는 켜져 있지만 아이콘이 꺼져 있어 아무것도 그리지 않습니다. /skinf map으로 다시 켤 수 있습니다.",
 		routeSkill = "숙련도 경로 설정: 이 지역에서 내가 무두질할 수 있는 가장 어려운 야수. /skinf route off로 끕니다.",
 		routeLeather = "가죽 경로 설정: %s. /skinf route off로 끕니다.",
 
@@ -192,7 +194,7 @@ ns.Locales.koKR = {
 		libraries = "라이브러리: %s",
 		statusMissing = "로드 안 됨",
 		discoveries = "저장된 발견: %d개",
-		errors = "기록된 오류: %d개. /skinf errors로 확인합니다.",
+		errors = "기록된 오류: %d개, 이 버전에서 %d개. /skinf errors로 확인합니다.",
 	},
 
 	help = {

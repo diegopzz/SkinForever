@@ -14,7 +14,7 @@ ns.Locales.itIT = {
 	zonesUnresolved = "Queste zone non esistono su questo client, quindi le loro aree non sono mostrate: %s",
 	noLibrary = "La libreria delle mappe (HereBeDragons-Pins) non è stata caricata. Le icone restano spente finché non reinstalli l'addon.",
 	-- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-	updated = "Aggiornato alla %s: con la mappa di OpenMap, anche le zone accanto a quella che guardi mostrano le loro icone.",
+	updated = "Aggiornato alla %s: icone nascoste, nulla disegnato, né minimappa né percorso; la linea del percorso va con le sue icone, anche sulla mappa di OpenMap; una bestia senza nome non dà più errori.",
 	switchedOff = "Le icone sono spente. Clic destro sul pulsante di Scuoiatura della mappa, oppure digita |cff6ed1ff/skinf|r show, e tornano.",
 
 	-- I gradi della Scuoiatura non sono ripetuti qui: il gioco stesso li nomina per primo.
@@ -153,13 +153,15 @@ ns.Locales.itIT = {
 		filterSkinnable = "Mostrate solo le creature che puoi scuoiare.",
 		filterAll = "Mostrate tutte le creature.",
 		mapShown = "Icone della mappa attivate.",
-		mapHidden = "Icone della mappa nascoste.",
+		mapHidden = "Icone della mappa nascoste. Sulla mappa e sulla minimappa non viene disegnato nulla.",
 		minimapOn = "Icone della minimappa attivate.",
+		minimapUnseen = "Le icone della minimappa sono attivate, ma le icone sono nascoste: sulla minimappa non c'è nulla. /skinf map le mostra di nuovo.",
 		minimapOff = "Icone della minimappa nascoste.",
 		refreshed = "Aggiornato.",
 		inCombat = "In combattimento il gioco non lascia che un addon apra le sue finestre, mappa e opzioni comprese. Chiedilo di nuovo a combattimento finito.",
 		canTrain = "Ora puoi imparare %s. Lo insegna un istruttore: /skinf where trainer dice dove.",
 		routeOff = "Percorso disattivato.",
+		routeUnseen = "Il percorso è attivato, ma le icone sono nascoste: non viene disegnato nulla. /skinf map le mostra di nuovo.",
 		routeSkill = "Percorso di abilità attivato: le bestie più dure che puoi scuoiare in questa zona. /skinf route off lo toglie.",
 		routeLeather = "Percorso di cuoio attivato: %s. /skinf route off lo toglie.",
 
@@ -187,7 +189,7 @@ ns.Locales.itIT = {
 		libraries = "Librerie: %s",
 		statusMissing = "non caricato",
 		discoveries = "Creature scoperte salvate: %d",
-		errors = "Errori registrati: %d. /skinf errors li mostra.",
+		errors = "Errori registrati: %d, %d di questa versione. /skinf errors li mostra.",
 	},
 
 	help = {

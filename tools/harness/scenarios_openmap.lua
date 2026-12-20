@@ -35,6 +35,7 @@ end
 
 -- Puts everything back as it was, with the map closed.
 local function restore()
+	O.OwnView(false)
 	O.stitched, O.unreadable, O.pan.x, O.pan.y = false, false, 0, 0
 	map:GetCanvas():SetSize(CANVAS[1], CANVAS[2])
 	ns.db.zoomedOut, ns.db.mapIcons, W.player.skill = before.zoomedOut, before.mapIcons, before.skill
@@ -293,5 +294,85 @@ TEST("an icon of the zone next door gives its tooltip and takes a marker like an
 	EQUAL(W.tracking, true, "and the game is asked to follow it")
 	W.waypoint, W.tracking = nil, false
 	WOW_STUB.Tick(0.6, 2)
+	restore()
+end)
+
+local function same(x1, y1, x2, y2)
+	return math.abs(x1 - x2) < 0.00001 and math.abs(y1 - y2) < 0.00001
+end
+
+-- The route's inner lines that are on a visible frame, in the order its legs were drawn.
+local function routeLines()
+	local found = {}
+	for _, line in ipairs(WOW_STUB.frames) do
+		if line.kind == "Line" and line.thickness == 2 and line:IsVisible() and line.startPoint and line.endPoint then
+			found[#found + 1] = line
+		end
+	end
+	return found
+end
+
+TEST("in a fight, on the view of OpenMap's own, the route's line is where OpenMap sets its frames, not where the client's canvas is", function()
+	reset(true)
+	-- A zone with a route in it, lying where A lies: the one zone in view.
+	local R = nil
+	for _, zone in ipairs(ns.zoneIDs) do
+		if not R and #ns.RouteCandidates(ns.zones[zone], "skill") >= 2 then
+			R = zone
+		end
+	end
+	CHECK(R ~= nil, "a zone with a skill route in it")
+	if R ~= A then
+		O.rects[R], O.rects[A] = O.rects[A], { u = 5, v = 5, width = 0.1, height = 0.0668 }
+	end
+	local rect, own = O.rects[R], O.own
+	-- The view looks on the middle of the zone; a pixel of it is a five-thousandth of the map.
+	own.u, own.v, own.perPx, own.zoom = rect.u + rect.width / 2, rect.v + rect.height / 2, 0.0002, 3
+	-- A place of the zone, in pixels right and down of the view's centre.
+	local function pixels(x, y)
+		return (rect.u + x * rect.width - own.u) / own.perPx, -((rect.v + y * rect.height - own.v) / own.perPx)
+	end
+	local function onLayer(frame, x, y)
+		local point, parent, corner, px, py = frame:GetPoint(1)
+		return parent == O.layer and point == "CENTER" and corner == "CENTER" and same(px, py, x, y)
+	end
+	WOW_STUB.Zone(R, 0.4, 0.6)
+	OPEN_MAP(R)
+	WOW_STUB.Slash("route skill")
+	local route = ns.route
+	CHECK(route ~= nil and #route.stops >= 2, "a route in the zone viewed")
+	WOW_STUB.Tick(0.1)
+	local lines = routeLines()
+	EQUAL(#lines, route.stops and #route.stops, "one line per area")
+
+	-- OpenMap's own view comes up, as it does in a fight: the client's canvas is left where it
+	-- is, however the view is panned, and every icon is set on the view at its world point. The
+	-- line is tied to frames set that way. Before, it was worked out from the canvas and from the
+	-- scroll container's scroll, and stood a good way from the character.
+	O.pan.x, O.pan.y = -777, 333
+	O.OwnView(true)
+	O.Scan()
+	local from = lines[1].startPoint[2]
+	CHECK(onLayer(from, pixels(0.4, 0.6)), "the start of the line is a frame OpenMap set at the character's place, in pixels of its view")
+	for index, line in ipairs(lines) do
+		local stop = route.stops[index]
+		CHECK(onLayer(line.endPoint[2], pixels(stop.x, stop.y)), "line " .. index .. " ends at a frame OpenMap set at area " .. index)
+	end
+
+	-- Walking on in the fight: the start's frame is left to OpenMap, and stays where it was set.
+	WOW_STUB.Zone(R, 0.42, 0.6)
+	WOW_STUB.Tick(0.1)
+	EQUAL(lines[1].startPoint[2], from, "the line is tied to the same frame")
+	EQUAL(from:GetParent(), O.layer, "still on OpenMap's layer")
+	CHECK(onLayer(from, pixels(0.4, 0.6)), "where OpenMap set it")
+
+	-- The fight over: the frames are given back to the library, on the client's canvas, and the
+	-- start follows the character again.
+	O.OwnView(false)
+	WOW_STUB.Tick(0.1)
+	local placedX, placedY = WOW_STUB.Placed(lines[1].startPoint[2])
+	CHECK(same(placedX, placedY, 0.42, 0.6), "the start is at the place the character has come to")
+	WOW_STUB.Slash("route off")
+	O.pan.x, O.pan.y = 0, 0
 	restore()
 end)

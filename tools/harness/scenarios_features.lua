@@ -87,23 +87,36 @@ TEST("a route starts where the character stands and is never longer than nearest
 	EQUAL(#ns.OrderRoute({}, startX, startY, 8), 0, "no stops, no route")
 end)
 
-TEST("a line is cropped to the part of the zone on screen", function()
-	-- The zone is the square from (0, 0) to (1, 1).
-	local function cropped(ax, ay, bx, by, cx, cy, dx, dy)
-		local x1, y1, x2, y2 = ns.ClipSegment(ax, ay, bx, by, 0, 1, 0, 1)
-		CHECK(x1 ~= nil, "the line meets the zone")
-		CHECK(math.abs(x1 - cx) < 0.000001 and math.abs(y1 - cy) < 0.000001, "start " .. x1 .. "," .. y1)
-		CHECK(math.abs(x2 - dx) < 0.000001 and math.abs(y2 - dy) < 0.000001, "end " .. x2 .. "," .. y2)
+local function same(x1, y1, x2, y2)
+	return math.abs(x1 - x2) < 0.00001 and math.abs(y1 - y2) < 0.00001
+end
+
+-- The route's inner lines, in the order its legs were drawn: two pixels thick, where the dark
+-- outline under each is five.
+local function innerLines()
+	local found = {}
+	for _, line in ipairs(WOW_STUB.frames) do
+		if line.kind == "Line" and line.thickness == 2 and line.startPoint and line.endPoint then
+			found[#found + 1] = line
+		end
 	end
-	cropped(0.2, 0.2, 0.8, 0.8, 0.2, 0.2, 0.8, 0.8)
-	cropped(0.5, 0.5, 1.5, 1, 0.5, 0.5, 1, 0.75)
-	cropped(-0.5, 0.5, 1.5, 1.5, 0, 0.75, 0.5, 1)
-	cropped(-1, 0.3, 2, 0.3, 0, 0.3, 1, 0.3)
-	cropped(0.3, -1, 0.6, 2, 0.4, 0, 0.5, 1)
-	EQUAL(ns.ClipSegment(2, 2, 3, 3, 0, 1, 0, 1), nil, "entirely outside: nothing to draw")
-	EQUAL(ns.ClipSegment(-2, 0.5, -1, 0.5, 0, 1, 0, 1), nil, "beside the zone: nothing to draw")
-	EQUAL(ns.ClipSegment(1.2, 0.2, 1.4, 0.3, 0, 1, 0, 1), nil, "outside on the right: nothing to draw")
-end)
+	return found
+end
+
+-- Whether an end of a line is tied to a frame the map library keeps at (x, y) of `mapID`: to
+-- the frame's centre and nothing more, as the library keeps an icon.
+local function tiedTo(at, mapID, x, y)
+	local knot = at[2]
+	if at[1] ~= "CENTER" or at[3] ~= "CENTER" or (at[4] or 0) ~= 0 or (at[5] or 0) ~= 0 then
+		return false
+	end
+	local data = knot and ns.Pins.worldmapPins[knot]
+	if not (data and data.uiMapID == mapID) then
+		return false
+	end
+	local px, py = WOW_STUB.Placed(knot)
+	return px ~= nil and same(px, py, x, y)
+end
 
 -- The add-on's button on the world map.
 function MAP_BUTTON()
@@ -134,20 +147,17 @@ function SHOWN_IN(mapID)
 	return count
 end
 
--- The route's lines that are on screen, as legs in zone coordinates.
+-- The route's lines that are on screen, as legs in zone coordinates. Each end of a line is tied
+-- to a frame the map library keeps at the line's place, so the end is read from where the
+-- library has that frame.
 local function drawnLegs()
-	local scroll, canvas = WorldMapFrame.ScrollContainer, WorldMapFrame:GetCanvas()
-	local right, bottom = scroll:GetWidth() / canvas:GetWidth(), scroll:GetHeight() / canvas:GetHeight()
 	local legs, outlines = {}, 0
 	for _, line in ipairs(WOW_STUB.frames) do
 		if line.kind == "Line" and line:IsVisible() and line.startPoint and line.endPoint then
-			local width, height = line.parent:GetWidth(), line.parent:GetHeight()
-			local function toZone(px, py)
-				return px / width * right, -py / height * bottom
-			end
 			if line.thickness == 2 then
-				local x1, y1 = toZone(line.startPoint[2], line.startPoint[3])
-				local x2, y2 = toZone(line.endPoint[2], line.endPoint[3])
+				local x1, y1 = WOW_STUB.Placed(line.startPoint[2])
+				local x2, y2 = WOW_STUB.Placed(line.endPoint[2])
+				CHECK(x1 and x2, "both ends of the line are frames the library has on the map")
 				legs[#legs + 1] = { x1 = x1, y1 = y1, x2 = x2, y2 = y2 }
 			else
 				outlines = outlines + 1
@@ -155,10 +165,6 @@ local function drawnLegs()
 		end
 	end
 	return legs, outlines
-end
-
-local function same(x1, y1, x2, y2)
-	return math.abs(x1 - x2) < 0.00001 and math.abs(y1 - y2) < 0.00001
 end
 
 -- True when the legs form one unbroken path from (x, y) through every stop, in some order.
@@ -214,6 +220,47 @@ TEST("a skill route is drawn as one line from the character through its stops", 
 	EQUAL(outlines, #route.stops, "each leg has its dark outline")
 	CHECK(isOnePath(legs, 0.4, 0.6, route.stops), "the legs join up from the character to every stop")
 	CHECK(WOW_STUB.chat[#WOW_STUB.chat]:find(ns.L.chat.routeSkill, 1, true), "confirmed in chat")
+end)
+
+TEST("each line of the route runs from one frame the map library keeps at a place of the route to the next, cut off at the window's edge", function()
+	local zone, route = WorldMapFrame:GetMapID(), ns.route
+	CHECK(route ~= nil and #route.stops >= 2, "a route with two areas at least")
+	local lines = innerLines()
+	EQUAL(#lines, #route.stops, "one line per area")
+	local x, y = route.startX, route.startY
+	for index, line in ipairs(lines) do
+		local stop = route.stops[index]
+		CHECK(tiedTo(line.startPoint, zone, x, y), "line " .. index .. " sets out from " .. x .. ", " .. y)
+		CHECK(tiedTo(line.endPoint, zone, stop.x, stop.y), "line " .. index .. " ends at area " .. index)
+		x, y = stop.x, stop.y
+	end
+	-- The ring of the start is on the frame of the first of those places.
+	local overlay = lines[1].parent
+	local ring = overlay.regions[1]
+	CHECK(ring.kind == "Texture" and tiedTo(ring.points[1], zone, route.startX, route.startY), "the ring of the start is on its frame")
+	-- On a frame the size of the map's window that cuts off at its own edges what lies under it,
+	-- past them: a line to a place out of view ends at the edge, as the client's own pins do.
+	local window = overlay.parent
+	EQUAL(window.allPoints, WorldMapFrame.ScrollContainer, "as large as the map's window")
+	EQUAL(window.clipsChildren, true, "cutting its children off at its edges")
+	EQUAL(overlay.allPoints, window, "the lines' frame fills it")
+
+	-- The library lets go of the frame of the last area: the line to it is not drawn, the rest
+	-- are; a knot the library has let go of is nowhere.
+	local last = lines[#lines].endPoint[2]
+	for index = #WorldMapFrame.pins, 1, -1 do
+		if WorldMapFrame.pins[index].icon == last then
+			WorldMapFrame:RemovePin(WorldMapFrame.pins[index])
+		end
+	end
+	CHECK(not last:IsShown(), "the library hid the frame")
+	WOW_STUB.Tick(0.1)
+	CHECK(not lines[#lines]:IsShown(), "the line to it is not drawn")
+	CHECK(lines[1]:IsShown(), "the others still are")
+	-- On any change of the map the library sets every icon again: the line is back with it.
+	WorldMapFrame:RefreshProviders()
+	WOW_STUB.Tick(0.1)
+	CHECK(lines[#lines]:IsShown(), "the line is back")
 end)
 
 TEST("switching the route off removes the line; leather mode picks the best leather", function()
@@ -509,4 +556,59 @@ TEST("minimap icons show the spots of the zone the character stands in", functio
 	EQUAL(left, 0, "the command switches them off")
 	CHECK(not ns.db.minimap, "and remembers it")
 	WOW_STUB.Slash("minimap")
+end)
+
+TEST("with the icons switched off, nothing is on the minimap and no route is drawn, and the commands say why", function()
+	local zone = ROUTE_ZONE(12)
+	CHECK(zone ~= nil, "a zone with a route in it")
+	WOW_STUB.Zone(zone, 0.4, 0.6)
+	OPEN_MAP(zone)
+	WOW_STUB.Slash("route skill")
+	CHECK(ns.route ~= nil, "a route with the icons on")
+	CHECK(#drawnLegs() > 0, "and its line on the map")
+	local onMinimap = 0
+	for _ in pairs(ns.Pins.minimapPins) do
+		onMinimap = onMinimap + 1
+	end
+	CHECK(onMinimap > 0, "and the zone's icons on the minimap")
+
+	-- The icons' own switch, as the command and the settings page set it. Before, the minimap
+	-- kept its icons and the route its line, whatever this switch said.
+	WOW_STUB.Slash("map")
+	CHECK(not ns.db.mapIcons, "the icons are off")
+	EQUAL(next(ns.Pins.minimapPins), nil, "nothing is left on the minimap")
+	EQUAL(ns.route, nil, "no route")
+	EQUAL(#drawnLegs(), 0, "and no line")
+	local left = 0
+	for icon in pairs(ns.Pins.worldmapPins) do
+		left = left + 1
+	end
+	EQUAL(left, 0, "nothing of the add-on's, icons or the route's, is left with the map library")
+
+	-- Asked for again, each says why nothing is drawn.
+	WOW_STUB.Slash("route skill")
+	EQUAL(ns.db.routeMode, "skill", "the route is switched on")
+	EQUAL(ns.route, nil, "and nothing is drawn")
+	CHECK(WOW_STUB.chat[#WOW_STUB.chat]:find(ns.L.chat.routeUnseen, 1, true), "said: the icons are off")
+	WOW_STUB.Slash("cuero")
+	-- The leather's command only chooses the leather; the route's mode is the skill's still.
+	CHECK(WOW_STUB.chat[#WOW_STUB.chat]:find(ns.L.chat.routeUnseen, 1, true), "choosing a leather says the same")
+	WOW_STUB.Slash("minimap")
+	CHECK(not ns.db.minimap, "the minimap's own switch is off")
+	WOW_STUB.Slash("minimap")
+	CHECK(ns.db.minimap, "and on again")
+	CHECK(WOW_STUB.chat[#WOW_STUB.chat]:find(ns.L.chat.minimapUnseen, 1, true), "said: nothing is on the minimap while the icons are off")
+
+	-- The icons back, and with them the minimap's icons and the route its mode asks for.
+	WOW_STUB.Slash("map")
+	CHECK(ns.db.mapIcons, "the icons are on")
+	CHECK(WOW_STUB.chat[#WOW_STUB.chat]:find(ns.L.chat.mapShown, 1, true), "said in chat")
+	onMinimap = 0
+	for _ in pairs(ns.Pins.minimapPins) do
+		onMinimap = onMinimap + 1
+	end
+	CHECK(onMinimap > 0, "the icons are on the minimap again")
+	CHECK(ns.route ~= nil and ns.route.mode == "skill", "the route is drawn again, as its mode was left")
+	CHECK(#drawnLegs() > 0, "its line on the map")
+	WOW_STUB.Slash("route off")
 end)

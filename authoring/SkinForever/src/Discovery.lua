@@ -8,8 +8,15 @@ local CELL, NEAR = 32, 0.08
 local casting, lastTarget
 
 local function ReadUnit(unit)
+	-- Where the client keeps the unit's identity secret (see ns.Readable), nothing is read.
+	if not ns.UnitKnown(unit) then
+		return nil
+	end
 	local id = ns.CreatureIDFromGUID(UnitGUID and UnitGUID(unit))
 	local name = UnitName and UnitName(unit)
+	if not ns.Readable(name) then
+		name = nil
+	end
 	local level = UnitLevel and UnitLevel(unit)
 	if not (id and name and level and level > 0) then
 		return nil

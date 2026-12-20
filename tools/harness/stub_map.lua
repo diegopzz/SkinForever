@@ -216,3 +216,13 @@ function WOW_STUB.MapIcons()
 	end
 	return icons
 end
+
+-- Where the map library has the frame of an add-on's, in the coordinates of the map on screen;
+-- nothing when it is not on the map.
+function WOW_STUB.Placed(icon)
+	for _, pin in ipairs(map.pins) do
+		if pin.template == "HereBeDragonsPinsTemplate" and pin.icon == icon then
+			return pin.nx, pin.ny
+		end
+	end
+end

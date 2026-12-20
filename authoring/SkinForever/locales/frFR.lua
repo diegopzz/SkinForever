@@ -14,7 +14,7 @@ ns.Locales.frFR = {
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mis à jour en %s : avec la carte d'OpenMap, les zones voisines de celle que vous regardez montrent aussi leurs icônes.",
+	updated = "Mis à jour en %s : icônes éteintes, rien de dessiné, ni minicarte ni itinéraire ; la ligne va avec ses icônes, sur la carte d'OpenMap aussi ; une bête sans nom ne cause plus d'erreur.",
 	switchedOff = "Les icônes sont éteintes. Clic droit sur le bouton de Dépeçage de la carte, ou tapez |cff6ed1ff/skinf|r show, et elles reviennent.",
 
 	skill = "Dépeçage",
@@ -159,13 +159,15 @@ ns.Locales.frFR = {
 		filterSkinnable = "Seules les créatures que vous pouvez dépecer sont montrées.",
 		filterAll = "Toutes les créatures sont montrées.",
 		mapShown = "Icônes de la carte allumées.",
-		mapHidden = "Icônes de la carte éteintes.",
+		mapHidden = "Icônes de la carte éteintes. Rien n'est dessiné sur la carte ni sur la minicarte.",
 		minimapOn = "Icônes de la minicarte allumées.",
+		minimapUnseen = "Les icônes de la minicarte sont allumées, mais les icônes sont éteintes : rien n'est sur la minicarte. /skinf map les rallume.",
 		minimapOff = "Icônes de la minicarte éteintes.",
 		refreshed = "Actualisé.",
 		inCombat = "En combat, le jeu ne laisse pas un addon ouvrir ses fenêtres, la carte et les options comprises. Redemandez-le après le combat.",
 		canTrain = "Vous pouvez apprendre %s. Un entraîneur l'enseigne : /skinf where trainer dit où.",
 		routeOff = "Itinéraire éteint.",
+		routeUnseen = "L'itinéraire est allumé, mais les icônes sont éteintes : rien n'est dessiné. /skinf map les rallume.",
 		routeSkill = "Itinéraire de compétence allumé : les bêtes les plus dures que vous pouvez dépecer dans cette zone. /skinf route off l'éteint.",
 		routeLeather = "Itinéraire de cuir allumé : %s. /skinf route off l'éteint.",
 
@@ -193,7 +195,7 @@ ns.Locales.frFR = {
 		libraries = "Bibliothèques : %s",
 		statusMissing = "non chargé",
 		discoveries = "Créatures découvertes enregistrées : %d",
-		errors = "Erreurs enregistrées : %d. /skinf errors les montre.",
+		errors = "Erreurs enregistrées : %d, %d venant de cette version. /skinf errors les montre.",
 	},
 
 	help = {

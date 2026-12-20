@@ -14,7 +14,7 @@ ns.Locales.esMX = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que sus áreas no se muestran: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos quedan apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: con el mapa de OpenMap, las zonas junto a la que miras muestran también sus iconos.",
+	updated = "Actualizado a %s: iconos ocultos, nada dibujado, ni en el minimapa ni en la ruta; la línea de la ruta va con sus iconos, también en OpenMap; una bestia sin nombre ya no da error.",
 	switchedOff = "Los iconos están apagados. Presiona con el clic derecho en el botón de Desuello del mapa, o escribe |cff6ed1ff/skinf|r show, y vuelven.",
 
 	skill = "Desuello",
@@ -159,13 +159,15 @@ ns.Locales.esMX = {
 		filterSkinnable = "Mostrando solo criaturas que puedes desollar.",
 		filterAll = "Mostrando todas las criaturas.",
 		mapShown = "Iconos del mapa activados.",
-		mapHidden = "Iconos del mapa ocultos.",
+		mapHidden = "Iconos del mapa ocultos. No se dibuja nada en el mapa ni en el minimapa.",
 		minimapOn = "Iconos del minimapa activados.",
+		minimapUnseen = "Los iconos del minimapa están activados, pero los iconos están ocultos, así que no hay nada en el minimapa. /skinf map los vuelve a mostrar.",
 		minimapOff = "Iconos del minimapa ocultos.",
 		refreshed = "Actualizado.",
 		inCombat = "En combate el juego no deja que un addon abra sus ventanas, el mapa y las opciones entre ellas. Pídelo otra vez al terminar el combate.",
 		canTrain = "Ya puedes aprender %s. Lo enseña un instructor: /skinf donde instructor dice dónde.",
 		routeOff = "Ruta desactivada.",
+		routeUnseen = "La ruta está activada, pero los iconos están ocultos, así que no se dibuja nada. /skinf map los vuelve a mostrar.",
 		routeSkill = "Ruta para subir activada: las bestias más duras que puedes desollar en esta zona. Para quitarla: /skinf ruta no.",
 		routeLeather = "Ruta por cuero activada: %s. Para quitarla: /skinf ruta no.",
 
@@ -193,7 +195,7 @@ ns.Locales.esMX = {
 		libraries = "Bibliotecas: %s",
 		statusMissing = "no cargada",
 		discoveries = "Criaturas descubiertas guardadas: %d",
-		errors = "Errores guardados: %d. /skinf errores los muestra.",
+		errors = "Errores guardados: %d, %d de esta versión. /skinf errores los muestra.",
 	},
 
 	help = {

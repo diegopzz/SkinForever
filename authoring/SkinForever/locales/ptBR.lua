@@ -14,7 +14,7 @@ ns.Locales.ptBR = {
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s: com o mapa do OpenMap, as zonas ao lado da que você olha também mostram seus ícones.",
+	updated = "Atualizado para %s: ícones ocultos, nada desenhado, nem no minimapa nem como rota; a linha da rota vai com seus ícones, também no OpenMap; uma fera sem nome não dá mais erro.",
 	switchedOff = "Os ícones estão desligados. Clique com o direito no botão de Esfolamento do mapa, ou digite |cff6ed1ff/skinf|r show, e eles voltam.",
 
 	skill = "Esfolamento",
@@ -159,13 +159,15 @@ ns.Locales.ptBR = {
 		filterSkinnable = "Mostrando só as criaturas que você pode esfolar.",
 		filterAll = "Mostrando todas as criaturas.",
 		mapShown = "Ícones do mapa ativados.",
-		mapHidden = "Ícones do mapa ocultos.",
+		mapHidden = "Ícones do mapa ocultos. Nada é desenhado no mapa nem no minimapa.",
 		minimapOn = "Ícones do minimapa ativados.",
+		minimapUnseen = "Os ícones do minimapa estão ativados, mas os ícones estão ocultos, então não há nada no minimapa. /skinf map os traz de volta.",
 		minimapOff = "Ícones do minimapa ocultos.",
 		refreshed = "Atualizado.",
 		inCombat = "Em combate o jogo não deixa um addon abrir suas janelas, entre elas o mapa e as opções. Peça de novo quando o combate acabar.",
 		canTrain = "Você já pode aprender %s. Um instrutor ensina: /skinf where trainer diz onde.",
 		routeOff = "Rota desligada.",
+		routeUnseen = "A rota está ativada, mas os ícones estão ocultos, então nada é desenhado. /skinf map os traz de volta.",
 		routeSkill = "Rota de habilidade ligada: as feras mais duras que você esfola nesta zona. /skinf route off a desliga.",
 		routeLeather = "Rota de couro ligada: %s. /skinf route off a desliga.",
 
@@ -193,7 +195,7 @@ ns.Locales.ptBR = {
 		libraries = "Bibliotecas: %s",
 		statusMissing = "não carregado",
 		discoveries = "Criaturas descobertas guardadas: %d",
-		errors = "Erros guardados: %d. /skinf errors os mostra.",
+		errors = "Erros guardados: %d, %d desta versão. /skinf errors os mostra.",
 	},
 
 	help = {

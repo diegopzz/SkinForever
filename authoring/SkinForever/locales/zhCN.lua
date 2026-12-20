@@ -14,7 +14,7 @@ ns.Locales.zhCN = {
 	zonesUnresolved = "这些区域不存在于此客户端，因此其剥皮区已隐藏：%s",
 	noLibrary = "地图库（HereBeDragons-Pins）未加载。在重新安装插件之前，图标将保持关闭。",
 	-- 只对上次游玩时使用旧版本的角色说一次。每个版本都会重新改写。
-	updated = "已更新至 %s：使用 OpenMap 地图时，相邻区域现在也显示自己的图标。",
+	updated = "已更新至 %s：关闭图标后不再绘制小地图与路线；路线线条与图标同位，OpenMap 地图亦然；名字隐藏的野兽不再报错。",
 	switchedOff = "图标已关闭。在地图上右键点击剥皮按钮，或输入 |cff6ed1ff/skinf|r show，即可重新开启。",
 
 	skill = "剥皮",
@@ -160,13 +160,15 @@ ns.Locales.zhCN = {
 		filterSkinnable = "只显示你能剥皮的生物。",
 		filterAll = "显示所有生物。",
 		mapShown = "地图图标已开启。",
-		mapHidden = "地图图标已关闭。",
+		mapHidden = "地图图标已关闭。地图与小地图上都不会绘制任何图标。",
 		minimapOn = "小地图图标已开启。",
+		minimapUnseen = "小地图图标已开启，但图标已关闭，所以小地图上不会显示任何内容。/skinf map 可重新开启。",
 		minimapOff = "小地图图标已关闭。",
 		refreshed = "已刷新。",
 		inCombat = "战斗中，游戏会阻止插件打开窗口，地图与设置也在其中。请在战斗结束后再试一次。",
 		canTrain = "你现在可以学习 %s 了。可向训练师学习：输入 /skinf where trainer 查询地点。",
 		routeOff = "路线已关闭。",
+		routeUnseen = "路线已开启，但图标已关闭，所以不会绘制任何内容。/skinf map 可重新开启。",
 		routeSkill = "提升技能路线已开启：这个区域中你能剥皮的最难野兽。输入 /skinf route off 可结束。",
 		routeLeather = "皮革路线已开启：%s。输入 /skinf route off 可结束。",
 
@@ -194,7 +196,7 @@ ns.Locales.zhCN = {
 		libraries = "库：%s",
 		statusMissing = "未加载",
 		discoveries = "已保存的发现记录：%d",
-		errors = "错误记录：%d 条。输入 /skinf errors 可查看。",
+		errors = "错误记录：%d 条，其中 %d 条来自本版本。输入 /skinf errors 可查看。",
 	},
 
 	help = {

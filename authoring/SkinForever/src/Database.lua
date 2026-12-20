@@ -229,8 +229,12 @@ function ns.StatusText(creature, skill)
 	return C.dim .. (creature.level and L.noSkill or L.levelUnknown) .. "|r"
 end
 
--- The creature ID encoded in a unit GUID, or nil for players and other unit kinds.
+-- The creature ID encoded in a unit GUID, or nil for players, other unit kinds, and a GUID the
+-- client keeps secret (see ns.Readable).
 function ns.CreatureIDFromGUID(guid)
+	if not ns.Readable(guid) then
+		return nil
+	end
 	local id = guid and guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)")
 	return id and tonumber(id) or nil
 end

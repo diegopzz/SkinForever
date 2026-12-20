@@ -146,8 +146,76 @@ pins.RemoveWorldMapIcon = function(self, ref, icon)
 	return remove(self, ref, icon)
 end
 pins.RemoveAllWorldMapIcons = function(self, ref)
+	local kept = removeAll(self, ref)
+	-- Only the icons of that owner are gone from the library: they are gone from here too.
 	for icon in pairs(O.added) do
-		O.added[icon] = nil
+		if self.worldmapPins[icon] == nil then
+			O.added[icon] = nil
+		end
 	end
-	return removeAll(self, ref)
+	return kept
+end
+
+-- OpenMap's own view, as it shows the map in a fight (OpenMap's OwnView.lua): nothing of the
+-- client's map may be written from OpenMap's code then, so its art and every add-on's icons are
+-- moved onto a view of OpenMap's own, over the client's canvas, which is made see-through and
+-- left where it is, however the view is panned or zoomed. Every icon the add-ons have is set
+-- there at its world point: so many pixels right and down of the view's centre, and hidden
+-- when out of view; one that asks for no map above its zone shows from a zoom of 2.5.
+-- OpenMap looks at what the add-ons registered a few times a second: O.Scan is one look.
+-- A test sets O.own = { on, u, v, perPx, zoom }: the view's centre on OpenMap's map, the map
+-- a pixel covers there, and the zoom.
+local own = { on = false, u = 0.05, v = 0.0334, perPx = 0.0001, zoom = 3 }
+O.own = own
+local layer = CreateFrame("Frame", nil, map.ScrollContainer)
+layer:SetAllPoints(map.ScrollContainer)
+layer:SetFrameLevel(9200)
+O.layer = layer
+
+function O.Scan()
+	if not own.on then
+		return
+	end
+	local width, height = scroll:GetWidth(), scroll:GetHeight()
+	local seen = {}
+	for icon, at in pairs(O.added) do
+		local u, v = OpenMapAPI.WorldFromMap(at[1], at[2], at[3])
+		if u and (own.zoom >= 2.5 or (at[4] or 0) >= 2) then
+			local x, y = (u - own.u) / own.perPx, (v - own.v) / own.perPx
+			if x > -width / 2 - 16 and x < width / 2 + 16 and y > -height / 2 - 16 and y < height / 2 + 16 then
+				icon:SetParent(layer)
+				icon:ClearAllPoints()
+				icon:SetPoint("CENTER", layer, "CENTER", x, -y)
+				icon:Show()
+				seen[icon] = true
+			end
+		end
+	end
+	for icon in pairs(O.added) do
+		if not seen[icon] and icon:GetParent() == layer then
+			icon:Hide()
+		end
+	end
+end
+
+-- OpenMap's own view up, and down again. Down, the icons are given back to the library, which
+-- sets them on the client's canvas as it does on any change of the map.
+function O.OwnView(on)
+	if own.on == on then
+		return
+	end
+	own.on = on
+	if on then
+		layer:Show()
+	else
+		layer:Hide()
+		for icon in pairs(O.added) do
+			if icon:GetParent() == layer then
+				icon:Hide()
+				icon:SetParent(UIParent)
+				icon:ClearAllPoints()
+			end
+		end
+		map:RefreshProviders()
+	end
 end

@@ -35,16 +35,24 @@ end
 function Region:GetHeight()
 	return self.height ~= 0 and self.height or self.allPoints and self.allPoints:GetHeight() or 0
 end
-function Region:SetPoint(point, relativeTo, relativePoint, x, y)
+-- Where a point of a region is anchored, from what it was told: the region it is anchored to
+-- and the corner of it, and how far from that corner, as the client reads the same arguments.
+local function anchor(point, relativeTo, relativePoint, x, y)
 	if type(relativeTo) == "number" then
 		relativeTo, relativePoint, x, y = nil, point, relativeTo, relativePoint
 	elseif type(relativePoint) == "number" then
 		-- A point on another region with no corner of its own named takes the same corner there.
 		relativePoint, x, y = point, relativePoint, x
 	end
+	return { point, relativeTo, relativePoint, x, y }
+end
+
+function Region:SetPoint(point, relativeTo, relativePoint, x, y)
 	-- Anchored to no region, a point belongs to the frame's parent, and that is what
 	-- GetPoint reports, as in the client.
-	self.points[#self.points + 1] = { point, relativeTo or self.parent, relativePoint, x, y }
+	local at = anchor(point, relativeTo, relativePoint, x, y)
+	at[2] = at[2] or self.parent
+	self.points[#self.points + 1] = at
 end
 function Region:ClearAllPoints() self.points = {} end
 function Region:GetPoint(index)
@@ -231,9 +239,12 @@ function Region:SetColorTexture(r, g, b, a) self.texture = "color"; self.vertexC
 function Region:SetDrawLayer(layer) self.drawLayer = layer end
 function Region:SetSnapToPixelGrid() end
 function Region:SetTexelSnappingBias() end
-function Region:SetStartPoint(point, x, y) self.startPoint = { point, x, y } end
-function Region:SetEndPoint(point, x, y) self.endPoint = { point, x, y } end
+-- The two ends of a line are anchored as any point of a region is, each to a region of its own.
+function Region:SetStartPoint(...) self.startPoint = anchor(...) end
+function Region:SetEndPoint(...) self.endPoint = anchor(...) end
 function Region:SetThickness(thickness) self.thickness = thickness end
+-- A frame that cuts off what is under it past its own edges.
+function Region:SetClipsChildren(clips) self.clipsChildren = clips end
 
 function Region:CreateTexture(name)
 	local texture = new("Texture", name, self)

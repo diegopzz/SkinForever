@@ -15,7 +15,7 @@ ns.Locales.deDE = {
 	zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Gebiete sind daher verborgen: %s",
 	noLibrary = "Die Kartenbibliothek (HereBeDragons-Pins) wurde nicht geladen. Die Symbole bleiben aus, bis das AddOn neu installiert wird.",
 	-- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-	updated = "Aktualisiert auf %s: Auf der Karte von OpenMap zeigen jetzt auch die Zonen neben der angesehenen ihre Symbole.",
+	updated = "Aktualisiert auf %s: Symbole aus, nichts gezeichnet, keine Minimap, keine Route; die Routenlinie liegt bei ihren Symbolen, auch auf OpenMaps Karte; eine Bestie ohne Namen gibt keinen Fehler.",
 	switchedOff = "Die Symbole sind ausgeschaltet. Rechtsklick auf die Kürschnerei-Schaltfläche der Karte oder |cff6ed1ff/skinf|r show, und sie sind wieder da.",
 
 	skill = "Kürschnerei",
@@ -160,13 +160,15 @@ ns.Locales.deDE = {
 		filterSkinnable = "Es werden nur Kreaturen gezeigt, die Ihr kürschnern könnt.",
 		filterAll = "Es werden alle Kreaturen gezeigt.",
 		mapShown = "Kartensymbole an.",
-		mapHidden = "Kartensymbole aus.",
+		mapHidden = "Kartensymbole aus. Auf Karte und Minimap wird nichts gezeichnet.",
 		minimapOn = "Minimapsymbole an.",
+		minimapUnseen = "Die Minimapsymbole sind an, aber die Symbole sind aus, daher ist auf der Minimap nichts. /skinf map schaltet sie wieder ein.",
 		minimapOff = "Minimapsymbole aus.",
 		refreshed = "Aktualisiert.",
 		inCombat = "Im Kampf hält das Spiel die Fenster eines AddOns geschlossen, auch Karte und Optionen. Fragt nach dem Kampf wieder.",
 		canTrain = "Ihr könnt jetzt %s lernen. Ein Ausbilder lehrt ihn: /skinf where trainer sagt, wo.",
 		routeOff = "Route aus.",
+		routeUnseen = "Die Route ist an, aber die Symbole sind aus, daher wird nichts gezeichnet. /skinf map schaltet sie wieder ein.",
 		routeSkill = "Steigerungsroute an: die schwersten Bestien, die Ihr in dieser Zone kürschnern könnt. /skinf route off beendet sie.",
 		routeLeather = "Lederroute an: %s. /skinf route off beendet sie.",
 
@@ -194,7 +196,7 @@ ns.Locales.deDE = {
 		libraries = "Bibliotheken: %s",
 		statusMissing = "nicht geladen",
 		discoveries = "Gespeicherte Entdeckungen: %d",
-		errors = "Aufgezeichnete Fehler: %d. /skinf errors liest sie.",
+		errors = "Aufgezeichnete Fehler: %d, %d davon aus dieser Version. /skinf errors liest sie.",
 	},
 
 	help = {

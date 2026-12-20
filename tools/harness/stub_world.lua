@@ -166,8 +166,39 @@ function UnitPosition()
 	local z = W.zones[W.player.mapID]
 	return z.top - z.height * W.player.y, z.left - z.width * W.player.x, 0, z.instance
 end
-function UnitGUID(unit) local u = W.units[unit]; return u and u.guid end
-function UnitName(unit) local u = W.units[unit]; return u and u.name end
+-- On a map where the client restricts add-ons, a dungeon or a battleground (W.restricted), it
+-- keeps the identity of a unit outside the character's group (W.group) secret: what it hands
+-- back cannot be read, and an add-on that tries is stopped with an error, as 2.5.1 was. The
+-- client can say beforehand whether it will (C_Secrets), and of a value in hand (issecretvalue).
+local function hidden()
+	error("attempt to use a value the client keeps secret, while execution tainted by an add-on", 3)
+end
+local SECRET = setmetatable({}, {
+	__index = hidden, __newindex = hidden, __call = hidden, __len = hidden, __concat = hidden, __tostring = hidden,
+	__add = hidden, __sub = hidden, __mul = hidden, __div = hidden, __mod = hidden, __pow = hidden, __unm = hidden,
+	__eq = hidden, __lt = hidden, __le = hidden,
+})
+W.restricted = false
+W.group = { player = true, pet = true }
+local function secret(unit)
+	return W.restricted == true and not W.group[unit]
+end
+function issecretvalue(value) return value == SECRET end
+C_Secrets = { ShouldUnitIdentityBeSecret = secret }
+function UnitGUID(unit)
+	local u = W.units[unit]
+	if not u then
+		return nil
+	end
+	return secret(unit) and SECRET or u.guid
+end
+function UnitName(unit)
+	local u = W.units[unit]
+	if not u then
+		return nil
+	end
+	return secret(unit) and SECRET or u.name
+end
 function UnitLevel(unit)
 	if unit == "player" then
 		return W.player.level or 60

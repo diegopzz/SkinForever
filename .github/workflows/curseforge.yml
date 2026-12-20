@@ -100,6 +100,7 @@ jobs:
           python -I tools/lint_lua.py "$ADDON"
           python -I tools/run_tests.py "$ADDON"
           python -I tools/check_strings.py "$ADDON"
+          python -I tools/check_apis.py "$ADDON"
           python -I tools/sync_engine.py --check
 
       - name: Package

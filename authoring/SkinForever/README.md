@@ -8,7 +8,7 @@ ELcomePiedrasVolador, built on its data, added to from three more sources, and k
 same licence (GPL-3.0-or-later).
 
 **Status: checked offline.** Every file is compiled with Lua 5.1, the version the game uses, and
-238 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
+241 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
 where they sit on zone, continent and world maps and on the seamless map of OpenMap, routes, the
 minimap, discoveries, tooltips, the settings page and what each setting says to the mouse, the
 commands, what a skin gives, the lookups of a leather, a beast and a zone, the line said on
@@ -63,7 +63,7 @@ conflict, and the discoveries that one had saved are carried over the first time
   into the chat box, as a link that shows it on the map of whoever clicks it, the player or
   anyone it is said to.
 - **Minimap icons** for the areas of the zone you are in. They take the size and the opacity
-  settings, as the map's icons do.
+  settings, as the map's icons do, and go with them when the icons are switched off.
 - **Zoomed out.** On a continent's map and on the world map the same areas are small dots in the
   colour of their leather, to take a whole continent in at a glance. They answer the mouse like
   the icons do, and a switch in the settings turns them off.
@@ -79,7 +79,9 @@ conflict, and the discoveries that one had saved are carried over the first time
   begins at the city's gate when you are in a capital. An area you reach leaves the route, which
   goes on to the next ones in their order: a skill point does not make the line jump. Typing
   the route command again plans it anew from where you stand, and it never leads into the
-  area you are standing in. It is drawn as a real line that follows pans and zooms.
+  area you are standing in. It is drawn as a real line that follows pans and zooms, between the
+  places the icons are at, on the client's map and on OpenMap's; switched off with them, since the
+  icons' switch says that nothing is drawn then.
 - **World tooltips.** Beasts you mouse over show level, required skill, the three likeliest
   results of skinning it and whether you can skin them.
 - **Where does it come from?** `/skinf where` ranks the zones by how much of a leather, or of
@@ -290,11 +292,11 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
    colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
-   2.10.3 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
+   2.10.4 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
    zones that were not found; on a character that last played an earlier version, one line more
-   says what 2.10.3 brings. `/skinf status` begins `Version 2.10.3, client locale enUS` (on a
-   Spanish client, `Versión 2.10.3, idioma del cliente esES`), lists four libraries, each with a
-   version number, and `Errors on record: 0`.
+   says what 2.10.4 brings. `/skinf status` begins `Version 2.10.4, client locale enUS` (on a
+   Spanish client, `Versión 2.10.4, idioma del cliente esES`), lists four libraries, each with a
+   version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area: the
    arrow at the top of the screen leads to it. Zoom and pan: the icons stay on their places.
@@ -303,8 +305,10 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 3. `/skinf route skill`. A line runs from where you stand through several areas and follows pans
    and zooms. Walk on with the map open: the line's start follows you; come to the first area
    and it leaves the route, which goes on to the next in their order. `/skinf route off`
-   removes it.
-4. The minimap shows icons for the areas near you.
+   removes it. With OpenMap installed the line lies where its icons are, on its map too.
+4. The minimap shows icons for the areas near you. `/skinf map` takes the icons off, and with
+   them these and the route; `/skinf route skill` then says why nothing is drawn, and
+   `/skinf map` brings everything back.
 5. Zoom out to the continent, then to the world map: the areas are small dots there, each on the
    part of the world map its continent occupies. If the continents show dots but the world map
    shows none, the chat says so. (Alterac Valley and Zephras Isle are not among them, by the

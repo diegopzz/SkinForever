@@ -167,6 +167,56 @@ TEST("the tooltip of a beast in the world says whether it can be skinned", funct
 	EQUAL(#GameTooltip.lines, 0, "a player gets nothing added")
 end)
 
+TEST("where the client keeps a unit's identity secret, the tooltip of a beast says nothing of it, and nothing goes wrong", function()
+	local creature
+	for _, entry in pairs(ns.creatures) do
+		if not creature and entry.required and not entry.discovered then
+			creature = entry
+		end
+	end
+	CHECK(creature ~= nil, "a beast of the data")
+	target(creature.id, creature.name, creature.high)
+	local errors = #ns.db.errors
+	-- A dungeon, a battleground: there the client keeps the identity of a unit outside the
+	-- character's group secret, and stops an add-on that reads it. 2.5.1 was stopped, and its
+	-- log filled with that.
+	W.restricted = true
+	CHECK(C_Secrets.ShouldUnitIdentityBeSecret("target"), "the client says so beforehand")
+	CHECK(not C_Secrets.ShouldUnitIdentityBeSecret("player"), "but not of the character")
+	CHECK(issecretvalue(UnitGUID("target")), "what it hands back is a secret")
+	local function tooltip(data)
+		GameTooltip.lines = {}
+		for _, handler in ipairs(WOW_STUB.tooltipPostCalls) do
+			handler(GameTooltip, data)
+		end
+		return #GameTooltip.lines
+	end
+	GameTooltip.unit = "target"
+	EQUAL(tooltip({ guid = UnitGUID("target") }), 0, "nothing is added to the tooltip")
+	EQUAL(tooltip({}), 0, "nor when the unit is asked of the tooltip")
+	EQUAL(#ns.db.errors, errors, "and no error was recorded")
+	WOW_STUB.Fire("PLAYER_TARGET_CHANGED")
+	EQUAL(#ns.db.errors, errors, "a change of target goes quietly")
+	-- Such a beast cannot be named, so skinning it saves no discovery; nor is that an error.
+	WOW_STUB.Zone(ns.zoneIDs[1], 0.4, 0.6)
+	local before = spotCount(ns.zoneIDs[1])
+	cast(8613, "cast-secret")
+	EQUAL(spotCount(ns.zoneIDs[1]), before, "no discovery was saved")
+	EQUAL(#ns.db.errors, errors, "and no error")
+	-- A unit of the group keeps its identity where others lose it.
+	W.units.party1 = { guid = "Creature-0-1-0-0-" .. creature.id, name = creature.name, level = 3 }
+	W.group.party1 = true
+	CHECK(not C_Secrets.ShouldUnitIdentityBeSecret("party1"), "the client does not keep a group member's")
+	CHECK(not issecretvalue(UnitGUID("party1")), "and its identifier can be read")
+	-- Back in the open world, the same tooltip speaks again.
+	W.restricted = false
+	target(creature.id, creature.name, creature.high)
+	CHECK(tooltip({ guid = UnitGUID("target") }) >= 5, "the block is added")
+	EQUAL(#ns.db.errors, errors, "with no error")
+	WOW_STUB.Run(GameTooltip, "OnTooltipCleared")
+	W.units.target, W.units.party1, W.group.party1, GameTooltip.unit = nil, nil, nil, nil
+end)
+
 TEST("the settings page stands in the game's options, in three parts, with only what is useful", function()
 	local S = WOW_STUB.options
 	EQUAL(#S.categories, 1, "one page, and no page more")

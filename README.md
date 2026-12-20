@@ -39,7 +39,7 @@ Forever client's `Interface/AddOns` folder, so that `AddOns/<Name>/<Name>.toc` e
 | `authoring/HerbForever`, `authoring/OreForever` | The gathering add-ons: each has its descriptor, its data tables, the words of its profession in every language, its textures and libraries, and its documents; their common code is copied from `authoring/_gather` by `tools/sync_engine.py`. |
 | `authoring/_gather` | The engine the two gathering add-ons share (`src`: map icons, routes, minimap, discoveries, settings page, commands, error log, and the strings in every language) and the libraries they ship. Not an add-on itself: it is copied into each. |
 | `tools/harness` | A stand-in for the game client, and the scenarios the add-ons are run against. |
-| `tools/*.py` | The checks and the packaging; the scripts that built the data tables (`build_data.py` for Skin Forever, `build_nodes.py` for the herbs and the ores, `build_trainers.py` and `build_names.py` for the trainers and the names); `check_strings.py`, which holds every translation against the English, key by key, and `check_game_names.py`, which holds Skin Forever's names of Skinning, of its ranks and of the leathers against the client's own tables; the makers of the textures, the icons, the logos and the banners. |
+| `tools/*.py` | The checks and the packaging; the scripts that built the data tables (`build_data.py` for Skin Forever, `build_nodes.py` for the herbs and the ores, `build_trainers.py` and `build_names.py` for the trainers and the names); `check_strings.py`, which holds every translation against the English, key by key; `check_apis.py`, which holds every function the add-ons call of the client against the client's own API documentation, and says when one may hand back a value the client keeps secret; and `check_game_names.py`, which holds Skin Forever's names of Skinning, of its ranks and of the leathers against the client's own tables; the makers of the textures, the icons, the logos and the banners. |
 | `branding` | Icons, logos, banners, and the text of the CurseForge pages. |
 
 ## Check and build
@@ -54,6 +54,7 @@ Then, from the root of the repository, for each of `authoring/SkinForever`,
     python -I tools/lint_lua.py <addon>            # every file compiles as Lua 5.1, and the add-on's own rules hold
     python -I tools/run_tests.py <addon>           # the scenarios against the stand-in client, in every language of the game
     python -I tools/check_strings.py <addon>       # every translation is whole, in its own words, with its placeholders in order
+    python -I tools/check_apis.py <addon>           # every function of the client the add-on calls is one it has, and one that may hand back a secret value is read through a guard
     python -I tools/package.py <addon> dist/<Name>-<version>.zip
 
 After a change to `authoring/_gather`:

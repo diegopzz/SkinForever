@@ -14,7 +14,7 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s: with OpenMap's map, the zones next to the one you look at show their icons too.",
+	updated = "Updated to %s: icons off draws nothing, not on the minimap and no route; the route's line is where its icons are, on OpenMap's map too; and a beast the client keeps unnamed gives no error.",
 	switchedOff = "The icons are switched off. Right-click the skinning button on the map, or type |cff6ed1ff/skinf|r show, and they are back.",
 
 	skill = "Skinning",
@@ -159,13 +159,15 @@ ns.Locales.enUS = {
 		filterSkinnable = "Showing only creatures you can skin.",
 		filterAll = "Showing every creature.",
 		mapShown = "Map icons on.",
-		mapHidden = "Map icons off.",
+		mapHidden = "Map icons off. Nothing is drawn on the map or on the minimap.",
 		minimapOn = "Minimap icons on.",
+		minimapUnseen = "The minimap's icons are on, but the icons are off, so nothing is on the minimap. /skinf map brings them back.",
 		minimapOff = "Minimap icons off.",
 		refreshed = "Refreshed.",
 		inCombat = "In combat the game keeps an add-on's windows closed, the map and the settings among them. Ask again after the fight.",
 		canTrain = "You can learn %s now. A trainer teaches it: /skinf where trainer says where.",
 		routeOff = "Route off.",
+		routeUnseen = "The route is on, but the icons are off, so nothing is drawn. /skinf map brings them back.",
 		routeSkill = "Skill-up route on: the hardest beasts you can skin in this zone. /skinf route off ends it.",
 		routeLeather = "Leather route on: %s. /skinf route off ends it.",
 
@@ -193,7 +195,7 @@ ns.Locales.enUS = {
 		libraries = "Libraries: %s",
 		statusMissing = "not loaded",
 		discoveries = "Discoveries saved: %d",
-		errors = "Errors on record: %d. /skinf errors reads them.",
+		errors = "Errors on record: %d, %d of them from this version. /skinf errors reads them.",
 	},
 
 	help = {
