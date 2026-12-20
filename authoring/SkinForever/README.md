@@ -8,17 +8,18 @@ ELcomePiedrasVolador, built on its data, added to from three more sources, and k
 same licence (GPL-3.0-or-later).
 
 **Status: checked offline.** Every file is compiled with Lua 5.1, the version the game uses, and
-226 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
-where they sit on zone, continent and world maps, routes, the minimap, discoveries, tooltips, the
-settings page and what each setting says to the mouse, the commands, what a skin gives, the
-lookups of a leather, a beast and a zone, the line said on entering a zone, the trainers and when a
-rank can be learned, sharing a place, the line said after an update, a count of one in the
-singular, the links in chat on a client that has link handlers and on one that has not, a
-character without Skinning, combat, and the error log, in English; then a session on a client in
-each of the ten other languages of the game, that every word comes from that language, that every
-line fits in a line of chat, and that the lookups, the page and the commands work in it.
-None of that is the real game, and the stand-in lays nothing out on screen, so it cannot show
-where a frame or a piece of text ends up. A checklist for trying it in game is at the end.
+238 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
+where they sit on zone, continent and world maps and on the seamless map of OpenMap, routes, the
+minimap, discoveries, tooltips, the settings page and what each setting says to the mouse, the
+commands, what a skin gives, the lookups of a leather, a beast and a zone, the line said on
+entering a zone, the trainers and when a rank can be learned, sharing a place, the line said after
+an update, a count of one in the singular, the links in chat on a client that has link handlers
+and on one that has not, a character without Skinning, combat, and the error log, in English; then
+a session on a client in each of the ten other languages of the game, that every word comes from
+that language, that every line fits in a line of chat, and that the lookups, the page and the
+commands work in it. None of that is the real game, and the stand-in lays nothing out on screen,
+so it cannot show where a frame or a piece of text ends up. A checklist for trying it in game is
+at the end.
 
 ## Install
 
@@ -70,6 +71,9 @@ conflict, and the discoveries that one had saved are carried over the first time
   Two zones are left out of the zoomed-out maps: Alterac Valley and Zephras Isle. The client keeps
   each of them in a space of its own, which the world map has no part for. Their areas are on
   their own zone maps as usual.
+- **With OpenMap's map.** OpenMap draws one seamless map, with the zones next to the one you look
+  at on screen with it. Their areas have their icons on it too, and they follow as the map is
+  panned; zoomed out far enough they are dots, where the dots are switched on.
 - **Routes.** A skill-up route joins the hardest creatures you can skin; a leather route joins the
   areas of one leather. The line begins where you are standing and follows you as you walk, or
   begins at the city's gate when you are in a capital. An area you reach leaves the route, which
@@ -286,14 +290,16 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
    colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
-   2.10.1 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
+   2.10.3 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
    zones that were not found; on a character that last played an earlier version, one line more
-   says what 2.10.2 brings. `/skinf status` begins `Version 2.10.2, client locale enUS` (on a
-   Spanish client, `Versión 2.10.2, idioma del cliente esES`), lists four libraries, each with a
+   says what 2.10.3 brings. `/skinf status` begins `Version 2.10.3, client locale enUS` (on a
+   Spanish client, `Versión 2.10.3, idioma del cliente esES`), lists four libraries, each with a
    version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area: the
    arrow at the top of the screen leads to it. Zoom and pan: the icons stay on their places.
+   With OpenMap installed, its seamless map shows the icons of the zones next to this one too,
+   and they follow as the map is panned.
 3. `/skinf route skill`. A line runs from where you stand through several areas and follows pans
    and zooms. Walk on with the map open: the line's start follows you; come to the first area
    and it leaves the route, which goes on to the next in their order. `/skinf route off`

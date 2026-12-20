@@ -150,13 +150,15 @@ def string_report(addon):
 
 
 
-def session(addon, locale, classic, scenario_files, stack=True, window=True, existing_only=False):
+def session(addon, locale, classic, scenario_files, stack=True, window=True, existing_only=False, extra=None):
     """One fresh game session: the fake client, the add-on loaded by its .toc, then scenarios.
 
     `stack` says whether the library that stacks the map's round buttons is there, and `window`
     whether the client has the settings window that add-ons put their pages in. With
     `existing_only`, the files the .toc names that are not there yet are passed over: that is
-    for a language's strings while the others are still being written.
+    for a language's strings while the others are still being written. `extra` is the stand-in
+    of another add-on the session is about, loaded after the add-on: it hooks what the add-on
+    registered with the map library.
     """
     lua = lua51.LuaRuntime(unpack_returned_tuples=True)
     lua.globals().ADDON = addon_name(addon)
@@ -188,6 +190,8 @@ def session(addon, locale, classic, scenario_files, stack=True, window=True, exi
     # The library that stacks the round buttons on the map, when this session has it.
     if stack:
         load(os.path.join(harness, 'stub_stack.lua'), 'stub_stack.lua')
+    if extra:
+        load(os.path.join(harness, extra), extra)
     for name in scenario_files:
         load(os.path.join(harness, name), name)
     return lua
@@ -196,18 +200,20 @@ def session(addon, locale, classic, scenario_files, stack=True, window=True, exi
 # The scenarios of the add-ons on the shared gathering engine, in the same order of sessions.
 # Every session begins with the helpers the scenarios share.
 GATHERING = [
+    # The first has OpenMap's stand-in too: with its seamless map off, it changes nothing.
     ("standard client, English", "enUS", False, (
             "gather_helpers.lua",
             "gather_core.lua",
             "gather_map.lua",
             "gather_waypoint.lua",
+            "gather_openmap.lua",
             "gather_where.lua",
             "gather_route.lua",
             "gather_zoomed.lua",
             "gather_hover.lua",
             "gather_panel.lua",
             "gather_errors.lua",
-            ), True, True),
+            ), True, True, "stub_openmap.lua"),
     ("after a reload, with the marker of the add-on's still in the client, English", "enUS", False, (
             "gather_helpers.lua",
             "gather_reload.lua",
@@ -232,12 +238,15 @@ def main(addon):
     sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
     total = 0
     # Of a session: its title, the client's language, whether the client calls itself Classic,
-    # the scenario files, the library of the button stack, the settings window.
+    # the scenario files, the library of the button stack, the settings window, and the stand-in
+    # of another add-on the session is about.
     sessions = [
+            # The first has OpenMap's stand-in too: with its seamless map off, it changes nothing.
             ("standard client, English", "enUS", False, (
                     "scenarios_core.lua",
                     "scenarios_map.lua",
                     "scenarios_waypoint.lua",
+                    "scenarios_openmap.lua",
                     "scenarios_features.lua",
                     "scenarios_panel.lua",
                     "scenarios_zoomed.lua",
@@ -245,7 +254,7 @@ def main(addon):
                     "scenarios_usable.lua",
                     "scenarios_more.lua",
                     "scenarios_errors.lua",
-                    ), True, True),
+                    ), True, True, "stub_openmap.lua"),
             # Its own session: a name the client gives is remembered for the whole session.
             ("the client's own names, English", "enUS", False, (
                     "scenarios_names.lua",
@@ -276,10 +285,10 @@ def main(addon):
             # The gathering scenarios have their helpers loaded first, as every session has them.
             files = ('gather_helpers.lua', scenarios) if scenarios == 'gather_locales.lua' else (scenarios,)
             sessions.append(("client in " + locale, locale, False, files, True, True))
-    for title, locale, classic, scenarios, stack, window in sessions:
+    for title, locale, classic, scenarios, stack, window, *stand_in in sessions:
         print('== %s ==' % title)
         try:
-            lua = session(addon, locale, classic, scenarios, stack, window)
+            lua = session(addon, locale, classic, scenarios, stack, window, False, stand_in[0] if stand_in else None)
             total += lua.globals().RUN_TESTS()
         except lua51.LuaError as error:
             total += 1

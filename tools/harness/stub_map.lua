@@ -31,16 +31,12 @@ function map:RefreshProviders()
 		provider:RefreshAllData()
 	end
 end
+-- The client keeps a frame pool for each pin template, and what is on the map is enumerated from
+-- the pool's frames that are out, as a set: one released while they are enumerated is no longer
+-- come to, and all the others still are. `pins` keeps them in the order they were put on the map.
+map.active = {}
 function map:EnumeratePinsByTemplate(template)
-	local index = 0
-	return function()
-		while index < #self.pins do
-			index = index + 1
-			if self.pins[index].template == template then
-				return self.pins[index]
-			end
-		end
-	end
+	return pairs(self.active[template] or {})
 end
 function map:AcquirePin(template, icon, x, y, frameLevelType)
 	local pin = self.pinPools[template]:Acquire()
@@ -51,6 +47,8 @@ function map:AcquirePin(template, icon, x, y, frameLevelType)
 	end
 	pin:OnAcquired(icon, x, y, frameLevelType)
 	tinsert(self.pins, pin)
+	self.active[template] = self.active[template] or {}
+	self.active[template][pin] = true
 	return pin
 end
 function map:RemovePin(pin)
@@ -59,6 +57,9 @@ function map:RemovePin(pin)
 			tremove(self.pins, index)
 			break
 		end
+	end
+	if self.active[pin.template] then
+		self.active[pin.template][pin] = nil
 	end
 	pin.pool:Release(pin)
 end

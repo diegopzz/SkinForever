@@ -14,7 +14,7 @@ ns.Locales.itIT = {
 	zonesUnresolved = "Queste zone non esistono su questo client, quindi le loro aree non sono mostrate: %s",
 	noLibrary = "La libreria delle mappe (HereBeDragons-Pins) non è stata caricata. Le icone restano spente finché non reinstalli l'addon.",
 	-- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-	updated = "Aggiornato alla %s: la linea verde ora ti segue. Parte da dove sei, un'area raggiunta la lascia, e un punto di abilità non la fa più saltare.",
+	updated = "Aggiornato alla %s: con la mappa di OpenMap, anche le zone accanto a quella che guardi mostrano le loro icone.",
 	switchedOff = "Le icone sono spente. Clic destro sul pulsante di Scuoiatura della mappa, oppure digita |cff6ed1ff/skinf|r show, e tornano.",
 
 	-- I gradi della Scuoiatura non sono ripetuti qui: il gioco stesso li nomina per primo.
