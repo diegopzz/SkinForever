@@ -28,7 +28,7 @@ L.title = "Herb Forever"
 L.loaded = "%s listo: %d nodos de hierbas en %d zonas. Escribe /herbf para ver las opciones."
 L.firstRun = "Primera vez: abre el mapa y pulsa el botón de hierbas de su borde izquierdo para ver los ajustes; |cff6ed1ff/herbf|r a secas también los abre. /herbf donde flor de paz dice dónde sale una hierba."
 -- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-L.updated = "Actualizado a %s: la línea verde ahora te sigue. Empieza donde estás, un nodo al que llegas sale de ella, y un punto de habilidad ya no la hace saltar."
+L.updated = "Actualizado a %s: con el mapa de OpenMap, las zonas junto a la que miras muestran también sus iconos."
 L.zonesUnresolved = "Estas zonas no existen en este cliente, así que no se muestran sus nodos: %s"
 
 L.noSkill = "Herboristería no aprendida"

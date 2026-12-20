@@ -1,5 +1,19 @@
 # Changes
 
+## 1.0.5
+
+### Fixed
+
+- With OpenMap installed, its seamless map showed the zones next to the one whose map was open,
+  but only that one showed the icons of its patches: an icon belongs to one zone's map, and
+  OpenMap sets on its map only the icons an add-on registers for the zones around the one viewed.
+  Every zone in view is registered now, and again when the view has moved on, so the icons follow
+  as the map is panned; zoomed out far enough they are dots, where the setting asks for them.
+  Without OpenMap nothing changes.
+- Changing the map was slow with many icons on it, above all with the dots of a whole
+  continent: every icon was taken off the map on its own, and the map library walked the pins
+  on the map for each. They are taken off all at once now.
+
 ## 1.0.4
 
 ### Fixed

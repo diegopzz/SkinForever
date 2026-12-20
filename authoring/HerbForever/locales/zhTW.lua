@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s 已就緒：共有 %d 個草藥採集點，分布於 %d 個區域。輸入 /herbf 查看選項。"
 L.firstRun = "第一次使用：開啟地圖，點擊位於其左側邊緣的草藥按鈕即可開啟設定；單獨輸入 |cff6ed1ff/herbf|r 也可以。/herbf where 寧神花 可告訴你草藥在哪裡。"
 -- 對上次使用舊版本的玩家說一次。每個版本都會重寫。
-L.updated = "已更新至 %s：綠線現在跟著你走：從你所在處出發，抵達的區域會退出，技能提升也不再讓它跳動。"
+L.updated = "已更新至 %s：使用 OpenMap 地圖時，相鄰區域現在也顯示自己的圖示。"
 L.zonesUnresolved = "這些區域在此用戶端上不存在，因此其採集點不會顯示：%s"
 
 L.noSkill = "尚未學習草藥學"

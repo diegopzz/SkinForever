@@ -28,7 +28,7 @@ L.title = "Herb Forever"
 L.loaded = "%s bereit: %d Kräuterfundorte in %d Zonen. /herbf öffnet die Optionen."
 L.firstRun = "Erstes Mal hier: Öffnet die Weltkarte und drückt die Kräuter-Schaltfläche an ihrem linken Rand für die Optionen; |cff6ed1ff/herbf|r allein öffnet sie ebenfalls. /herbf where Friedensblume sagt, wo ein Kraut zu finden ist."
 -- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-L.updated = "Aktualisiert auf %s: Die grüne Linie folgt Euch jetzt. Sie beginnt, wo Ihr steht, ein erreichter Fundort verlässt sie, und ein Fertigkeitspunkt lässt sie nicht mehr springen."
+L.updated = "Aktualisiert auf %s: Auf der Karte von OpenMap zeigen jetzt auch die Zonen neben der angesehenen ihre Symbole."
 L.zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Fundorte sind daher verborgen: %s"
 
 L.noSkill = "Kräuterkunde nicht gelernt"

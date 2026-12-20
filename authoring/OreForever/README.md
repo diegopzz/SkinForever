@@ -6,10 +6,11 @@ sibling of [Skin Forever](https://www.curseforge.com/wow/addons/skinforever), on
 written for it, with data of its own; **Herb Forever** does the same for Herbalism.
 
 **Status: checked offline, never yet in the game.** Every file is compiled with Lua 5.1, the
-version the game uses, and 187 scenarios run the add-on against a stand-in for the game client:
-loading, the map icons and where they sit on zone, continent and world maps, the tooltips, the
-window a click opens, routes, the minimap, zoomed-out maps, what the mouse finds, the settings
-page and what each setting says to the mouse, the commands, the lookups of a vein, an item and a
+version the game uses, and 199 scenarios run the add-on against a stand-in for the game client:
+loading, the map icons and where they sit on zone, continent and world maps and on the seamless
+map of OpenMap, the tooltips, the window a click opens, routes, the minimap, zoomed-out maps, what
+the mouse finds, the settings page and what each setting says to the mouse, the commands, the
+lookups of a vein, an item and a
 zone, the line said on entering a zone, the trainers and when a rank can be learned, sharing a
 place, a client that calls itself Classic and has a zone renumbered and another missing, combat,
 and the error log, in English; then a session on a client in each of the ten other languages of
@@ -63,6 +64,9 @@ No other add-on is needed. It can be installed next to Skin Forever and Herb For
 - **Zoomed out.** On a continent's map and on the world map the same patches are small dots in
   the colour of their ring, to take a whole continent in at a glance. They answer the mouse like
   the icons do, and a switch in the settings turns them off.
+- **With OpenMap's map.** OpenMap draws one seamless map, with the zones next to the one you look
+  at on screen with it. Their patches have their icons on it too, and they follow as the map is
+  panned; zoomed out far enough they are dots, where the dots are switched on.
 - **Routes.** A skill-up route joins the hardest veins you can mine; a vein route joins the
   patches of one vein. The line begins where you are standing and follows you as you walk, or
   begins at the city's gate when you are in a capital. A patch you reach leaves the route, which
@@ -244,17 +248,17 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 
 1. In the list of add-ons, Ore Forever has its own icon, an ore crystal in a ring of four
    colours, and its notes in the client's language. After logging in, the chat says
-   `Ore Forever: 1.0.4 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
+   `Ore Forever: 1.0.5 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.0.4 brings. `/oref status` begins `Version 1.0.4, client locale
-   enUS` (on a Spanish client, `Versión 1.0.4, idioma del cliente esES`), says
+   one line more says what 1.0.5 brings. `/oref status` begins `Version 1.0.5, client locale
+   enUS` (on a Spanish client, `Versión 1.0.5, idioma del cliente esES`), says
    `Zones: 42 loaded with 5129 patches, 0 not found on this client`, lists the switches, four
    libraries, each with a version number, and `Errors on record: 0`.
-   with a version number, and `Errors on record: 0`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the veins, right-click for a waypoint on the patch: the arrow at the top of
    the screen leads to it. Zoom and pan: the icons stay on their places. Change zone on the map
-   and come back: the icons are back, whole.
+   and come back: the icons are back, whole. With OpenMap installed, its seamless map shows the
+   icons of the zones next to this one too, and they follow as the map is panned.
 3. `/oref route skill`. A line runs from where you stand through several patches and follows
    pans and zooms. Walk on with the map open: the line's start follows you; come to the
    first patch and it leaves the route, which goes on to the next in their order.

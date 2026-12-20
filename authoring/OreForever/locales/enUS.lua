@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s ready: %d ore patches in %d zones. Type /oref for options."
 L.firstRun = "First time here: open the map and press the ore button at its left edge for the settings; /oref alone opens them too. /oref where tin vein says where a vein is found."
 -- Said once to a character that last played an earlier version. Rewritten with every version.
-L.updated = "Updated to %s: the green line follows you now. It starts where you stand, a patch you reach leaves it, and a skill point no longer makes it jump."
+L.updated = "Updated to %s: with OpenMap's map, the zones next to the one you look at show their icons too."
 L.zonesUnresolved = "These zones are not on this client, so their patches are hidden: %s"
 
 L.noSkill = "Mining not learned"

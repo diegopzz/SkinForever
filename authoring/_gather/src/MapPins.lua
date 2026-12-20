@@ -189,10 +189,10 @@ local function StylePin(pin)
 	pin:SetAlpha(pin.spot.ring == "locked" and ns.db.iconAlpha * 0.55 or ns.db.iconAlpha)
 end
 
+-- Hands a set of icons back to their pool.
 local function Release(taken, free)
 	for index = #taken, 1, -1 do
 		local pin = taken[index]
-		ns.Pins:RemoveWorldMapIcon(ADDON, pin)
 		pin.spot, pin.view = nil, nil
 		pin:SetScale(1)
 		pin:Hide()
@@ -201,7 +201,11 @@ local function Release(taken, free)
 	end
 end
 
+-- Takes everything of the add-on's off the map. The library is asked once for all its icons:
+-- asked for one, it walks the pins on the map until it finds it, and with the dots of a whole
+-- continent there that is a walk of thousands for every one of thousands.
 local function ReleaseAll()
+	ns.Pins:RemoveAllWorldMapIcons(ADDON)
 	Release(active, pool)
 	Release(dots, dotPool)
 end
@@ -395,20 +399,191 @@ local function IsUnder(mapID, ancestor)
 	return false
 end
 
--- Puts on screen what belongs to the map now viewed: the icons of one zone, or the dots of a
--- continent or of the world. Called when that map changes, or when what can be gathered changes;
--- the map library itself keeps everything positioned through zooms and pans.
+-- ---------------------------------------------------------------------------------------------
+-- OpenMap's map
+-- ---------------------------------------------------------------------------------------------
+-- OpenMap draws one seamless map: the zones next to the one the client counts as viewed are on
+-- screen with it, and that one changes as the view moves. An icon belongs to one map, so the
+-- zones next to it showed none of theirs, where GatherLite, with a plug-in of its own, shows
+-- all. OpenMap sets on its map the icons an add-on registers for the zones around the one
+-- viewed, when they may show on a continent's map too. So, with OpenMap's map up, the zones in
+-- view are registered, each at its own place, and again when the view has moved on.
+local MARGIN = 0.1 -- of the view, around it: a zone is taken as it comes in, before it is seen
+local ICON_FROM = 420 -- pixels: a zone at least this wide on screen has icons, a narrower one dots
+local MOVED_AFTER = 0.5 -- seconds between two followings of a view on the move, however fast it goes
+local rects = {} -- a zone's rectangle on OpenMap's map, { u, v, width, height }, or false
+local openZones, openView, openSeen -- what was put on screen for OpenMap's map: the zones, how, and the view then
+
+-- OpenMap's public interface, where the version this was written against is there.
+local function OpenMap()
+	if OpenMapAPI and OpenMapAPI.major == 1 and OpenMapAPI.IsStitched and OpenMapAPI.WorldFromMap then
+		return OpenMapAPI
+	end
+end
+
+-- A zone's rectangle on OpenMap's map: across and down from its corner, as shares of the map.
+local function RectOn(api, mapID)
+	local rect = rects[mapID]
+	if rect == nil then
+		local u, v = api.WorldFromMap(mapID, 0, 0)
+		local right, bottom
+		if u then
+			right, bottom = api.WorldFromMap(mapID, 1, 1)
+		end
+		rect = u and v and right and bottom and right > u and bottom > v
+			and { u = u, v = v, width = right - u, height = bottom - v } or false
+		rects[mapID] = rect
+	end
+	return rect or nil
+end
+
+-- How the client's map lies in the window of the map on OpenMap's map: the rectangle of that map
+-- there, where its canvas begins in the window (x, y, in the window's pixels), and how many
+-- pixels a unit of OpenMap's map takes (sx, sy). Read as GatherLite's plug-in for OpenMap reads
+-- it. Nothing when it cannot be read yet.
+local function Geometry(api, mapID)
+	local map = WorldMapFrame
+	local scroll, canvas = map.ScrollContainer, map.GetCanvas and map:GetCanvas()
+	local rect = mapID and RectOn(api, mapID)
+	if not (scroll and canvas and rect and scroll.GetLeft and canvas.GetLeft) then
+		return nil
+	end
+	local width, height = scroll:GetWidth(), scroll:GetHeight()
+	local canvasWidth, canvasHeight = canvas:GetWidth(), canvas:GetHeight()
+	local left, top = scroll:GetLeft(), scroll:GetTop()
+	local x, y = canvas:GetLeft(), canvas:GetTop()
+	if not (width and height and canvasWidth and canvasHeight and left and top and x and y) then
+		return nil
+	end
+	if math.min(width, height, canvasWidth, canvasHeight) <= 0 then
+		return nil
+	end
+	local ratio = canvas:GetEffectiveScale() / scroll:GetEffectiveScale()
+	return {
+		u = rect.u, v = rect.v,
+		sx = canvasWidth * ratio / rect.width, sy = canvasHeight * ratio / rect.height,
+		x = x * ratio - left, y = y * ratio - top, across = width, down = height,
+	}
+end
+
+-- The zones of the data in view on OpenMap's map; "zone" when they are drawn as icons, or
+-- "continent" when, zoomed out, as dots; and the view itself, as { left, top, width, height }
+-- on that map, to know when it has moved. Nothing when OpenMap's map is not up, or where it
+-- cannot say yet where the view lies.
+function ns.OpenMapZones(mapID)
+	local api = OpenMap()
+	if not (api and api.IsStitched()) then
+		return nil
+	end
+	local g = Geometry(api, mapID)
+	if not g then
+		return nil
+	end
+	-- Zoomed out far enough, the spots of a whole zone would be a pile of icons: dots then,
+	-- where the setting asks for them, and icons still where it does not.
+	local view = "zone"
+	if ns.db.zoomedOut and RectOn(api, mapID).width * g.sx < ICON_FROM then
+		view = "continent"
+	end
+	-- What of the map is in the window, and a margin around it.
+	local left = g.u - (g.x + g.across * MARGIN) / g.sx
+	local right = g.u + (g.across * (1 + MARGIN) - g.x) / g.sx
+	local top = g.v + (g.y - g.down * MARGIN) / g.sy
+	local bottom = g.v + (g.down * (1 + MARGIN) + g.y) / g.sy
+	local zones = {}
+	for _, zoneMapID in ipairs(ns.zoneIDs) do
+		local rect = RectOn(api, zoneMapID)
+		if rect and rect.u <= right and rect.u + rect.width >= left and rect.v <= bottom and rect.v + rect.height >= top then
+			zones[#zones + 1] = zoneMapID
+		end
+	end
+	return zones, view, { left = left, top = top, width = right - left, height = bottom - top }
+end
+
+-- Whether two lists are the same, in the same order.
+local function SameList(a, b)
+	if not (a and b and #a == #b) then
+		return false
+	end
+	for index = 1, #a do
+		if a[index] ~= b[index] then
+			return false
+		end
+	end
+	return true
+end
+
+-- Whether the view has moved on from where it was, by a tenth of its size, or was zoomed.
+local function Moved(a, b)
+	if not (a and b) then
+		return true
+	end
+	return math.abs(a.left - b.left) > a.width * MARGIN or math.abs(a.top - b.top) > a.height * MARGIN
+		or math.abs(a.width - b.width) > a.width * MARGIN
+end
+
+-- The zones in view change as OpenMap's map is panned, though the map the client counts as
+-- viewed stays; and OpenMap sets an icon of another zone only near the view as it lay when the
+-- icon was registered, so the icons of a part of a zone newly come into view are missing until
+-- it is registered again. Looked at five times a second while the map is up; a view on the move
+-- is followed at most twice a second, whatever the map holds.
+local followed = 0 -- when a view on the move was last followed
+local lookout, waited = CreateFrame("Frame"), 0
+lookout:Show()
+ns.Script(lookout, "OnUpdate", function(_, elapsed)
+	if not (WorldMapFrame:IsVisible() and ns.viewedMapID and ns.db.enabled and ns.db.mapIcons) then
+		waited = 0
+		return
+	end
+	waited = waited + elapsed
+	if waited < 0.2 then
+		return
+	end
+	waited = 0
+	local zones, view, seen = ns.OpenMapZones(ns.viewedMapID)
+	-- Nothing registered for OpenMap's map and nothing to register: the map is as it should be.
+	local same = SameList(zones, openZones) and view == openView
+	local now = GetTime()
+	local again = not same or (Moved(seen, openSeen) and now - followed >= MOVED_AFTER)
+	if (zones or openZones) and again then
+		ns.RefreshMapPins()
+		followed = now
+	end
+end)
+
+-- Puts on screen what belongs to the map now viewed: the icons of one zone, on OpenMap's map
+-- of every zone in view, or the dots of a continent or of the world. Called when that map
+-- changes, or when what can be gathered changes; the map library itself keeps everything
+-- positioned through zooms and pans.
 function ns.RefreshMapPins()
 	if not ns.Pins then
 		return
 	end
 	ReleaseAll()
+	openZones, openView, openSeen = nil, nil, nil
 	local mapID = ns.viewedMapID
 	if not (mapID and ns.db.enabled and ns.db.mapIcons) then
 		return
 	end
 	local kind = ViewedKind(mapID)
+	local zones, view, seen = nil, nil, nil
 	if kind == "zone" then
+		zones, view, seen = ns.OpenMapZones(mapID)
+	end
+	if zones then
+		-- OpenMap's map: every zone in view, the one viewed placed last, over the others.
+		openZones, openView, openSeen = zones, view, seen
+		local taken, free, create = active, pool, CreatePin
+		if view ~= "zone" then
+			taken, free, create = dots, dotPool, CreateDot
+		end
+		for index = #zones, 1, -1 do
+			local zone = ns.zones[zones[index]]
+			if zone then
+				Place(zone.spots, taken, free, create, zones[index] ~= mapID and SHOW_CONTINENT or nil, view)
+			end
+		end
+	elseif kind == "zone" then
 		local zone = ns.zones[mapID]
 		if zone then
 			Place(zone.spots, active, pool, CreatePin, nil, "zone")
