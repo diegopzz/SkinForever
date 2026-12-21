@@ -14,7 +14,7 @@ ns.Locales.zhTW = {
 	zonesUnresolved = "這些區域不存在於此用戶端，因此其剝皮區已隱藏：%s",
 	noLibrary = "地圖函式庫（HereBeDragons-Pins）未載入。在重新安裝插件之前，圖示將保持關閉。",
 	-- 只對上次遊玩時使用舊版的角色說一次。每個版本都會重新改寫。
-	updated = "已更新至 %s：關閉圖示後不再繪製小地圖與路線；路線線條與圖示同位，OpenMap 地圖亦然；名字隱藏的野獸不再報錯。",
+	updated = "已更新至 %s：路線線條重新畫在圖示所在處：此前線段兩端的參數有誤。",
 	switchedOff = "圖示已關閉。在地圖上右鍵點擊剝皮按鈕，或輸入 |cff6ed1ff/skinf|r show，即可重新開啟。",
 
 	skill = "剝皮",

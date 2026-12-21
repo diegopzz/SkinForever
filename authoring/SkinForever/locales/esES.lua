@@ -13,7 +13,7 @@ ns.Locales.esES = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que no se muestran sus áreas: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos permanecen apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: iconos ocultos, nada dibujado, ni en el minimapa ni en la ruta; la línea de la ruta va con sus iconos, también en OpenMap; una bestia sin nombre ya no da error.",
+	updated = "Actualizado a %s: la línea de la ruta vuelve a dibujarse, donde están sus iconos: sus extremos se ataban con una lista de argumentos que el cliente rechaza.",
 	switchedOff = "Los iconos están apagados. Pulsa con el clic derecho en el botón de Desuello del mapa, o escribe |cff6ed1ff/skinf|r show, y vuelven.",
 
 	skill = "Desollar",

@@ -103,11 +103,11 @@ local function innerLines()
 	return found
 end
 
--- Whether an end of a line is tied to a frame the map library keeps at (x, y) of `mapID`: to
--- the frame's centre and nothing more, as the library keeps an icon.
+-- Whether an end of a line is tied to a frame the map library keeps at (x, y) of `mapID`: to the
+-- centre of that frame, with no offset, as the client takes a line's end.
 local function tiedTo(at, mapID, x, y)
 	local knot = at[2]
-	if at[1] ~= "CENTER" or at[3] ~= "CENTER" or (at[4] or 0) ~= 0 or (at[5] or 0) ~= 0 then
+	if at[1] ~= "CENTER" or at[3] ~= 0 or at[4] ~= 0 then
 		return false
 	end
 	local data = knot and ns.Pins.worldmapPins[knot]
@@ -234,10 +234,12 @@ TEST("each line of the route runs from one frame the map library keeps at a plac
 		CHECK(tiedTo(line.endPoint, zone, stop.x, stop.y), "line " .. index .. " ends at area " .. index)
 		x, y = stop.x, stop.y
 	end
-	-- The ring of the start is on the frame of the first of those places.
+	-- The ring of the start is a texture, anchored as any region is: on the frame the first line
+	-- sets out from, at its centre.
 	local overlay = lines[1].parent
-	local ring = overlay.regions[1]
-	CHECK(ring.kind == "Texture" and tiedTo(ring.points[1], zone, route.startX, route.startY), "the ring of the start is on its frame")
+	local ring, at = overlay.regions[1], overlay.regions[1].points[1]
+	CHECK(ring.kind == "Texture" and at and at[1] == "CENTER" and at[2] == lines[1].startPoint[2] and (at[4] or 0) == 0 and (at[5] or 0) == 0,
+		"the ring of the start is on its frame")
 	-- On a frame the size of the map's window that cuts off at its own edges what lies under it,
 	-- past them: a line to a place out of view ends at the edge, as the client's own pins do.
 	local window = overlay.parent

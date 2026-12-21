@@ -14,7 +14,7 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s: icons off draws nothing, not on the minimap and no route; the route's line is where its icons are, on OpenMap's map too; and a beast the client keeps unnamed gives no error.",
+	updated = "Updated to %s: the route's line is drawn again, where its icons are: its ends were tied with a list of arguments the client refuses.",
 	switchedOff = "The icons are switched off. Right-click the skinning button on the map, or type |cff6ed1ff/skinf|r show, and they are back.",
 
 	skill = "Skinning",

@@ -292,10 +292,10 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
    colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
-   2.10.4 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
+   2.10.5 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
    zones that were not found; on a character that last played an earlier version, one line more
-   says what 2.10.4 brings. `/skinf status` begins `Version 2.10.4, client locale enUS` (on a
-   Spanish client, `Versión 2.10.4, idioma del cliente esES`), lists four libraries, each with a
+   says what 2.10.5 brings. `/skinf status` begins `Version 2.10.5, client locale enUS` (on a
+   Spanish client, `Versión 2.10.5, idioma del cliente esES`), lists four libraries, each with a
    version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area: the

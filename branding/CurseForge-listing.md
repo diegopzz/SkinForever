@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.10.4.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.10.5.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -122,6 +122,11 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
 each skin gives, where a leather comes from, where a beast lives, and where to learn the next rank.
 In every language of the game.
+
+### 2.10.5
+
+- Fixed: the route's line would not have been drawn in 2.10.4: its ends gave the client a list
+  of arguments it refuses. It is drawn where its icons are.
 
 ### 2.10.4
 
