@@ -1,5 +1,17 @@
 # Changes
 
+## 1.0.7
+
+### Fixed
+
+- The route's line, as 1.0.6 tied its ends, would not have been drawn in the game: each end was
+  tied to its frame with a list of arguments the client refuses. A line's end takes a point, a
+  frame and two offsets (SimpleLine, in the client's API documentation, read after 1.0.6 was
+  built); a region's own point takes a point, a frame, the frame's point and two offsets, and
+  that was what the line's ends were given. The stand-in client took any list, so no scenario
+  saw it; it now refuses what the client refuses, for a region's points and for a line's ends
+  (tools/harness/stub_frames.lua).
+
 ## 1.0.6
 
 ### Fixed

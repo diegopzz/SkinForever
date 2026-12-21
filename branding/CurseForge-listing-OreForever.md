@@ -1,6 +1,6 @@
 # What to put on Ore Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/OreForever-1.0.6.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/OreForever-1.0.7.zip`, which GitHub
 uploads by itself once the add-on's project number is in `tools/curseforge.json` and a change is
 merged to `main` (see "Release" in the root README). Until the project exists, the packaging
 makes the zip and nothing is uploaded.
@@ -127,6 +127,11 @@ GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.m
 Ore Forever shows every ore vein of WoW: Forever on the world map and the minimap: what mining
 each gives, where an item comes from, where a vein stands, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.0.7
+
+- Fixed: the route's line would not have been drawn in 1.0.6: its ends gave the client a list of
+  arguments it refuses. It is drawn where its icons are.
 
 ### 1.0.6
 

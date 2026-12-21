@@ -250,10 +250,10 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 
 1. In the list of add-ons, Ore Forever has its own icon, an ore crystal in a ring of four
    colours, and its notes in the client's language. After logging in, the chat says
-   `Ore Forever: 1.0.6 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
+   `Ore Forever: 1.0.7 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.0.6 brings. `/oref status` begins `Version 1.0.6, client locale
-   enUS` (on a Spanish client, `Versión 1.0.6, idioma del cliente esES`), says
+   one line more says what 1.0.7 brings. `/oref status` begins `Version 1.0.7, client locale
+   enUS` (on a Spanish client, `Versión 1.0.7, idioma del cliente esES`), says
    `Zones: 42 loaded with 5129 patches, 0 not found on this client`, lists the switches, four
    libraries, each with a version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click

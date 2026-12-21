@@ -363,8 +363,10 @@ local function Tie()
 			lines[index] = line
 		end
 		for _, segment in ipairs(line) do
-			segment:SetStartPoint("CENTER", Knot(index), "CENTER")
-			segment:SetEndPoint("CENTER", Knot(index + 1), "CENTER")
+			-- A line's end is told the frame it is tied to and how far from the point of it named;
+			-- it has no point of its own, as a region has with SetPoint.
+			segment:SetStartPoint("CENTER", Knot(index), 0, 0)
+			segment:SetEndPoint("CENTER", Knot(index + 1), 0, 0)
 		end
 	end
 	startMarker:ClearAllPoints()
