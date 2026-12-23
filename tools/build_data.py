@@ -12,7 +12,8 @@ is Wowhead's own list of it: the creatures on that list that nothing else added 
 the sixth as well, the creatures whose pages of Wowhead's database for WoW Forever are saved there,
 one file to a creature, get the spawn points those pages show in the zones nothing else had them in
 (the zones new in Forever), and, in a zone they were already in, the page's points that lie beyond
-an area's reach of every point there.
+an area's reach of every point there. What a skin gives is the page's list for its Skinning tab
+for every creature whose page was read, and Skin to Win's for the others.
 
 <wago-dir> holds UiMapAssignment.csv and AreaTable.<locale>.csv exported from wago.tools for
 <client-build> (for example 1.60.1.70205).
@@ -61,6 +62,8 @@ SOURCES_TEXT = chr(10).join((
 PAGES_TEXT = chr(10).join((
     '-- Spawn points of the creatures whose pages were read in Wowhead' + chr(39) + 's database for WoW Forever:',
     '-- in the zones new in Forever, and in the others where no point of theirs stood.',
+    '-- What a skin gives where the creature' + chr(39) + 's page was read: the list for its Skinning tab,',
+    '-- the counts Skin to Win' + chr(39) + 's tables are built from, as they stand today.',
 )) + chr(10)
 
 
@@ -193,7 +196,9 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
     names = skdata.zone_name_map(zone_maps)
     # The paths after the first four come all or none, then one at a time.
     pages = skdata.wowhead_points(extra_paths[5], zone_maps) if len(extra_paths) == 6 else {}
-    extra = skdata.read_extra(wago_dir, *extra_paths[:5], pages=pages) if len(extra_paths) in (4, 5, 6) else None
+    page_skins = skdata.wowhead_skins(extra_paths[5]) if len(extra_paths) == 6 else {}
+    extra = skdata.read_extra(wago_dir, *extra_paths[:5], pages=pages, page_skins=page_skins) \
+        if len(extra_paths) in (4, 5, 6) else None
     SOURCES = SOURCES_TEXT + (PAGES_TEXT if pages else '') if extra else ''
     report = skdata.build(os.path.join(addon, 'data', 'HunterSeed.lua'),
                           os.path.join(addon, 'data', 'HunterSeed_esES.lua'), zone_maps, extra=extra)
@@ -234,6 +239,9 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
             print("spawn points from the pages of %d creatures in Wowhead's database for WoW Forever: %d groups, and %d points where the other sources have none"
                   % (len(extra['pages']), report['fromPages'], report['beyondPages']))
         print('what a skin gives: %d creatures, %d items' % (len(report['skins']), len(report['items'])))
+        if report.get('skinsFromPages'):
+            print("of them %d by the list for the Skinning tab of their page in Wowhead's database for WoW Forever, "
+                  '%d of which Skin to Win has none on record' % (len(report['skinsFromPages']), report['skinsOnlyFromPages']))
         families = collections.Counter(family or 'no family' for _, _, family, _ in report['unskinnable'])
         if families:
             print('left out: %d beasts the original listed, of which WoW Forever has no skin on record: %s' % (

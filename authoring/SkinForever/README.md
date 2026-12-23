@@ -39,9 +39,9 @@ conflict, and the discoveries that one had saved are carried over the first time
   the add-on grew from were a hunter's, of beasts that can be tamed: their 77 spiders, 31 vultures
   and buzzards, 25 crabs, 14 owls and hawks and 21 more cannot be skinned in Forever, and are gone.
   21 creatures that the old lists lacked are in, six Frenzy fish and 12 creatures new in Forever
-  among them. 786 of the 991 have spawn points; the others are in instances or where the spawn
+  among them. 849 of the 991 have spawn points; the others are in instances or where the spawn
   data has nothing, and still answer to a mouse-over.
-- **One icon per herd area.** 1,763 areas across 44 zones, from 23,936 spawn points, each with
+- **One icon per herd area.** 1,836 areas across 44 zones, from 26,183 spawn points, each with
   every creature found there. The icons are small by default, a 14-pixel marker in a 20-pixel
   ring, and the settings' size setting scales them from 65% to 230%. At 140% they are the size
   they had up to 2.5.0. The pelt inside the ring is the first marker's, lightened and rimmed more
@@ -51,8 +51,9 @@ conflict, and the discoveries that one had saved are carried over the first time
   entirely above your skill. The tooltip of the settings' first switch tells these colours.
 - **What a skin gives.** From players' own loot counts: a creature's line names the likeliest
   results with their chances ("Ruined Leather Scraps 60%, Light Leather 40%"), and a place's
-  summary says what the skins there give on the whole. For the 22 creatures nothing is on record
-  for, which only Wowhead's list names, the leather of their level is said instead.
+  summary says what the skins there give on the whole. Where the creature's page in Wowhead's
+  database for WoW: Forever was read (60 creatures), its own Skinning list is what is
+  said, whole and as it stands today; every creature has results on record.
 - **Hover for the details.** A tooltip lists each creature with its level, required skill and
   what its skin gives; creatures you can skin come first.
 - **Click for more.** Left-click opens a window with every creature's 3D model; a click on a
@@ -228,15 +229,18 @@ Six sources are joined, creature by creature and point by point:
   pets, 590 of them, with their spawn points. The 168 of them that cannot be skinned in WoW
   Forever are left out.
 - **Skin to Win**, from Wowhead's WoW Forever database: every beast players have skinned on
-  record, 548 more, and what a skin of 969 creatures gives with how likely each result is.
+  record, 548 more, and what a skin of 969 creatures gives with how likely each result is. Its
+  chances are read from the item pages' "Skinned from" lists, which do not name every creature.
 - **Wowhead's** own list of the skinnable in WoW Forever: what can be skinned there, which every
   creature is checked against, and 21 creatures that no other source has, with their levels and
   zones.
-- **Wowhead's** pages of the creatures in WoW Forever, read on 2026-12-18 and 2026-12-19: the
-  spawn points of 70 skinnable beasts that no other source has any: in Mount Hyjal, Zephras
-  Isle, Riverglades and Shen'dralas, and in places of the older zones where nothing else had
-  them, from players' own counts; and where a page shows a beast beyond every area the other
-  sources have, there too.
+- **Wowhead's** pages of the creatures in WoW Forever: read on 2026-12-18 and 2026-12-19, and
+  again from 2026-12-21 to 2026-12-23, now 169 of them. They say where a beast stands where
+  no other source has it: in Mount Hyjal, Zephras Isle, Riverglades and Shen'dralas and in
+  places of the older zones, from players' own counts; where a page shows a beast beyond every
+  area the other sources have, there too. And the list each page makes for its Skinning tab
+  says what a skin gives for the 60 creatures whose page was read, whole and as it
+  stands today.
 - **pfQuest**: spawn coordinates per zone, the names of its creatures and trainers in eight
   languages, and where each trainer of Skinning that the classic game had stands.
 - **cMaNGOS classic-db** and the Forever client's own tables (build 1.60.1.70205): levels, ranks,
@@ -292,10 +296,10 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
    colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
-   2.10.5 ready: 1763 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
+   2.11.0 ready: 1836 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
    zones that were not found; on a character that last played an earlier version, one line more
-   says what 2.10.5 brings. `/skinf status` begins `Version 2.10.5, client locale enUS` (on a
-   Spanish client, `Versión 2.10.5, idioma del cliente esES`), lists four libraries, each with a
+   says what 2.11.0 brings. `/skinf status` begins `Version 2.11.0, client locale enUS` (on a
+   Spanish client, `Versión 2.11.0, idioma del cliente esES`), lists four libraries, each with a
    version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area: the

@@ -14,7 +14,7 @@ ns.Locales.esMX = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que sus áreas no se muestran: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos quedan apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: la línea de la ruta vuelve a dibujarse, donde están sus iconos: sus extremos se ataban con una lista de argumentos que el cliente rechaza.",
+	updated = "Actualizado a %s: más lugares de las bestias en el mapa y qué da el Desuello de cada criatura.",
 	switchedOff = "Los iconos están apagados. Presiona con el clic derecho en el botón de Desuello del mapa, o escribe |cff6ed1ff/skinf|r show, y vuelven.",
 
 	skill = "Desuello",

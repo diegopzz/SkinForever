@@ -72,15 +72,16 @@ TEST("entering a zone says in chat its areas within the skill and the leather th
 	local before = skill(300)
 	-- From a map that has no areas, so that every zone below is entered afresh.
 	WOW_STUB.Zone(2600, 0.5, 0.5)
-	-- Two zones with areas: the first with many, and the next one.
+	-- Two zones with areas: the first with many, and the next one with any. (Once the pages of
+	-- Wowhead's database gave the smallest zone more, none was left with fewer than ten.)
 	local first, second = nil, nil
 	for _, mapID in ipairs(ns.zoneIDs) do
-		if #ns.zones[mapID].spots > 10 then
-			first = first or mapID
-		elseif first then
+		if first and mapID ~= first and #ns.zones[mapID].spots > 0 then
 			second = mapID
+		elseif not first and #ns.zones[mapID].spots > 10 then
+			first = mapID
 		end
-		if second then
+		if first and second then
 			break
 		end
 	end

@@ -14,7 +14,7 @@ ns.Locales.frFR = {
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mis à jour en %s : la ligne de l'itinéraire est de nouveau dessinée, là où sont ses icônes : ses extrémités étaient attachées avec des arguments que le client refuse.",
+	updated = "Mis à jour en %s : plus de places pour les bêtes sur la carte, et ce que le Dépeçage donne pour chaque créature.",
 	switchedOff = "Les icônes sont éteintes. Clic droit sur le bouton de Dépeçage de la carte, ou tapez |cff6ed1ff/skinf|r show, et elles reviennent.",
 
 	skill = "Dépeçage",

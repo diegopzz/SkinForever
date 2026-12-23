@@ -300,7 +300,7 @@ TEST("without Skinning learned, the rings still say what leather an area gives, 
 			compared = compared + 1
 		end
 	end
-	EQUAL(compared, 1763 + 2, "every area, and the two the session discovered")
+	EQUAL(compared, 1836 + 2, "every area, and the two the session discovered")
 	EQUAL(byRing.unknown, nil, "none is ringed as a level nobody knows")
 	for _, tier in ipairs({ "light", "medium", "heavy", "thick", "rugged" }) do
 		CHECK((byRing[tier] or 0) > 0, tier .. " areas are ringed in their leather")

@@ -230,15 +230,17 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
     what `read_extra` reads from the other sources. With it, every creature gets the spawn points
     pfQuest holds for it today, the skinnable creatures the original add-on did not list are added
     with what the other sources know of them, those on Wowhead's list of what can be skinned in
-    WoW Forever among them, and what a skin of each creature gives is kept. The original's groups
-    are cleaned first and as before, so nothing decided about them changes. A creature that neither
-    Wowhead's list nor a skin on record says can be skinned is then left out, with its spawn points,
-    and named in `report['unskinnable']`.
+    WoW Forever among them, and what a skin of each creature gives is kept: Skin to Win's, and
+    where the creature's page in Wowhead's database was read, the list it made for its Skinning
+    tab. The original's groups are cleaned first and as before, so nothing decided about them changes. A
+    creature that neither Wowhead's list nor a skin on record says can be skinned is then left out,
+    with its spawn points, and named in `report['unskinnable']`.
     """
     creatures, points, loc = seed or load_seed(seed_path, loc_path)
     joined, refreshed, listed = {}, (0, 0), {}
     dropped, bands, unskinnable = {}, {}, []
     skins, items, leather = {}, {}, {}
+    skins_from_pages, skins_only_from_pages = [], 0
     from_pages, beyond_pages = 0, 0
     if extra:
         areas, parents = area_tables(extra['wago'])
@@ -266,6 +268,20 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
             if creature_id in creatures and creature_id not in spanish:
                 spanish[creature_id] = name
         skins, items, leather = skin_tables(creatures, extra['beasts'], extra['items'])
+        # Where the page of a creature in Wowhead's database was read, the list it made for its
+        # Skinning tab is what a skin gives: the counts Skin to Win's tables are built from, as they
+        # stand today, and whole (Highland Tortoise's had no Heavy Leather on record there).
+        for creature_id, results in sorted((extra.get('pageSkins') or {}).items()):
+            if creature_id not in creatures:
+                continue
+            kept = [row for row in results if row[1] >= SKIN_CHANCE_MINIMUM][:SKIN_RESULTS]
+            if kept:
+                if creature_id not in skins:
+                    skins_only_from_pages += 1
+                skins[creature_id] = [(item, int(round(chance * 100))) for item, chance, _ in kept]
+                for item, _, named in kept:
+                    items.setdefault(item, named)
+                skins_from_pages.append(creature_id)
         # What can be skinned in WoW Forever is what Wowhead's list for it names, and what its
         # players have a skin of on record. The original's lists have beasts of neither kind, spiders
         # and vultures among them: they go, with their spawn points.
@@ -293,6 +309,7 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
         'fromPages': from_pages, 'beyondPages': beyond_pages,
         'unskinnable': unskinnable,
         'skins': skins, 'items': items, 'leatherItems': leather,
+        'skinsFromPages': skins_from_pages, 'skinsOnlyFromPages': skins_only_from_pages,
     }
 
 
@@ -328,9 +345,11 @@ def summary(report):
 #   * pfQuest's db/units.lua (MIT): spawn points, as a share of the zone, by area;
 #   * the classic creature table in cmangos's full dump (GPL-3.0): model, level and rank.
 
-def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnable_path=None, pages=None):
-    """Everything the other sources hold, or None where a path is not given. `pages` is what
-    `wowhead_points` reads from the pages of Wowhead's database for WoW Forever that were saved."""
+def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnable_path=None, pages=None,
+               page_skins=None):
+    """Everything the other sources hold, or None where a path is not given. `pages` and `page_skins`
+    are what `wowhead_points` and `wowhead_skins` read from the pages of Wowhead's database for WoW
+    Forever that were saved."""
     if not (pf_path and skins_path):
         return None
     tables = lua_literal.tables(skins_path, ['BEASTS', 'ITEMS', 'FAMILIES'])
@@ -342,6 +361,7 @@ def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnabl
         'models': models_path and cmangos.load(models_path) or {},
         'skinnable': skinnable_path and load_skinnable(skinnable_path) or {},
         'pages': pages or {},
+        'pageSkins': page_skins or {},
     }
 
 
@@ -549,6 +569,34 @@ def wowhead_teaches(folder):
                   if str(row.get('spell', '')).lstrip('-').isdigit()}
         if spells:
             out[int(match.group(1))] = spells
+    return out
+
+
+def wowhead_skins(folder):
+    """What a skin of each creature gives by the pages of Wowhead's database for WoW Forever saved
+    in `folder` (npc-enUS-<npc>.json): {npc: [(item, chance, name), ...]}, the likeliest first,
+    from the list the page made for its Skinning tab, where the page saved has it. The chance is
+    how many skins gave the item out of all the skins the page has on record."""
+    out = {}
+    if not folder or not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        match = re.match(r'npc-enUS-(\d+)\.json$', name)
+        if not match:
+            continue
+        with open(os.path.join(folder, name), encoding='utf-8') as handle:
+            page = json.load(handle)
+        rows = ((page.get('lists') or {}).get('skinning') or {}).get('rows') or []
+        results = []
+        for row in rows:
+            try:
+                item, count, outof = int(row['id']), int(row['count']), int(row['outof'])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if outof > 0 and count > 0:
+                results.append((item, count / float(outof), row.get('name') or str(item)))
+        if results:
+            out[int(match.group(1))] = sorted(results, key=lambda row: (-row[1], row[0]))
     return out
 
 

@@ -1,5 +1,24 @@
 # Changes
 
+## 2.11.0
+
+### Added
+
+- **What a skin gives, for every creature.** The 22 creatures of which nothing was on record,
+  which only Wowhead's list names (the six frenzy fish, Onyxia, and creatures new in Forever
+  such as the Deepscar yetis, Moonstrider and the crocolisks of the marsh), say now what
+  skinning them gives. So does every creature whose page in Wowhead's database for WoW: Forever
+  was read (60 creatures): the page's own Skinning list, whole and as it stands today.
+  Skin to Win's table, which the add-on took alone, is read from the item pages' "Skinned from"
+  lists, which do not name every creature: it has no Heavy Leather for Highland Tortoise (21%)
+  and no Light Leather for Bloodtalon Matriarch (40%). The frenzy fish give Shiny Fish Scales
+  and no leather, so they are no longer taken for a source of light leather.
+- **More places of the beasts.** The pages of 169 creatures in Wowhead's database for WoW:
+  Forever were read: where they stand in the zones new in Forever and beyond the areas the other
+  sources had is on the map, 1,836 areas across 44 zones from 26,183 spawn
+  points (1,763 from 23,936 before), and 849 of the 991 creatures have spawn points (786
+  before).
+
 ## 2.10.5
 
 ### Fixed
