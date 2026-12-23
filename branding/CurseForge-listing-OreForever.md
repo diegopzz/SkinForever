@@ -1,9 +1,8 @@
 # What to put on Ore Forever's CurseForge page
 
 Everything on this page is ready to copy. The file is `dist/OreForever-1.0.7.zip`, which GitHub
-uploads by itself once the add-on's project number is in `tools/curseforge.json` and a change is
-merged to `main` (see "Release" in the root README). Until the project exists, the packaging
-makes the zip and nothing is uploaded.
+uploads by itself, as a beta, when a change merged to `main` changes the add-on's version (see
+"Release" in the root README); the project's number is in `tools/curseforge.json`.
 
 | Field | What to enter |
 |---|---|
@@ -15,7 +14,7 @@ makes the zip and nothing is uploaded.
 | Licence | GNU General Public License version 3 or later (GPL-3.0-or-later) |
 | Logo | `branding/OreForever-icon.png` |
 | Images | `branding/OreForever-banner.png`, then screenshots of the add-on in game |
-| Release type | Beta for the first upload, Release once the README's in-game checklist has been gone through |
+| Release type | Beta until the README's in-game checklist has been gone through, Release after that: what each upload is made as is set in `tools/curseforge.json` |
 | Game version | Forever (the package's interface number is 16001) |
 | Changelog type | Markdown |
 

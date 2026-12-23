@@ -2,7 +2,8 @@
 
 Usage: python -I build_nodes.py <herbs|ores> <wowhead-objects-dir> <wago-dir> <addon-folder>
           <cmangos full.sql.gz> <pfquest-objects-dir> <pfquest-names-dir> <pfquest units.lua>
-          <GatherLite forever.lua> <wowhead-trainers-dir>
+          <game locks Lock.csv> <GatherLite forever.lua> <wowhead-trainers-dir>
+          [<GatherLite nodes.lua>]
 
 Where every node stands, the skill it takes and what gathering it gives are WoW: Forever's own,
 as Wowhead's database for it keeps them from players' counts: the pages of its objects, each
@@ -11,8 +12,10 @@ objects (Peacebloom is one in the starting zones and another in The Barrens), so
 are every object's, not only those of the object with the most. The table the GatherLite add-on
 ships (MIT), made from Wowhead's pages as well, holds points a page read here did not show: each
 is added where no point of the kind stands within SAME_PLACE, for a point both have is one spawn,
-not two. What the client's tables say of the maps (wago.tools, exported for the build) places each
-spawn on a map and names the zones in every language. Where the page of a node has not been read
+not two. It is the table GatherLite 8.5.5 ships; the one of an older release holds fewer points.
+What the client's tables say of the maps (wago.tools, exported for the build) places each spawn
+on a map and names the zones in every language, and its table of locks says which skill opens
+each object the classic database names. Where the page of a node has not been read
 yet, the node's spawns are pfQuest's and what it gives is the classic server database's (cMaNGOS
 classic-db, GPL-3.0), as Skinning Forever's data is; the report names each. A node whose page asks
 for the profession and shows where it stands is written even where nothing is on record yet of
@@ -21,7 +24,9 @@ classic database, the trainer names in seven languages from pfQuest; and the las
 Wowhead's list of the profession's trainers in WoW Forever, saved from the trainers tab of the page
 of the profession, with the pages saved of the trainers no table has. The database calls a trainer
 only a creature titled "<Profession> Trainer"; Wowhead's list has the "<Herbalists>" too, and the
-game's newest, the Junior Trainers of the starting zones among them.
+game's newest, the Junior Trainers of the starting zones among them. Given GatherLite's node list
+(scripts/nodes.lua), the report names the objects of the profession that only it knows: without a
+page they have no name, skill or loot to write by.
 
 Writes <addon>/data/{Nodes,Loot,Spots,Zones,Trainers}.lua and <addon>/locales/nodes_<locale>.lua,
 and prints what it did. Every path is read as text; nothing in those folders is run.
@@ -64,11 +69,11 @@ STAND_IN = {
 LOOT_CHANCE_MINIMUM = 1  # percent below which a result is not named
 LOOT_RESULTS = 6
 PROFESSIONS = {
-    'herbs': {'type': -3, 'title': 'Herb Forever', 'file': 'HerbForever', 'trainer': 'Herbalism Trainer', 'lock': 2,
+    'herbs': {'type': -3, 'listed': 'herb', 'title': 'Herb Forever', 'file': 'HerbForever', 'trainer': 'Herbalism Trainer', 'lock': 2,
               'list': 'herbalism',
               'ranks': ((2366, 'Apprentice', 75, 10, 0, 0), (2368, 'Journeyman', 150, 500, 50, 0),
                         (3570, 'Expert', 225, 5000, 125, 0), (11993, 'Artisan', 300, 50000, 200, 0))},
-    'ores': {'type': -4, 'title': 'Ore Forever', 'file': 'OreForever', 'trainer': 'Mining Trainer', 'lock': 3,
+    'ores': {'type': -4, 'listed': 'ore', 'title': 'Ore Forever', 'file': 'OreForever', 'trainer': 'Mining Trainer', 'lock': 3,
              'list': 'mining',
              'ranks': ((2575, 'Apprentice', 75, 10, 0, 0), (2576, 'Journeyman', 150, 500, 50, 0),
                        (3564, 'Expert', 225, 5000, 125, 0), (10248, 'Artisan', 300, 50000, 200, 0))},
@@ -180,6 +185,18 @@ def gatherlite_points(path, objects):
             # The reader keeps a Lua array as {1: x, 2: y, 3: x, ...}: the map's points are its pairs.
             values = [flat[i] for i in range(1, len(flat) + 1)]
             points[int(map_id)] = list(zip(values[0::2], values[1::2]))
+    return out
+
+
+def gatherlite_listed(path, kind):
+    """The objects GatherLite's node list files under `kind` ("ore" or "herb"): {objectID: the name it files
+    each under}, as "copper_vein" or "peacebloom"."""
+    with open(path, encoding='utf-8') as handle:
+        text = handle.read()
+    out = {}
+    for found in re.finditer(r'InsertObject\("%s", \{ ([\d, ]+) \}, "(\w+)"' % kind, text):
+        for object_id in re.findall(r'\d+', found.group(1)):
+            out[int(object_id)] = found.group(2)
     return out
 
 
@@ -338,7 +355,8 @@ def pfquest_points(path, areas, parents, zone_names, objects):
 # the build
 # ----------------------------------------------------------------------------------------------
 
-def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, locks, gatherlite, trainers=None):
+def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, locks, gatherlite, trainers=None,
+         node_list=None):
     spec = PROFESSIONS[profession]
     sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
     maps, names = client_areas(wago)
@@ -372,6 +390,11 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
         lock = skill_of_lock.get(int(row['data0'] or 0))
         if lock and lock[0] == spec['lock'] and lock[1] >= 1:
             objects.add(entry)
+
+    # What only GatherLite's node list knows of the profession has no name, skill or loot to write
+    # by: the report names each, for its page can be read on Wowhead.
+    only_listed = gatherlite_listed(node_list, spec['listed']) if node_list else {}
+    unread = sorted(set(only_listed) - objects)
 
     others = gatherlite_points(gatherlite, objects) if gatherlite else {}
 
@@ -588,6 +611,9 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
         print('no page read yet, so from the classic database and pfQuest: %s' % ', '.join(classic_names))
     if unplaced:
         print('no spawn point on a map of this client: %s' % ', '.join(sorted(unplaced)))
+    if unread:
+        print('only GatherLite\'s node list names, so no page read yet: %s' % ', '.join(
+            '%d (%s)' % (object_id, only_listed[object_id]) for object_id in unread))
     if no_yield:
         print('nothing on record of what gathering gives, so left out: %s' % ', '.join(no_yield))
     unrecorded = sorted(kind['name'] for kind in kinds.values() if not kind['loot'])
@@ -719,4 +745,4 @@ def trainer_table(dump, units, wago, spec, zones, version, listed=None):
 
 
 if __name__ == '__main__':
-    sys.exit(main(*sys.argv[1:12]) or 0)
+    sys.exit(main(*sys.argv[1:13]) or 0)

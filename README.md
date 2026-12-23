@@ -73,11 +73,14 @@ What the tables are built from is listed in each add-on's `THIRD_PARTY_NOTICES.m
 ## Release
 
 A change is released by a pull request whose merge lands on `main`: GitHub then checks, packages
-and uploads each add-on whose `## Version:` line changed to CurseForge, and tags it. The number of
-each add-on's project is in `tools/curseforge.json`; an add-on whose number there is empty is
-checked and packaged, and not uploaded. Its token is asked about all the same, on a pull request,
-so that whether it works is known before there is a project to upload to. The upload needs the
-repository secret `CF_API_TOKEN`.
+and uploads each add-on whose `## Version:` line changed to CurseForge, and tags it. The project of
+each add-on on CurseForge is in `tools/curseforge.json`, with the type each upload is made as: beta
+until the add-on's README has been gone through in the game, release after that. Herb Forever and
+Ore Forever are released from their own repositories, where their projects are named: here they
+are checked and packaged, and not uploaded. Their token is asked about all the same, on a pull
+request, so that whether it works is known before there is a project to upload to. A run started
+by hand on the Actions tab uploads the current version as the type chosen there. The upload needs
+the repository secret `CF_API_TOKEN`.
 
 ## Licence
 

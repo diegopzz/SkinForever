@@ -3,10 +3,12 @@
 # Pushes that do not change the version are checked but not uploaded.
 # A pull request is checked and packaged too, but never uploaded: its archive is kept with the run.
 # A pull request, and a push about to upload, ask CurseForge whether the token works and the game version is there.
-# "Run workflow" on the Actions tab uploads the current version of each add-on on demand.
+# "Run workflow" on the Actions tab uploads the current version of each add-on on demand, as the
+# type chosen there.
 # Needs the repository secret CF_API_TOKEN (a CurseForge API token).
-# The number of each add-on's project on CurseForge is in tools/curseforge.json: an add-on whose
-# number there is empty is checked and packaged, and not uploaded; its token is asked about all the same.
+# The project of each add-on on CurseForge is in tools/curseforge.json, with the type each upload
+# of it is made as (release, beta or alpha): an add-on it names no project for is checked and
+# packaged, and not uploaded; its token is asked about all the same.
 name: CurseForge
 
 on:
@@ -85,13 +87,17 @@ jobs:
           echo "upload=$upload" >> "$GITHUB_OUTPUT"
           echo "Version $version (before: ${before:-none}); upload: $upload"
 
-      - name: Read the add-on's number on CurseForge
+      - name: Read the add-on's project on CurseForge
         id: project
         run: |
-          project=$(python -I -c "import json, sys; print(json.load(open('tools/curseforge.json')).get(sys.argv[1], ''))" "${{ matrix.addon }}")
+          # The type comes first and the project last: an add-on without one then has an empty word for it.
+          set -- $(python -I -c "import json, sys; entry = json.load(open('tools/curseforge.json')).get(sys.argv[1]) or {}; print(entry.get('releaseType') or 'release', entry.get('project', ''))" "${{ matrix.addon }}")
+          release_type=$1
+          project=$2
           echo "project=$project" >> "$GITHUB_OUTPUT"
+          echo "release_type=$release_type" >> "$GITHUB_OUTPUT"
           if [ -z "$project" ]; then
-            echo "::notice::${{ matrix.addon }} has no project on CurseForge yet (its number is empty in tools/curseforge.json): it is checked and packaged, and not uploaded."
+            echo "::notice::${{ matrix.addon }} has no project on CurseForge (tools/curseforge.json names none for it): it is checked and packaged, and not uploaded."
           fi
 
       - name: Check
@@ -117,7 +123,7 @@ jobs:
             if [ -z "${{ steps.project.outputs.project }}" ]; then
               echo "::notice::No project on CurseForge yet: the token and the game version are asked about, and nothing more."
             fi
-            CF_PROJECT_ID="${{ steps.project.outputs.project }}" python -I tools/check_curseforge.py "$ADDON"
+            CF_PROJECT_ID="${{ steps.project.outputs.project }}" CF_RELEASE_TYPE="${{ inputs.release_type || steps.project.outputs.release_type }}" python -I tools/check_curseforge.py "$ADDON"
           fi
 
       - name: Check that the token is there
@@ -135,7 +141,7 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_PROJECT_ID: ${{ steps.project.outputs.project }}
-          CF_RELEASE_TYPE: ${{ inputs.release_type || 'release' }}
+          CF_RELEASE_TYPE: ${{ inputs.release_type || steps.project.outputs.release_type }}
         run: python -I tools/upload_curseforge.py "$ADDON" "dist/${{ matrix.addon }}-${{ steps.version.outputs.version }}.zip"
 
       - name: Tag the version
