@@ -67,6 +67,19 @@ function ns.HasSpotNearby(mapID, creatureID, x, y)
 	return false
 end
 
+-- An invalid saved find must not break login or put a pin outside the map.
+local function OnMap(x, y)
+	return type(x) == "number" and x >= 0 and x <= 1 and type(y) == "number" and y >= 0 and y <= 1
+end
+
+function ns.ValidDiscovery(record)
+	return type(record) == "table" and type(record.id) == "number" and record.id > 0 and record.id % 1 == 0
+		and type(record.mapID) == "number" and record.mapID > 0 and record.mapID % 1 == 0
+		and OnMap(record.x, record.y)
+		and type(record.level) == "number" and record.level > 0 and record.level % 1 == 0
+		and type(record.name) == "string" and record.name ~= ""
+end
+
 -- Puts a saved discovery on the map as a spot of its own.
 function ns.RegisterDiscovery(record)
 	local creature = ns.creatures[record.id]
@@ -94,7 +107,7 @@ function ns.SaveDiscovery(info)
 	local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
 	local position = mapID and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(mapID, "player")
 	local x, y = ns.SplitPosition(position)
-	if not (x and y) then
+	if not OnMap(x, y) then
 		return false
 	end
 	-- The player stands within a few yards of the corpse, so one cell of this size per find
@@ -129,7 +142,7 @@ end
 function ns.LoadDiscoveries()
 	local count = 0
 	for _, record in pairs(ns.db.discoveries) do
-		if type(record) == "table" and record.id and record.mapID and record.x and record.y and record.level then
+		if ns.ValidDiscovery(record) then
 			ns.RegisterDiscovery(record)
 			count = count + 1
 		end

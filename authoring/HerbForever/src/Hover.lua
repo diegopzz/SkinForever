@@ -14,7 +14,7 @@ function ns.HoveredNode(tooltip)
 	end
 	local first = _G["GameTooltipTextLeft1"]
 	local text = first and first.GetText and first:GetText()
-	return ns.NodeByText(text)
+	return ns.NodeByText(text), text
 end
 
 -- Adds what the add-on knows of `node` to the tooltip: the skill it takes, what gathering gives
@@ -36,13 +36,13 @@ end
 -- What the add-on does with its tooltip standing in the world over a node: it says what it knows
 -- of the node, and remembers where it stands when the setting is on.
 local function Read(tooltip)
-	local node = ns.HoveredNode(tooltip)
+	local node, text = ns.HoveredNode(tooltip)
 	if not node then
 		return
 	end
 	Append(tooltip, node)
 	if ns.db.learn then
-		ns.SaveDiscovery(node, _G["GameTooltipTextLeft1"]:GetText())
+		ns.SaveDiscovery(node, text)
 	end
 end
 
@@ -60,6 +60,18 @@ function ns.HasSpotNearby(mapID, kindID, x, y)
 		end
 	end
 	return false
+end
+
+-- An invalid saved find must not break login or put a pin outside the map.
+local function OnMap(x, y)
+	return type(x) == "number" and x >= 0 and x <= 1 and type(y) == "number" and y >= 0 and y <= 1
+end
+
+local function ValidDiscovery(record)
+	return type(record) == "table" and type(record.id) == "number" and record.id > 0 and record.id % 1 == 0
+		and type(record.mapID) == "number" and record.mapID > 0 and record.mapID % 1 == 0
+		and OnMap(record.x, record.y)
+		and (record.name == nil or type(record.name) == "string")
 end
 
 -- Puts a saved discovery on the map as a patch of its own.
@@ -84,7 +96,7 @@ function ns.SaveDiscovery(node, asShown)
 	local position = mapID and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(mapID, "player")
 	local x, y = ns.SplitPosition(position)
 	-- Only a place on the map itself: the client's answer for one is always within the map.
-	if not (x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1) then
+	if not OnMap(x, y) then
 		return false
 	end
 	local key = node.id .. ":" .. mapID .. ":" .. math.floor(x * CELL) .. ":" .. math.floor(y * CELL)
@@ -105,10 +117,10 @@ end
 -- Saves the node under the mouse by hand, whether the setting to learn by the way is on or off.
 function ns.SaveHovered()
 	local tooltip = GameTooltip
-	local node = ns.HoveredNode(tooltip)
+	local node, text = ns.HoveredNode(tooltip)
 	if not node then
 		ns.Print(L.discoverNothing)
-	elseif not ns.SaveDiscovery(node, _G["GameTooltipTextLeft1"]:GetText()) then
+	elseif not ns.SaveDiscovery(node, text) then
 		ns.Print(L.discoverKnown)
 	end
 end
@@ -117,7 +129,7 @@ end
 function ns.LoadDiscoveries()
 	local count = 0
 	for _, record in pairs(ns.db.discoveries) do
-		if type(record) == "table" and record.id and record.mapID and record.x and record.y then
+		if ValidDiscovery(record) then
 			-- Saved under a map's number of an earlier client: found again as the zones are.
 			local mapID = ns.ResolveZone(record.mapID)
 			if mapID then

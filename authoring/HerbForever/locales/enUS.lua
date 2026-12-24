@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s ready: %d herb patches in %d zones. Type /herbf for options."
 L.firstRun = "First time here: open the map and press the herb button at its left edge for the settings; /herbf alone opens them too. /herbf where dreamfoil says where a herb is found."
 -- Said once to a character that last played an earlier version. Rewritten with every version.
-L.updated = "Updated to %s: the route's line is drawn again, where its icons are: its ends were tied with a list of arguments the client refuses."
+L.updated = "Updated to %s. Use /herbf next to mark the next route stop, even with the map closed."
 L.zonesUnresolved = "These zones are not on this client, so their patches are hidden: %s"
 
 L.noSkill = "Herbalism not learned"
@@ -98,7 +98,7 @@ L.help = {
 	H("where skill | trainer", "where to raise your skill, or where to learn its next rank"),
 	H("where dreamfoil | swiftthistle | Durotar", "where a herb is found, an item is given, or a zone's patches are"),
 	H("minimap", "minimap icons on or off"),
-	H("waypoint", "a waypoint to the nearest patch in your zone"),
+	H("waypoint | next", "mark the nearest spot or the next route stop"),
 	H("save", "put the herb under the mouse on the map"),
 	H("status | errors", "what loaded, and what went wrong"),
 	H("refresh", "read everything in again"),

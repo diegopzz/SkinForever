@@ -1,5 +1,37 @@
 # Changes
 
+## 1.1.0
+
+### Added
+
+- Use `/herbf next` or `/herbf siguiente` to mark the next route stop in your current zone.
+  With the map closed it plans from your position. With routes off it suggests one skill stop
+  and leaves the route setting alone.
+
+### Navigation
+
+- The nearest waypoint and route planner now account for the width and height of each zone.
+  When skill and density tie, nearby stops take priority over distant ones.
+- Route planning reads your position once for the whole plan.
+- A rejected waypoint gives a single message explaining the failure.
+- The waypoint search checks the zone size once and visits each visible spot once.
+
+## 1.0.8
+
+### Fixed
+
+- Reopening the same map resumes the route from the current position. Closing the map releases its pins.
+- A waypoint that belongs to the player is left alone while the client cannot identify it.
+  The add-on checks again before clearing its own marker on arrival.
+- Arriving within half a second of setting a waypoint now counts. A marker placed underfoot stays.
+- Invalid saved discoveries are skipped without deleting them.
+- Restricted tooltip text is ignored before matching a node name.
+- Invalid saved switches return to their defaults. Valid switches keep their settings.
+
+### Performance
+
+- Repeated skill notifications skip rebuilding the maps when the effective skill is unchanged.
+
 ## 1.0.7
 
 ### Fixed

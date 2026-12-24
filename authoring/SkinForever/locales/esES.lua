@@ -13,7 +13,7 @@ ns.Locales.esES = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que no se muestran sus áreas: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos permanecen apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: más lugares de las bestias en el mapa y qué da desollar a cada criatura.",
+	updated = "Actualizado a %s. Usa /skinf siguiente para marcar la siguiente parada de la ruta incluso con el mapa cerrado.",
 	switchedOff = "Los iconos están apagados. Pulsa con el clic derecho en el botón de Desuello del mapa, o escribe |cff6ed1ff/skinf|r show, y vuelven.",
 
 	skill = "Desollar",
@@ -206,7 +206,7 @@ ns.Locales.esES = {
 		H("donde habilidad | instructor", "dónde subir tu habilidad o aprender el siguiente rango"),
 		H("donde basto | jabalí | Durotar", "de dónde sale un cuero, dónde vive una bestia o las áreas de una zona"),
 		H("minimapa", "iconos del minimapa, sí o no"),
-		H("marcador", "un marcador en el área más cercana de tu zona"),
+		H("marcador | siguiente", "marca el punto más cercano o la siguiente parada de la ruta"),
 		H("descubrir", "pon en el mapa la bestia que tienes seleccionada"),
 		H("estado | errores", "qué se cargó y qué falló"),
 		H("actualizar", "vuelve a leerlo todo"),

@@ -120,9 +120,7 @@ function ns.CreateMapButton()
 			ns.ToggleMapIcons()
 		elseif IsControlKeyDown and IsControlKeyDown() then
 			-- As /skinf waypoint: the nearest area of the zone the character is in.
-			if not ns.WaypointToNearest() then
-				ns.Print(L.noSpot)
-			end
+			ns.WaypointToNearest()
 		else
 			ns.OpenSettings()
 		end

@@ -160,6 +160,7 @@ command. English and Spanish words both work, on a client in any language.
 | `/skinf leather thick` · `/skinf cuero grueso` | which leather; `auto` picks the best you can skin |
 | `/skinf minimap` · `/skinf minimapa` | toggle minimap icons |
 | `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone that you are not standing in |
+| `/skinf next` · `/skinf siguiente` | mark the next stop in your current zone, even with the map closed. With routes off, plan one skill stop without changing settings |
 | `/skinf discover` · `/skinf descubrir` | save the targeted beast by hand |
 | `/skinf status` · `/skinf estado` | what loaded, your skill, each switch on or off, library versions, errors on record |
 | `/skinf errors` · `/skinf errores` | the error log; with `clear` (Spanish `borrar`) it is emptied |
@@ -296,10 +297,10 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
    colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
-   2.11.0 ready: 1836 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
+   2.12.0 ready: 1836 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
    zones that were not found; on a character that last played an earlier version, one line more
-   says what 2.11.0 brings. `/skinf status` begins `Version 2.11.0, client locale enUS` (on a
-   Spanish client, `Versión 2.11.0, idioma del cliente esES`), lists four libraries, each with a
+   says what 2.12.0 brings. `/skinf status` begins `Version 2.12.0, client locale enUS` (on a
+   Spanish client, `Versión 2.12.0, idioma del cliente esES`), lists four libraries, each with a
    version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area: the

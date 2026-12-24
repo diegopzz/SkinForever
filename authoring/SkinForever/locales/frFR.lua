@@ -14,7 +14,7 @@ ns.Locales.frFR = {
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mis à jour en %s : plus de places pour les bêtes sur la carte, et ce que le Dépeçage donne pour chaque créature.",
+	updated = "Mise à jour vers %s. Utilisez /skinf next pour marquer la prochaine étape, même si la carte est fermée.",
 	switchedOff = "Les icônes sont éteintes. Clic droit sur le bouton de Dépeçage de la carte, ou tapez |cff6ed1ff/skinf|r show, et elles reviennent.",
 
 	skill = "Dépeçage",
@@ -207,7 +207,7 @@ ns.Locales.frFR = {
 		H("where skill | trainer", "où monter votre compétence ou apprendre le rang suivant"),
 		H("where rugged | devilsaur | boar | Durotar", "d'où vient un cuir, où vit une bête, ou les secteurs d'une zone"),
 		H("minimap", "allume ou éteint les icônes de la minicarte"),
-		H("waypoint", "un marqueur sur le secteur le plus proche de votre zone"),
+		H("waypoint | next", "marquer le lieu le plus proche ou la prochaine étape"),
 		H("discover", "met sur la carte la bête que vous visez"),
 		H("status | errors", "ce qui a été chargé et ce qui a mal tourné"),
 		H("refresh", "relit tout"),

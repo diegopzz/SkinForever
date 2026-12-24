@@ -15,7 +15,7 @@ ns.Locales.deDE = {
 	zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Gebiete sind daher verborgen: %s",
 	noLibrary = "Die Kartenbibliothek (HereBeDragons-Pins) wurde nicht geladen. Die Symbole bleiben aus, bis das AddOn neu installiert wird.",
 	-- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-	updated = "Aktualisiert auf %s: mehr Plätze der Bestien auf der Karte, und was Kürschnerei bei jeder Kreatur gibt.",
+	updated = "Auf %s aktualisiert. Mit /skinf next markiert Ihr auch bei geschlossener Karte den nächsten Routenpunkt.",
 	switchedOff = "Die Symbole sind ausgeschaltet. Rechtsklick auf die Kürschnerei-Schaltfläche der Karte oder |cff6ed1ff/skinf|r show, und sie sind wieder da.",
 
 	skill = "Kürschnerei",
@@ -208,7 +208,7 @@ ns.Locales.deDE = {
 		H("where skill | trainer", "wo Ihr Eure Fertigkeit steigert oder den nächsten Rang lernt"),
 		H("where rugged | devilsaur | boar | Durotar", "woher ein Leder kommt, wo eine Bestie lebt oder welche Gebiete eine Zone hat"),
 		H("minimap", "Minimapsymbole ein oder aus"),
-		H("waypoint", "ein Wegpunkt zum nächsten Gebiet Eurer Zone"),
+		H("waypoint | next", "nächsten Fundort oder nächsten Routenpunkt markieren"),
 		H("discover", "die Bestie, die Ihr anvisiert habt, auf die Karte setzen"),
 		H("status | errors", "was geladen wurde und was schiefging"),
 		H("refresh", "alles neu einlesen"),

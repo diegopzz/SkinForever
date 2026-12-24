@@ -14,7 +14,7 @@ ns.Locales.ptBR = {
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s: mais lugares das feras no mapa, e o que o Esfolamento dá de cada criatura.",
+	updated = "Atualizado para %s. Use /skinf next para marcar a próxima parada da rota mesmo com o mapa fechado.",
 	switchedOff = "Os ícones estão desligados. Clique com o direito no botão de Esfolamento do mapa, ou digite |cff6ed1ff/skinf|r show, e eles voltam.",
 
 	skill = "Esfolamento",
@@ -207,7 +207,7 @@ ns.Locales.ptBR = {
 		H("where skill | trainer", "onde subir sua habilidade ou aprender a próxima graduação"),
 		H("where rugged | devilsaur | boar | Durotar", "de onde vem um couro, onde uma fera vive ou as áreas de uma zona"),
 		H("minimap", "liga ou desliga os ícones do minimapa"),
-		H("waypoint", "um marcador na área mais próxima da sua zona"),
+		H("waypoint | next", "marcar o local mais próximo ou a próxima parada da rota"),
 		H("discover", "põe no mapa a fera que você selecionou"),
 		H("status | errors", "o que foi carregado e o que deu errado"),
 		H("refresh", "lê tudo de novo"),

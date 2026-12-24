@@ -28,7 +28,7 @@ L.title = "Herb Forever"
 L.loaded = "%s pronto: %d nodi di erbe in %d zone. Scrivi /herbf per vedere le opzioni."
 L.firstRun = "Prima volta: apri la mappa e premi il pulsante delle erbe sul suo bordo sinistro per vedere le opzioni; anche solo |cff6ed1ff/herbf|r le apre. /herbf where Peacebloom dice dove si trova un'erba."
 -- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-L.updated = "Aggiornato alla %s: la linea del percorso è di nuovo disegnata, dove sono le sue icone: le estremità erano legate con argomenti che il client rifiuta."
+L.updated = "Aggiornato alla versione %s. Usa /herbf next per segnare la prossima tappa anche con la mappa chiusa."
 L.zonesUnresolved = "Queste zone non esistono su questo client, quindi i loro nodi non sono mostrati: %s"
 
 L.noSkill = "Erbalismo non imparato"
@@ -99,7 +99,7 @@ L.help = {
 	H("where skill | trainer", "dove aumentare la tua abilità o imparare il grado successivo"),
 	H("where Peacebloom | Durotar", "dove si trova un'erba o un oggetto, o i nodi di una zona"),
 	H("minimap", "icone della minimappa, attiva o disattiva"),
-	H("waypoint", "un segnalino sul nodo più vicino della tua zona"),
+	H("waypoint | next", "segna il punto più vicino o la prossima tappa"),
 	H("save", "metti sulla mappa l'erba sotto il mouse"),
 	H("status | errors", "cosa ha caricato e cosa è andato storto"),
 	H("refresh", "rileggi tutto da capo"),

@@ -14,7 +14,7 @@ ns.Locales.zhCN = {
 	zonesUnresolved = "这些区域不存在于此客户端，因此其剥皮区已隐藏：%s",
 	noLibrary = "地图库（HereBeDragons-Pins）未加载。在重新安装插件之前，图标将保持关闭。",
 	-- 只对上次游玩时使用旧版本的角色说一次。每个版本都会重新改写。
-	updated = "已更新至 %s：地图上野兽的地点更多了，并显示剥皮每种生物的所得。",
+	updated = "已更新至 %s。即使地图已关闭，也可以使用 /skinf next 标记路线上的下一站。",
 	switchedOff = "图标已关闭。在地图上右键点击剥皮按钮，或输入 |cff6ed1ff/skinf|r show，即可重新开启。",
 
 	skill = "剥皮",
@@ -208,7 +208,7 @@ ns.Locales.zhCN = {
 		H("where skill | trainer", "到哪里提升技能，或到哪里学习下一个等级"),
 		H("where rugged | devilsaur | boar | Durotar", "查询皮革来源、野兽栖息地，或某个区域的剥皮区"),
 		H("minimap", "开启或关闭小地图上的图标"),
-		H("waypoint", "在所在区域最近的剥皮区设置路径点"),
+		H("waypoint | next", "标记最近的地点或路线上的下一站"),
 		H("discover", "把你当前选中的野兽标记到地图上"),
 		H("status | errors", "加载了什么，以及出了什么错"),
 		H("refresh", "重新读取所有数据"),

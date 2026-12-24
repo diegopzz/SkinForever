@@ -53,6 +53,9 @@ ns.IndexNodeNames = IndexNames
 
 -- The node whose name, as a tooltip shows it, is `text`; nothing where no kind is called so.
 function ns.NodeByText(text)
+	if issecretvalue and issecretvalue(text) then
+		return nil
+	end
 	return type(text) == "string" and byName[ns.Fold(text)] or nil
 end
 

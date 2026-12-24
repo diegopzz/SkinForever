@@ -28,7 +28,7 @@ L.title = "Herb Forever"
 L.loaded = "%s bereit: %d Kräuterfundorte in %d Zonen. /herbf öffnet die Optionen."
 L.firstRun = "Erstes Mal hier: Öffnet die Weltkarte und drückt die Kräuter-Schaltfläche an ihrem linken Rand für die Optionen; |cff6ed1ff/herbf|r allein öffnet sie ebenfalls. /herbf where Friedensblume sagt, wo ein Kraut zu finden ist."
 -- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-L.updated = "Aktualisiert auf %s: die Linie der Route wird wieder gezeichnet, wo ihre Symbole sind: ihre Enden waren mit Argumenten gebunden, die der Client ablehnt."
+L.updated = "Auf %s aktualisiert. Mit /herbf next markiert Ihr auch bei geschlossener Karte den nächsten Routenpunkt."
 L.zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Fundorte sind daher verborgen: %s"
 
 L.noSkill = "Kräuterkunde nicht gelernt"
@@ -99,7 +99,7 @@ L.help = {
 	H("where skill | trainer", "wo Ihr Eure Fertigkeit steigert oder den nächsten Rang lernt"),
 	H("where Friedensblume | Durotar", "wo ein Kraut oder ein Gegenstand zu finden ist oder welche Fundorte eine Zone hat"),
 	H("minimap", "Minimapsymbole ein oder aus"),
-	H("waypoint", "ein Wegpunkt zum nächsten Fundort Eurer Zone"),
+	H("waypoint | next", "nächsten Fundort oder nächsten Routenpunkt markieren"),
 	H("save", "das Kraut unter der Maus auf die Karte setzen"),
 	H("status | errors", "was geladen wurde und was schiefging"),
 	H("refresh", "alles neu einlesen"),

@@ -28,8 +28,14 @@ local function Current()
 		return false
 	end
 	local point = C_Map.GetUserWaypoint()
-	if not point or not point.position then
+	if issecretvalue and issecretvalue(point) then
+		return false
+	end
+	if not point then
 		return nil
+	end
+	if (issecretvalue and issecretvalue(point.position)) or not point.position then
+		return false
 	end
 	local position = point.position
 	local x, y
@@ -52,7 +58,8 @@ end
 local function StillOurs(marker)
 	local mapID, x, y = Current()
 	if mapID == false then
-		return true
+		-- Unknown ownership. Keep watching, but never clear an unverified marker.
+		return nil
 	end
 	return mapID ~= nil and mapID == marker.mapID and math.abs(x - marker.x) < SAME and math.abs(y - marker.y) < SAME
 end
@@ -73,7 +80,7 @@ end
 -- The yards between the character and (x, y) of `mapID`, or nothing when the client cannot say,
 -- as for another continent.
 local function YardsTo(mapID, x, y)
-	local here = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+	local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
 	local px, py = ns.SplitPosition(here and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(here, "player"))
 	local hc, hx, hy
 	if px then
@@ -85,10 +92,33 @@ local function YardsTo(mapID, x, y)
 	end
 end
 
--- Whether the character stands on `spot` already: within ARRIVE of where its marker goes.
-function ns.AtSpot(spot)
-	local yards = YardsTo(spot.mapID, spot.x, spot.y)
-	return yards ~= nil and yards <= ARRIVE
+-- Prefer a destination outside the arrival radius. If everything is underfoot,
+-- keep the closest one. Older clients may only support point-to-point conversions.
+function ns.NearestShown(zone, x, y)
+	local width, height = ns.ZoneSize(zone.mapID)
+	local near, far, bestNear, bestFar = nil, nil, math.huge, math.huge
+	for _, spot in ipairs(zone.spots) do
+		if spot.shown then
+			local dx, dy = spot.x - x, spot.y - y
+			local distance, reached
+			if width then
+				distance = (dx * width) ^ 2 + (dy * height) ^ 2
+				reached = distance <= ARRIVE * ARRIVE
+			else
+				local yards = YardsTo(spot.mapID, spot.x, spot.y)
+				distance = dx * dx + dy * dy
+				reached = yards and yards <= ARRIVE
+			end
+			if reached then
+				if distance < bestNear then
+					near, bestNear = spot, distance
+				end
+			elseif distance < bestFar then
+				far, bestFar = spot, distance
+			end
+		end
+	end
+	return far or near
 end
 
 -- Asks the game to follow the marker it has, or to stop following it. Followed, the arrow at the
@@ -118,7 +148,9 @@ end
 
 -- Watches `marker` until the character gets there.
 local function Watch(marker)
-	ours, beenFar, waited = marker, false, 0
+	-- A short trip can finish before the first half-second check.
+	local yards = YardsTo(marker.mapID, marker.x, marker.y)
+	ours, beenFar, waited = marker, yards ~= nil and yards > ARRIVE, 0
 	if ns.db then
 		ns.db.waypoint = marker
 	end
@@ -131,7 +163,11 @@ ns.Script(watcher, "OnUpdate", function(_, elapsed)
 		return
 	end
 	waited = 0
-	if not StillOurs(ours) then
+	local owned = StillOurs(ours)
+	if owned == nil then
+		return
+	end
+	if not owned then
 		Forget()
 		watcher:Hide()
 		return
@@ -187,8 +223,10 @@ end
 -- character had arrived: it is watched again. Any other is left alone.
 ns.On("PLAYER_LOGIN", function()
 	local saved = type(ns.db) == "table" and type(ns.db.waypoint) == "table" and ns.db.waypoint
-	if saved and type(saved.mapID) == "number" and type(saved.x) == "number" and type(saved.y) == "number"
-		and StillOurs(saved) then
+	if saved and type(saved.mapID) == "number" and saved.mapID > 0 and saved.mapID % 1 == 0
+		and type(saved.x) == "number" and saved.x >= 0 and saved.x <= 1
+		and type(saved.y) == "number" and saved.y >= 0 and saved.y <= 1
+		and StillOurs(saved) ~= false then
 		Watch(saved)
 	else
 		Forget()

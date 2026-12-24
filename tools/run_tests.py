@@ -280,6 +280,7 @@ def main(addon):
         sessions = list(GATHERING)
     else:
         scenarios = 'scenarios_locales.lua'
+    sessions.append(("navigation and saved data", "enUS", False, ("scenarios_navigation.lua",), True, True))
     for locale in locales_of(addon):
         if locale != 'enUS':
             # The gathering scenarios have their helpers loaded first, as every session has them.

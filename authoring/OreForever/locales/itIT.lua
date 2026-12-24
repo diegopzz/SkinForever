@@ -28,7 +28,7 @@ L.title = "Ore Forever"
 L.loaded = "%s pronto: %d nodi di minerale in %d zone. Scrivi /oref per vedere le opzioni."
 L.firstRun = "Prima volta: apri la mappa e premi il pulsante del minerale sul suo bordo sinistro per vedere le opzioni; anche solo |cff6ed1ff/oref|r le apre. /oref where Tin Vein dice dove si trova una vena."
 -- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-L.updated = "Aggiornato alla %s: la linea del percorso è di nuovo disegnata, dove sono le sue icone: le estremità erano legate con argomenti che il client rifiuta."
+L.updated = "Aggiornato alla versione %s. Usa /oref next per segnare la prossima tappa anche con la mappa chiusa."
 L.zonesUnresolved = "Queste zone non esistono su questo client, quindi i loro nodi non sono mostrati: %s"
 
 L.noSkill = "Estrazione non imparata"
@@ -99,7 +99,7 @@ L.help = {
 	H("where skill | trainer", "dove aumentare la tua abilità o imparare il grado successivo"),
 	H("where Tin Vein | Durotar", "dove si trova una vena o un oggetto, o i nodi di una zona"),
 	H("minimap", "icone della minimappa, attiva o disattiva"),
-	H("waypoint", "un segnalino sul nodo più vicino della tua zona"),
+	H("waypoint | next", "segna il punto più vicino o la prossima tappa"),
 	H("save", "metti sulla mappa la vena sotto il mouse"),
 	H("status | errors", "cosa ha caricato e cosa è andato storto"),
 	H("refresh", "rileggi tutto da capo"),

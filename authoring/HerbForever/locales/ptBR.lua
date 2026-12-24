@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s pronto: %d nós de ervas em %d zonas. Digite /herbf para ver as opções."
 L.firstRun = "Primeira vez: abra o mapa e clique no botão de ervas na borda esquerda dele para ver as opções; só |cff6ed1ff/herbf|r também as abre. /herbf where Flor da paz diz onde fica uma erva."
 -- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-L.updated = "Atualizado para %s: a linha da rota é desenhada de novo, onde estão seus ícones: as pontas dela estavam amarradas com argumentos que o cliente recusa."
+L.updated = "Atualizado para %s. Use /herbf next para marcar a próxima parada da rota mesmo com o mapa fechado."
 L.zonesUnresolved = "Estas zonas não existem neste cliente, então seus nós não aparecem: %s"
 
 L.noSkill = "Herborismo não aprendido"
@@ -98,7 +98,7 @@ L.help = {
 	H("where skill | trainer", "onde subir sua habilidade ou aprender o próximo nível"),
 	H("where Flor da paz | Durotar", "onde fica uma erva ou um item, ou os nós de uma zona"),
 	H("minimap", "ícones do minimapa, liga ou desliga"),
-	H("waypoint", "um marcador no nó mais próximo da sua zona"),
+	H("waypoint | next", "marcar o local mais próximo ou a próxima parada da rota"),
 	H("save", "ponha no mapa a erva sob o mouse"),
 	H("status | errors", "o que carregou e o que deu errado"),
 	H("refresh", "leia tudo de novo"),

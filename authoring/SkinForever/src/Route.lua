@@ -15,8 +15,24 @@ local CHECK_EVERY = 0.5
 -- ---------------------------------------------------------------------------------------------
 -- planning
 -- ---------------------------------------------------------------------------------------------
-local function Distance(ax, ay, bx, by)
-	local dx, dy = bx - ax, by - ay
+-- A percentage across a zone is usually farther than the same percentage up it.
+-- Read dimensions once per search, outside the route planner's inner loops.
+function ns.ZoneSize(mapID)
+	if mapID and C_Map and C_Map.GetMapWorldSize then
+		local width, height = C_Map.GetMapWorldSize(mapID)
+		if width and height and width > 0 and height > 0 then
+			return width, height
+		end
+	end
+end
+
+local function Aspect(spot)
+	local width, height = ns.ZoneSize(spot and spot.mapID)
+	return width and width / height or 1
+end
+
+local function Distance(aspect, ax, ay, bx, by)
+	local dx, dy = (bx - ax) * aspect, by - ay
 	return (dx * dx + dy * dy) ^ 0.5
 end
 
@@ -24,6 +40,7 @@ end
 -- first; after that sections of the path are reversed, again and again, for as long as reversing
 -- one shortens the whole path. That removes the crossings nearest neighbour tends to leave.
 function ns.OrderRoute(stops, startX, startY, maxStops)
+	local aspect = Aspect(stops[1])
 	local remaining = {}
 	for index = 1, #stops do
 		remaining[index] = stops[index]
@@ -32,7 +49,7 @@ function ns.OrderRoute(stops, startX, startY, maxStops)
 	while #remaining > 0 and #route < maxStops do
 		local bestIndex, bestDistance = 1, math.huge
 		for index = 1, #remaining do
-			local distance = Distance(x, y, remaining[index].x, remaining[index].y)
+			local distance = Distance(aspect, x, y, remaining[index].x, remaining[index].y)
 			if distance < bestDistance then
 				bestIndex, bestDistance = index, distance
 			end
@@ -53,11 +70,11 @@ function ns.OrderRoute(stops, startX, startY, maxStops)
 			for last = first + 1, #route do
 				local a, b = route[first], route[last]
 				local after = route[last + 1]
-				local current = Distance(beforeX, beforeY, a.x, a.y)
-				local swapped = Distance(beforeX, beforeY, b.x, b.y)
+				local current = Distance(aspect, beforeX, beforeY, a.x, a.y)
+				local swapped = Distance(aspect, beforeX, beforeY, b.x, b.y)
 				if after then
-					current = current + Distance(b.x, b.y, after.x, after.y)
-					swapped = swapped + Distance(a.x, a.y, after.x, after.y)
+					current = current + Distance(aspect, b.x, b.y, after.x, after.y)
+					swapped = swapped + Distance(aspect, a.x, a.y, after.x, after.y)
 				end
 				if swapped + 0.000001 < current then
 					local left, right = first, last
@@ -77,6 +94,7 @@ end
 -- of `open` that are new to the route, the nearest to the last stop first, up to `maxStops`.
 -- Nothing when none of `previous` is left: the route is then ordered anew.
 local function KeepOrder(previous, open, maxStops)
+	local aspect = Aspect(open[1])
 	local left = {}
 	for _, spot in ipairs(open) do
 		left[spot] = true
@@ -96,7 +114,7 @@ local function KeepOrder(previous, open, maxStops)
 		local best, bestDistance = nil, math.huge
 		for _, spot in ipairs(open) do
 			if left[spot] then
-				local distance = Distance(fromX, fromY, spot.x, spot.y)
+				local distance = Distance(aspect, fromX, fromY, spot.x, spot.y)
 				if distance < bestDistance then
 					best, bestDistance = spot, distance
 				end
@@ -113,14 +131,17 @@ local function KeepOrder(previous, open, maxStops)
 end
 
 -- Whether the character stands in `spot` already. In another zone, or on another map, not.
-function ns.SpotReached(spot)
-	local position = spot.mapID == ns.playerMapID and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(spot.mapID, "player")
-	local x, y = ns.SplitPosition(position)
-	if not x then
+local function ReachedAt(spot, x, y)
+	if not (x and y) then
 		return false
 	end
 	local dx, dy = spot.x - x, spot.y - y
 	return dx * dx + dy * dy <= REACHED * REACHED
+end
+
+function ns.SpotReached(spot)
+	local position = spot.mapID == ns.playerMapID and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(spot.mapID, "player")
+	return ReachedAt(spot, ns.SplitPosition(position))
 end
 
 -- The leather a "leather" route goes for in `zone`: the chosen tier, or with "auto" the best
@@ -145,7 +166,17 @@ end
 -- The spots a route should consider in `zone`, best first. A "skill" route prefers the hardest
 -- creatures the character can skin, since those are the ones most likely to raise the skill; a
 -- "leather" route prefers spots with the most creatures of that leather.
-function ns.RouteCandidates(zone, mode, tier)
+function ns.RouteCandidates(zone, mode, tier, startX, startY, previous)
+	if not startX then
+		startX, startY = ns.RouteStart(zone.mapID)
+	end
+	-- Keep existing stops when the score and density tie. For new stops, distance
+	-- breaks the tie before the shortlist is cut, even in a very dense zone.
+	local kept = {}
+	for _, stop in ipairs(previous or {}) do
+		kept[stop] = true
+	end
+	local aspect = Aspect(zone.spots[1])
 	local candidates = {}
 	for _, spot in ipairs(zone.spots) do
 		if spot.shown then
@@ -161,7 +192,8 @@ function ns.RouteCandidates(zone, mode, tier)
 				end
 			end
 			if score and score > 0 then
-				candidates[#candidates + 1] = { spot = spot, score = score }
+				local dx, dy = (spot.x - startX) * aspect, spot.y - startY
+				candidates[#candidates + 1] = { spot = spot, score = score, distance = dx * dx + dy * dy }
 			end
 		end
 	end
@@ -172,7 +204,16 @@ function ns.RouteCandidates(zone, mode, tier)
 		if a.spot.count ~= b.spot.count then
 			return a.spot.count > b.spot.count
 		end
-		return a.spot.x < b.spot.x
+		if kept[a.spot] ~= kept[b.spot] then
+			return kept[a.spot] == true
+		end
+		if a.distance ~= b.distance then
+			return a.distance < b.distance
+		end
+		if a.spot.x ~= b.spot.x then
+			return a.spot.x < b.spot.x
+		end
+		return a.spot.y < b.spot.y
 	end)
 	-- Only the best few are worth a detour; the rest of the zone is left out of the route.
 	local shortlist = {}
@@ -190,7 +231,7 @@ function ns.RouteStart(mapID)
 		local position = C_Map.GetPlayerMapPosition(mapID, "player")
 		local x, y = ns.SplitPosition(position)
 		if x and y then
-			return x, y
+			return x, y, true
 		end
 	end
 	local exit = playerMap and ns.CapitalExits[playerMap]
@@ -204,8 +245,8 @@ end
 -- `before`, the route drawn before in this zone, mode and leather, its areas keep their order:
 -- planned again at every change of the skill, the line would jump about the map. An area the
 -- character stands in is reached, and is left out of the route unless there is no other.
-function ns.BuildRoute(mapID, before)
-	local mode = ns.db.routeMode
+function ns.BuildRoute(mapID, before, requestedMode)
+	local mode = requestedMode or ns.db.routeMode
 	local zone = mapID and ns.zones[mapID]
 	if mode == "off" or not zone then
 		return nil
@@ -214,20 +255,21 @@ function ns.BuildRoute(mapID, before)
 	if mode == "leather" and not tier then
 		return nil
 	end
-	local candidates, total = ns.RouteCandidates(zone, mode, tier)
+	local startX, startY, here = ns.RouteStart(mapID)
+	local same = before and before.mapID == mapID and before.mode == mode and before.tier == tier
+	local candidates, total = ns.RouteCandidates(zone, mode, tier, startX, startY, same and before.stops)
 	if #candidates == 0 then
 		return nil
 	end
 	local open = {}
 	for _, spot in ipairs(candidates) do
-		if not ns.SpotReached(spot) then
+		if not here or not ReachedAt(spot, startX, startY) then
 			open[#open + 1] = spot
 		end
 	end
 	local allReached = #open == 0
-	local startX, startY = ns.RouteStart(mapID)
 	local stops
-	if not allReached and before and before.mapID == mapID and before.mode == mode and before.tier == tier then
+	if not allReached and same then
 		stops = KeepOrder(before.stops, open, ns.db.routeStops)
 	end
 	if not stops then
@@ -382,8 +424,12 @@ local function RouteReached()
 	if not (route and route.mapID == ns.playerMapID) then
 		return false
 	end
+	local x, y, here = ns.RouteStart(route.mapID)
+	if not here then
+		return false
+	end
 	for _, stop in ipairs(route.stops) do
-		if ns.SpotReached(stop) then
+		if ReachedAt(stop, x, y) then
 			return true
 		end
 	end

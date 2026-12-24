@@ -14,7 +14,7 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s: more places of the beasts on the map, and what a skin gives for every creature.",
+	updated = "Updated to %s. Use /skinf next to mark the next route stop, even with the map closed.",
 	switchedOff = "The icons are switched off. Right-click the skinning button on the map, or type |cff6ed1ff/skinf|r show, and they are back.",
 
 	skill = "Skinning",
@@ -207,7 +207,7 @@ ns.Locales.enUS = {
 		H("where skill | trainer", "where to raise your skill, or where to learn its next rank"),
 		H("where rugged | devilsaur | boar | Durotar", "where a leather comes from, a beast lives, or a zone's areas are"),
 		H("minimap", "minimap icons on or off"),
-		H("waypoint", "a waypoint to the nearest area in your zone"),
+		H("waypoint | next", "mark the nearest spot or the next route stop"),
 		H("discover", "put the beast you are targeting on the map"),
 		H("status | errors", "what loaded, and what went wrong"),
 		H("refresh", "read everything in again"),

@@ -14,7 +14,7 @@ ns.Locales.itIT = {
 	zonesUnresolved = "Queste zone non esistono su questo client, quindi le loro aree non sono mostrate: %s",
 	noLibrary = "La libreria delle mappe (HereBeDragons-Pins) non è stata caricata. Le icone restano spente finché non reinstalli l'addon.",
 	-- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-	updated = "Aggiornato alla %s: altri luoghi delle bestie sulla mappa, e cosa dà la Scuoiatura di ogni creatura.",
+	updated = "Aggiornato alla versione %s. Usa /skinf next per segnare la prossima tappa anche con la mappa chiusa.",
 	switchedOff = "Le icone sono spente. Clic destro sul pulsante di Scuoiatura della mappa, oppure digita |cff6ed1ff/skinf|r show, e tornano.",
 
 	-- I gradi della Scuoiatura non sono ripetuti qui: il gioco stesso li nomina per primo.
@@ -201,7 +201,7 @@ ns.Locales.itIT = {
 		H("where skill | trainer", "dove aumentare la tua abilità o imparare il grado dopo"),
 		H("where rugged | devilsaur | boar | Durotar", "da dove viene un cuoio, dove vive una bestia o le aree di una zona"),
 		H("minimap", "attiva o disattiva le icone della minimappa"),
-		H("waypoint", "un segnalino sull'area più vicina della tua zona"),
+		H("waypoint | next", "segna il punto più vicino o la prossima tappa"),
 		H("discover", "metti sulla mappa la bestia che hai selezionato"),
 		H("status | errors", "cosa è stato caricato e cosa è andato storto"),
 		H("refresh", "rileggi tutto"),

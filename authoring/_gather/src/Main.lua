@@ -39,10 +39,9 @@ function ns.ApplySettings()
 end
 
 local function OnSkillChanged()
-	local before = ns.skill
-	ns.EvaluateSpots()
-	if ns.skill ~= before then
-		ns.SendMessage("SpotsChanged")
+	-- Both events can report one gain. Rebuild only for a change in this profession.
+	if ns.db and ns.GetSkill() ~= ns.skill then
+		ns.ApplySettings()
 	end
 end
 
@@ -100,9 +99,8 @@ ns.On("PLAYER_ENTERING_WORLD", CheckPlayerZone)
 
 -- The map's own "changed" hook is the prompt signal; this catches any change it might miss.
 ns.Script(ns.frame, "OnUpdate", function()
-	if WorldMapFrame and WorldMapFrame:IsVisible() then
-		CheckViewedMap()
-	end
+	-- Record the close too, so reopening the same zone starts its route watcher again.
+	CheckViewedMap()
 end)
 
 local HBD = LibStub and LibStub("HereBeDragons-2.0", true)

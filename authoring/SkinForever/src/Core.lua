@@ -261,7 +261,7 @@ end
 -- ---------------------------------------------------------------------------------------------
 local function FillDefaults(target, defaults)
 	for key, value in pairs(defaults) do
-		if target[key] == nil then
+		if target[key] == nil or (type(value) == "boolean" and type(target[key]) ~= "boolean") then
 			if type(value) == "table" then
 				target[key] = {}
 				FillDefaults(target[key], value)

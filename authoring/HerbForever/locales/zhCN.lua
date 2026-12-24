@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s 已就绪：共有 %d 个草药采集点，分布于 %d 个区域。输入 /herbf 查看选项。"
 L.firstRun = "第一次使用：打开地图，点击其左侧边缘的草药按钮即可打开设置；单独输入 |cff6ed1ff/herbf|r 也可以。/herbf where 宁神花 可告诉你草药在哪里。"
 -- 对上次使用旧版本的玩家说一次。每个版本都会重写。
-L.updated = "已更新至 %s：路线线条重新画在图标所在处：此前线段两端的参数有误。"
+L.updated = "已更新至 %s。即使地图已关闭，也可以使用 /herbf next 标记路线上的下一站。"
 L.zonesUnresolved = "这些区域在此客户端上不存在，因此其采集点不会显示：%s"
 
 L.noSkill = "尚未学习草药学"
@@ -98,7 +98,7 @@ L.help = {
 	H("where skill | trainer", "提升技能或学习下一等级的地点"),
 	H("where 宁神花 | Durotar", "草药或物品在哪里，或一个区域的采集点"),
 	H("minimap", "开启或关闭小地图图标"),
-	H("waypoint", "在所在区域最近的采集点设置路径点"),
+	H("waypoint | next", "标记最近的地点或路线上的下一站"),
 	H("save", "把鼠标下的草药标到地图上"),
 	H("status | errors", "加载了什么，哪里出了问题"),
 	H("refresh", "重新读取全部数据"),

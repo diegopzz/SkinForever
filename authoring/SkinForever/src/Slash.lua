@@ -233,20 +233,16 @@ function ns.WhereIs(query)
 	Show(found[1])
 end
 
--- The area shown in `zone` whose marker is nearest to (x, y). With `afar`, an area the
--- character stands on already is passed over: to a marker there there is no way to go.
-local function NearestArea(zone, x, y, afar)
-	local nearest, best = nil, math.huge
-	for _, spot in ipairs(zone.spots) do
-		if spot.shown and not (afar and ns.AtSpot(spot)) then
-			local dx, dy = spot.x - x, spot.y - y
-			local distance = dx * dx + dy * dy
-			if distance < best then
-				nearest, best = spot, distance
-			end
-		end
+-- Follow the displayed order when possible. Recheck arrival even between timer
+-- ticks. With routes off, plan a one-time skill route without changing settings.
+local function NextStop()
+	local mode = ns.db.routeMode
+	local plan = ns.BuildRoute(ns.playerMapID, ns.route, mode == "off" and "skill" or mode)
+	if plan and not plan.allReached and plan.stops[1] then
+		ns.SetWaypoint(plan.stops[1])
+	else
+		ns.Print(L.routeNone)
 	end
-	return nearest
 end
 
 -- Points the client's waypoint, and with it the arrow, at the closest area shown in the player's
@@ -257,10 +253,12 @@ function ns.WaypointToNearest()
 	local position = mapID and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(mapID, "player")
 	local x, y = ns.SplitPosition(position)
 	if not (zone and x and y) then
+		ns.Print(L.noSpot)
 		return false
 	end
-	local nearest = NearestArea(zone, x, y, true) or NearestArea(zone, x, y, false)
+	local nearest = ns.NearestShown(zone, x, y)
 	if not nearest then
+		ns.Print(L.noSpot)
 		return false
 	end
 	return ns.SetWaypoint(nearest)
@@ -400,10 +398,10 @@ SlashCmdList.SKINFOREVER = ns.Guard("command", function(message)
 		ns.SetRouteMode(ROUTES[argument] or ns.Step(ROUTE_CYCLE, ns.db.routeMode))
 	elseif command == "leather" or command == "cuero" then
 		ns.SetLeather(LEATHERS[argument] or ns.Step(LEATHER_CYCLE, ns.db.routeLeather))
+	elseif command == "next" or command == "siguiente" then
+		NextStop()
 	elseif command == "waypoint" or command == "marcador" then
-		if not ns.WaypointToNearest() then
-			ns.Print(L.noSpot)
-		end
+		ns.WaypointToNearest()
 	elseif command == "discover" or command == "descubrir" then
 		ns.DiscoverFromTarget()
 	elseif command == "find" or command == "buscar" or command == "where" or command == "donde" then

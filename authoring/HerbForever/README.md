@@ -149,6 +149,7 @@ command. English and Spanish words both work, on a client in any language.
 | `/herbf map` · `/herbf mapa` | switch the world map icons on or off |
 | `/herbf minimap` · `/herbf minimapa` | toggle minimap icons |
 | `/herbf waypoint` · `/herbf marcador` | waypoint to the nearest patch in your zone that you are not standing in |
+| `/herbf next` · `/herbf siguiente` | mark the next stop in your current zone, even with the map closed. With routes off, plan one skill stop without changing settings |
 | `/herbf save` · `/herbf guardar` | put the herb under the mouse on the map |
 | `/herbf where swiftthistle` · `/herbf donde swiftthistle` | where gathering gives an item |
 | `/herbf where dreamfoil` · `/herbf donde hojasueño` | where a herb grows |
@@ -250,10 +251,10 @@ anything that goes wrong is worth a report with `/herbf status` and what the gam
 
 1. In the list of add-ons, Herb Forever has its own icon, a leaf in a ring of four colours, and
    its notes in the client's language. After logging in, the chat says
-   `Herb Forever: 1.0.7 ready: 9252 herb patches in 42 zones. Type /herbf for options.`, and
+   `Herb Forever: 1.1.0 ready: 9252 herb patches in 42 zones. Type /herbf for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.0.7 brings. `/herbf status` begins `Version 1.0.7, client locale
-   enUS` (on a Spanish client, `Versión 1.0.7, idioma del cliente esES`), says
+   one line more says what 1.1.0 brings. `/herbf status` begins `Version 1.1.0, client locale
+   enUS` (on a Spanish client, `Versión 1.1.0, idioma del cliente esES`), says
    `Zones: 42 loaded with 9252 patches, 0 not found on this client`, lists the switches, four
    libraries, each with a version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click

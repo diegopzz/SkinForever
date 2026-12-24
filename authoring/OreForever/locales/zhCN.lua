@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s 已就绪：共有 %d 个矿脉采集点，分布于 %d 个区域。输入 /oref 查看选项。"
 L.firstRun = "第一次使用：打开地图，点击其左侧边缘的矿石按钮即可打开设置；单独输入 |cff6ed1ff/oref|r 也可以。/oref where 锡矿 可告诉你矿脉在哪里。"
 -- 对上次使用旧版本的玩家说一次。每个版本都会重写。
-L.updated = "已更新至 %s：路线线条重新画在图标所在处：此前线段两端的参数有误。"
+L.updated = "已更新至 %s。即使地图已关闭，也可以使用 /oref next 标记路线上的下一站。"
 L.zonesUnresolved = "这些区域在此客户端上不存在，因此其采集点不会显示：%s"
 
 L.noSkill = "尚未学习采矿"
@@ -98,7 +98,7 @@ L.help = {
 	H("where skill | trainer", "提升技能或学习下一等级的地点"),
 	H("where 锡矿 | Durotar", "矿脉或物品在哪里，或一个区域的采集点"),
 	H("minimap", "开启或关闭小地图图标"),
-	H("waypoint", "在所在区域最近的采集点设置路径点"),
+	H("waypoint | next", "标记最近的地点或路线上的下一站"),
 	H("save", "把鼠标下的矿脉标到地图上"),
 	H("status | errors", "加载了什么，哪里出了问题"),
 	H("refresh", "重新读取全部数据"),

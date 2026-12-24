@@ -14,7 +14,7 @@ ns.Locales.koKR = {
 	zonesUnresolved = "이 지역들은 이 클라이언트에 없어서 해당 장소가 표시되지 않습니다: %s",
 	noLibrary = "지도 라이브러리(HereBeDragons-Pins)가 로드되지 않았습니다. 애드온을 다시 설치할 때까지 아이콘이 나오지 않습니다.",
 	-- 지난번에 이전 버전으로 플레이한 사람에게 한 번 말합니다. 버전마다 새로 씁니다.
-	updated = "%s(으)로 업데이트됨: 지도에 짐승의 장소가 더 많아지고, 모든 짐승의 무두질 결과를 알려 줍니다.",
+	updated = "%s 버전으로 업데이트되었습니다. 지도를 닫은 상태에서도 /skinf next 명령어로 경로의 다음 지점을 표시할 수 있습니다.",
 	switchedOff = "아이콘이 꺼져 있습니다. 지도의 무두질 버튼을 오른쪽 클릭하거나 |cff6ed1ff/skinf|r show를 입력하면 다시 켜집니다.",
 
 	skill = "무두질",
@@ -206,7 +206,7 @@ ns.Locales.koKR = {
 		H("where skill | trainer", "숙련도를 올리거나 다음 단계를 배울 곳"),
 		H("where rugged | devilsaur | boar | Durotar", "가죽 출처, 야수 서식지 또는 지역의 장소"),
 		H("minimap", "미니맵 아이콘 켜기 또는 끄기"),
-		H("waypoint", "현재 지역의 가장 가까운 장소에 표식"),
+		H("waypoint | next", "가장 가까운 지점 또는 경로의 다음 지점 표시"),
 		H("discover", "선택한 야수를 지도에 표시"),
 		H("status | errors", "로드된 것과 잘못된 것"),
 		H("refresh", "모두 다시 읽기"),
