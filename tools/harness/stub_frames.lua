@@ -35,16 +35,44 @@ end
 function Region:GetHeight()
 	return self.height ~= 0 and self.height or self.allPoints and self.allPoints:GetHeight() or 0
 end
-function Region:SetPoint(point, relativeTo, relativePoint, x, y)
-	if type(relativeTo) == "number" then
-		relativeTo, relativePoint, x, y = nil, point, relativeTo, relativePoint
-	elseif type(relativePoint) == "number" then
-		-- A point on another region with no corner of its own named takes the same corner there.
-		relativePoint, x, y = point, relativePoint, x
+-- Where a point of a region is anchored, from what it was told, as the client takes it: a point
+-- on its own, the same point of the frame's parent with no offset; a point and two offsets; a
+-- point, the region it is anchored to and two offsets, from that region's point of the same
+-- name; or a point, the region, a point of that region, and the two offsets. Anything else the
+-- client refuses.
+local function anchor(point, relativeTo, relativePoint, x, y)
+	if type(point) ~= "string" then
+		error("SetPoint: the first argument is a point, such as TOPLEFT", 3)
 	end
+	if relativeTo == nil then
+		return { point, nil, point, 0, 0 }
+	end
+	if type(relativeTo) == "number" and type(relativePoint) == "number" then
+		return { point, nil, point, relativeTo, relativePoint }
+	end
+	if type(relativeTo) ~= "table" then
+		error("SetPoint: a point and two offsets; or a point, a region and two offsets; or a point, a region, its point and two offsets", 3)
+	end
+	if type(relativePoint) == "number" then
+		x, y, relativePoint = relativePoint, x, point
+	elseif type(relativePoint) ~= "string" then
+		error("SetPoint: after the region comes its point, or two offsets", 3)
+	end
+	if x == nil and y == nil then
+		x, y = 0, 0
+	end
+	if type(x) ~= "number" or type(y) ~= "number" then
+		error("SetPoint: the offsets are numbers", 3)
+	end
+	return { point, relativeTo, relativePoint, x, y }
+end
+
+function Region:SetPoint(point, relativeTo, relativePoint, x, y)
 	-- Anchored to no region, a point belongs to the frame's parent, and that is what
 	-- GetPoint reports, as in the client.
-	self.points[#self.points + 1] = { point, relativeTo or self.parent, relativePoint, x, y }
+	local at = anchor(point, relativeTo, relativePoint, x, y)
+	at[2] = at[2] or self.parent
+	self.points[#self.points + 1] = at
 end
 function Region:ClearAllPoints() self.points = {} end
 function Region:GetPoint(index)
@@ -231,9 +259,27 @@ function Region:SetColorTexture(r, g, b, a) self.texture = "color"; self.vertexC
 function Region:SetDrawLayer(layer) self.drawLayer = layer end
 function Region:SetSnapToPixelGrid() end
 function Region:SetTexelSnappingBias() end
-function Region:SetStartPoint(point, x, y) self.startPoint = { point, x, y } end
-function Region:SetEndPoint(point, x, y) self.endPoint = { point, x, y } end
+-- The two ends of a line, as the client takes them (SimpleLine in its API documentation): the
+-- point of the frame the end is tied to and two offsets; or with no frame, two offsets from the
+-- line's own frame. A line has no point of its own, as a region has with SetPoint: a fifth
+-- argument here is an error in the game, and so it is in the stand-in.
+local function lineEnd(self, point, relativeTo, offsetX, offsetY)
+	if type(point) ~= "string" then
+		error("the end of a line: the first argument is a point, such as CENTER", 3)
+	end
+	if type(relativeTo) == "number" and type(offsetX) == "number" then
+		return { point, self.parent, relativeTo, offsetX }
+	end
+	if type(relativeTo) == "table" and type(offsetX) == "number" and type(offsetY) == "number" then
+		return { point, relativeTo, offsetX, offsetY }
+	end
+	error("the end of a line: a point and two offsets; or a point, a frame and two offsets", 3)
+end
+function Region:SetStartPoint(...) self.startPoint = lineEnd(self, ...) end
+function Region:SetEndPoint(...) self.endPoint = lineEnd(self, ...) end
 function Region:SetThickness(thickness) self.thickness = thickness end
+-- A frame that cuts off what is under it past its own edges.
+function Region:SetClipsChildren(clips) self.clipsChildren = clips end
 
 function Region:CreateTexture(name)
 	local texture = new("Texture", name, self)

@@ -1,9 +1,14 @@
-# Uploads a new build to CurseForge whenever the "## Version:" line of the .toc changes on main.
+# Checks each add-on, packages it, and uploads a new build to CurseForge whenever the "## Version:"
+# line of its .toc changes on main.
 # Pushes that do not change the version are checked but not uploaded.
 # A pull request is checked and packaged too, but never uploaded: its archive is kept with the run.
 # A pull request, and a push about to upload, ask CurseForge whether the token works and the game version is there.
-# "Run workflow" on the Actions tab uploads the current version on demand.
+# "Run workflow" on the Actions tab uploads the current version of each add-on on demand, as the
+# type chosen there.
 # Needs the repository secret CF_API_TOKEN (a CurseForge API token).
+# The project of each add-on on CurseForge is in tools/curseforge.json, with the type each upload
+# of it is made as (release, beta or alpha): an add-on it names no project for is checked and
+# packaged, and not uploaded; its token is asked about all the same.
 name: CurseForge
 
 on:
@@ -11,8 +16,20 @@ on:
     branches: [main]
     paths:
       - 'authoring/SkinForever/**'
+      - 'authoring/HerbForever/**'
+      - 'authoring/OreForever/**'
+      - 'authoring/_gather/**'
+      - 'tools/**'
+      - '.github/workflows/curseforge.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'authoring/SkinForever/**'
+      - 'authoring/HerbForever/**'
+      - 'authoring/OreForever/**'
+      - 'authoring/_gather/**'
+      - 'tools/**'
+      - '.github/workflows/curseforge.yml'
   workflow_dispatch:
     inputs:
       release_type:
@@ -28,13 +45,15 @@ concurrency:
   group: curseforge
   cancel-in-progress: false
 
-env:
-  ADDON: authoring/SkinForever
-  CF_PROJECT_ID: '1874220'
-
 jobs:
   release:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        addon: [SkinForever, HerbForever, OreForever]
+    env:
+      ADDON: authoring/${{ matrix.addon }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,30 +65,52 @@ jobs:
 
       - name: Read the version
         id: version
+        env:
+          NAME: ${{ matrix.addon }}
         run: |
-          version=$(sed -n 's/^## Version:[[:space:]]*//p' "$ADDON/SkinForever.toc" | tr -d '\r' | head -n1)
+          toc="$ADDON/$NAME.toc"
+          version=$(sed -n 's/^## Version:[[:space:]]*//p' "$toc" | tr -d '\r' | head -n1)
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          # Skin Forever's tags have been "v" and the version from the first; each later add-on's carry its name too.
+          if [ "$NAME" = SkinForever ]; then tag="v$version"; else tag="$NAME-$version"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           before=""
           if [ "${{ github.event_name }}" = "push" ] && git cat-file -e "${{ github.event.before }}" 2>/dev/null; then
-            before=$(git show "${{ github.event.before }}:$ADDON/SkinForever.toc" 2>/dev/null | sed -n 's/^## Version:[[:space:]]*//p' | tr -d '\r' | head -n1)
+            before=$(git show "${{ github.event.before }}:$toc" 2>/dev/null | sed -n 's/^## Version:[[:space:]]*//p' | tr -d '\r' | head -n1)
           fi
           upload=false
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             upload=true
-          elif [ "${{ github.event_name }}" = "push" ] && [ "$version" != "$before" ] && ! git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+          elif [ "${{ github.event_name }}" = "push" ] && [ "$version" != "$before" ] && ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
             upload=true
           fi
           echo "upload=$upload" >> "$GITHUB_OUTPUT"
           echo "Version $version (before: ${before:-none}); upload: $upload"
+
+      - name: Read the add-on's project on CurseForge
+        id: project
+        run: |
+          # The type comes first and the project last: an add-on without one then has an empty word for it.
+          set -- $(python -I -c "import json, sys; entry = json.load(open('tools/curseforge.json')).get(sys.argv[1]) or {}; print(entry.get('releaseType') or 'release', entry.get('project', ''))" "${{ matrix.addon }}")
+          release_type=$1
+          project=$2
+          echo "project=$project" >> "$GITHUB_OUTPUT"
+          echo "release_type=$release_type" >> "$GITHUB_OUTPUT"
+          if [ -z "$project" ]; then
+            echo "::notice::${{ matrix.addon }} has no project on CurseForge (tools/curseforge.json names none for it): it is checked and packaged, and not uploaded."
+          fi
 
       - name: Check
         run: |
           python -m pip install --target tools/_vendor lupa==2.8
           python -I tools/lint_lua.py "$ADDON"
           python -I tools/run_tests.py "$ADDON"
+          python -I tools/check_strings.py "$ADDON"
+          python -I tools/check_apis.py "$ADDON"
+          python -I tools/sync_engine.py --check
 
       - name: Package
-        run: python -I tools/package.py "$ADDON" "dist/SkinForever-${{ steps.version.outputs.version }}.zip"
+        run: python -I tools/package.py "$ADDON" "dist/${{ matrix.addon }}-${{ steps.version.outputs.version }}.zip"
 
       - name: Say where an upload would go
         if: github.event_name == 'pull_request' || steps.version.outputs.upload == 'true'
@@ -79,11 +120,14 @@ jobs:
           if [ -z "$CF_API_TOKEN" ]; then
             echo "::notice::No secret named CF_API_TOKEN in this run, so CurseForge was not asked."
           else
-            python -I tools/check_curseforge.py "$ADDON"
+            if [ -z "${{ steps.project.outputs.project }}" ]; then
+              echo "::notice::No project on CurseForge yet: the token and the game version are asked about, and nothing more."
+            fi
+            CF_PROJECT_ID="${{ steps.project.outputs.project }}" CF_RELEASE_TYPE="${{ inputs.release_type || steps.project.outputs.release_type }}" python -I tools/check_curseforge.py "$ADDON"
           fi
 
       - name: Check that the token is there
-        if: steps.version.outputs.upload == 'true'
+        if: steps.version.outputs.upload == 'true' && steps.project.outputs.project != ''
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
@@ -93,16 +137,17 @@ jobs:
           fi
 
       - name: Upload to CurseForge
-        if: steps.version.outputs.upload == 'true'
+        if: steps.version.outputs.upload == 'true' && steps.project.outputs.project != ''
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CF_RELEASE_TYPE: ${{ inputs.release_type || 'release' }}
-        run: python -I tools/upload_curseforge.py "$ADDON" "dist/SkinForever-${{ steps.version.outputs.version }}.zip"
+          CF_PROJECT_ID: ${{ steps.project.outputs.project }}
+          CF_RELEASE_TYPE: ${{ inputs.release_type || steps.project.outputs.release_type }}
+        run: python -I tools/upload_curseforge.py "$ADDON" "dist/${{ matrix.addon }}-${{ steps.version.outputs.version }}.zip"
 
       - name: Tag the version
-        if: steps.version.outputs.upload == 'true'
+        if: steps.version.outputs.upload == 'true' && steps.project.outputs.project != ''
         run: |
-          tag="v${{ steps.version.outputs.version }}"
+          tag="${{ steps.version.outputs.tag }}"
           if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
             git tag "$tag"
             git push origin "$tag"
@@ -110,5 +155,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SkinForever-${{ steps.version.outputs.version }}
+          name: ${{ matrix.addon }}-${{ steps.version.outputs.version }}
           path: dist/

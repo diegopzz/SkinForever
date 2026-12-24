@@ -2,7 +2,7 @@
 
 The archive holds one folder, named after the add-on, with the .toc directly inside it: the layout
 the add-on sites unpack into Interface/AddOns. Every file of the add-on has to be listed in the
-.toc or be one of the documents, licences and images that go with it.
+.toc, be one of its documents, lie under its assets/, or be the licence of a library it ships.
 
 Usage: python -I package.py <addon-folder> <output-zip>
 """
@@ -11,13 +11,17 @@ import os
 import sys
 import zipfile
 
-COMPANIONS = (
-    'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
-    'Libs/CallbackHandler-1.0/LICENSE.txt',
-    'assets/icon.tga', 'assets/skinning-marker.tga', 'assets/tier-ring.tga', 'assets/tier-dot.tga',
-)
+DOCUMENTS = ('README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md')
 # Fixed, so that the same files give byte for byte the same archive.
 STAMP = (2026, 12, 12, 12, 0, 0)
+
+
+def companions(paths):
+    """Of the add-on's files, those that go with it without being loaded by its .toc: whatever lies
+    under assets/, and the licence of every library under Libs/."""
+    return [path for path in paths
+            if path.startswith('assets/')
+            or (path.startswith('Libs/') and os.path.basename(path).upper().startswith(('LICENSE', 'LICENCE', 'COPYING')))]
 
 
 def read_toc(folder):
@@ -50,14 +54,14 @@ def main(folder, output):
     on_disk.sort()
 
     problems = []
-    allowed = set(listed) | set(COMPANIONS) | {toc}
+    allowed = set(listed) | set(DOCUMENTS) | set(companions(on_disk)) | {toc}
     for entry in listed:
         if entry not in on_disk:
             problems.append('listed in the .toc but not on disk: ' + entry)
     for path in on_disk:
         if path not in allowed:
             problems.append('on disk but neither loaded by the .toc nor a companion file: ' + path)
-    for path in (toc,) + COMPANIONS:
+    for path in (toc,) + DOCUMENTS:
         if path not in on_disk:
             problems.append('missing: ' + path)
     if problems:

@@ -40,6 +40,13 @@ end
 -- also in a space of its own.
 zone(1459, Enum.UIMapType.Orphan, 1424, 31000, 11000, 2000, 1500, 30)
 zone(2521, Enum.UIMapType.Zone, 947, 39000, 14000, 2000, 1500, 2991)
+-- Riverglades lies in Kalimdor and Shen'dralas in the Eastern Kingdoms, each in the space of its
+-- continent. The map library collects its tables before the add-on loads, so every map the data
+-- uses is defined here and not only when a scenario logs in.
+zone(2548, Enum.UIMapType.Zone, 1415, 104000, 15000, 4000, 3000, 0)
+zone(2652, Enum.UIMapType.Zone, 1414, 38000, 14500, 2000, 1500, 1)
+-- Mount Hyjal lies in Kalimdor too, in the strip along its north edge that the zones above leave.
+zone(2482, Enum.UIMapType.Zone, 1415, 120000, 3000, 4000, 3000, 0)
 -- And one the data knows nothing about; a scenario uses it as a map a later client renumbers to.
 zone(2600, Enum.UIMapType.Zone, 1414, 37000, 14000, 2000, 1500, 1)
 zone(1414, Enum.UIMapType.Continent, 947, 40000, 15000, 40000, 15000, 1)
@@ -134,7 +141,19 @@ function C_Map.GetPlayerMapPosition(mapID)
 	end
 	return nil
 end
+-- The client's one waypoint marker, and whether its arrow follows it (W.tracking). As on the
+-- Forever client, a marker is not followed until the game is asked to follow it.
 function C_Map.SetUserWaypoint(point) W.waypoint = point end
+function C_Map.GetUserWaypoint()
+	if not W.waypoint then
+		return nil
+	end
+	return { uiMapID = W.waypoint.mapID, position = vector(W.waypoint.x, W.waypoint.y) }
+end
+function C_Map.ClearUserWaypoint() W.waypoint = nil end
+C_SuperTrack = {}
+function C_SuperTrack.SetSuperTrackedUserWaypoint(on) W.tracking = on end
+function UnitOnTaxi() return W.player.taxi == true end
 -- The map opened for an add-on, as this client can: shown on that zone.
 function C_Map.OpenWorldMap(mapID)
 	WOW_STUB.openedMap = mapID
@@ -147,8 +166,39 @@ function UnitPosition()
 	local z = W.zones[W.player.mapID]
 	return z.top - z.height * W.player.y, z.left - z.width * W.player.x, 0, z.instance
 end
-function UnitGUID(unit) local u = W.units[unit]; return u and u.guid end
-function UnitName(unit) local u = W.units[unit]; return u and u.name end
+-- On a map where the client restricts add-ons, a dungeon or a battleground (W.restricted), it
+-- keeps the identity of a unit outside the character's group (W.group) secret: what it hands
+-- back cannot be read, and an add-on that tries is stopped with an error, as 2.5.1 was. The
+-- client can say beforehand whether it will (C_Secrets), and of a value in hand (issecretvalue).
+local function hidden()
+	error("attempt to use a value the client keeps secret, while execution tainted by an add-on", 3)
+end
+local SECRET = setmetatable({}, {
+	__index = hidden, __newindex = hidden, __call = hidden, __len = hidden, __concat = hidden, __tostring = hidden,
+	__add = hidden, __sub = hidden, __mul = hidden, __div = hidden, __mod = hidden, __pow = hidden, __unm = hidden,
+	__eq = hidden, __lt = hidden, __le = hidden,
+})
+W.restricted = false
+W.group = { player = true, pet = true }
+local function secret(unit)
+	return W.restricted == true and not W.group[unit]
+end
+function issecretvalue(value) return value == SECRET end
+C_Secrets = { ShouldUnitIdentityBeSecret = secret }
+function UnitGUID(unit)
+	local u = W.units[unit]
+	if not u then
+		return nil
+	end
+	return secret(unit) and SECRET or u.guid
+end
+function UnitName(unit)
+	local u = W.units[unit]
+	if not u then
+		return nil
+	end
+	return secret(unit) and SECRET or u.name
+end
 function UnitLevel(unit)
 	if unit == "player" then
 		return W.player.level or 60
@@ -164,17 +214,21 @@ WOW_STUB.skillNames = {
 	enUS = "Skinning", deDE = "Kürschnerei", esES = "Desollar", esMX = "Desuello", frFR = "Dépeçage",
 	itIT = "Scuoiatura", koKR = "무두질", ptBR = "Esfolamento", ruRU = "Снятие шкур", zhCN = "剥皮", zhTW = "剝皮",
 }
+-- The gathering add-ons ask for their own skill line instead, by the add-on's name.
+local GATHER = ({ HerbForever = 182, OreForever = 186 })[ADDON]
+local LINE = GATHER or 393
 C_SkillInfo = {}
 function C_SkillInfo.GetSkillLineInfoByID(id)
-	if id == 393 and W.player.skill then
-		local name = WOW_STUB.skillNames[WOW_STUB.locale or "enUS"] or "Skinning"
+	if id == LINE and W.player.skill then
+		local names = GATHER and WOW_STUB.gatherSkills[GATHER] or WOW_STUB.skillNames
+		local name = names[WOW_STUB.locale or "enUS"] or names.enUS or "Skinning"
 		return { name = name, rank = W.player.skill, modifier = W.player.bonus, isHeader = false }
 	end
 	return nil
 end
 function C_SkillInfo.GetNumSkillLines() return W.player.skill and 1 or 0 end
 function C_SkillInfo.GetSkillLineInfo(index)
-	local line = C_SkillInfo.GetSkillLineInfoByID(393)
+	local line = C_SkillInfo.GetSkillLineInfoByID(LINE)
 	return index == 1 and line or nil
 end
 -- The names of spells as the client has them in its language, read from the client's own tables
@@ -232,18 +286,48 @@ WOW_STUB.spellNames = {
 		[10769] = "專家級剝皮",
 	},
 }
+-- Herbalism and Mining as the skill list names them, and the spells of their ranks: read
+-- as the skinning ones above, from the client's tables of the same build.
+WOW_STUB.gatherSkills = {
+	[182] = { enUS = "Herbalism", deDE = "Kräuterkunde", esES = "Botánica", esMX = "Herboristería", frFR = "Herboristerie", itIT = "Erbalismo", koKR = "약초 채집", ptBR = "Herborismo", ruRU = "Травничество", zhCN = "草药学", zhTW = "草藥學" },
+	[186] = { enUS = "Mining", deDE = "Bergbau", esES = "Minería", esMX = "Minería", frFR = "Minage", itIT = "Estrazione", koKR = "채광", ptBR = "Mineração", ruRU = "Горное дело", zhCN = "采矿", zhTW = "採礦" },
+}
+WOW_STUB.gatherSpells = {
+	enUS = { [2366] = "Herbalism", [2368] = "Herbalism", [3570] = "Herbalism", [11993] = "Herbalism", [2575] = "Mining", [2576] = "Mining", [3564] = "Mining", [10249] = "Artisan Mining" },
+	deDE = { [2366] = "Kräuterkunde", [2368] = "Kräuterkunde", [3570] = "Kräuterkunde", [11993] = "Kräuterkunde", [2575] = "Bergbau", [2576] = "Bergbau", [3564] = "Bergbau", [10249] = "Fachmännischer Bergbau" },
+	esES = { [2366] = "Herboristería", [2368] = "Herboristería", [3570] = "Herboristería", [11993] = "Herboristería", [2575] = "Minería", [2576] = "Minería", [3564] = "Minería", [10249] = "Minería de artesano" },
+	esMX = { [2366] = "Herboristería", [2368] = "Herboristería", [3570] = "Herboristería", [11993] = "Herboristería", [2575] = "Minería", [2576] = "Minería", [3564] = "Minería", [10249] = "Artesano de minería" },
+	frFR = { [2366] = "Herboristerie", [2368] = "Herboristerie", [3570] = "Herboristerie", [11993] = "Herboristerie", [2575] = "Minage", [2576] = "Minage", [3564] = "Minage", [10249] = "Minage d’artisan" },
+	itIT = { [2366] = "Raccolta Erbe", [2368] = "Raccolta Erbe", [3570] = "Raccolta Erbe", [11993] = "Raccolta Erbe", [2575] = "Estrazione", [2576] = "Estrazione", [3564] = "Estrazione", [10249] = "Minatore Artigiano" },
+	koKR = { [2366] = "약초채집", [2368] = "약초채집", [3570] = "약초채집", [11993] = "약초채집", [2575] = "채광", [2576] = "채광", [3564] = "채광", [10249] = "전문 채광" },
+	ptBR = { [2366] = "Herborismo", [2368] = "Herborismo", [3570] = "Herborismo", [11993] = "Herborismo", [2575] = "Mineração", [2576] = "Mineração", [3564] = "Mineração", [10249] = "Mineração Artífice" },
+	ruRU = { [2366] = "Травничество", [2368] = "Травничество", [3570] = "Травничество", [11993] = "Травничество", [2575] = "Горное дело", [2576] = "Горное дело", [3564] = "Горное дело", [10249] = "Горное дело (искусник)" },
+	zhCN = { [2366] = "草药学", [2368] = "草药学", [3570] = "草药学", [11993] = "草药学", [2575] = "采矿", [2576] = "采矿", [3564] = "采矿", [10249] = "大师级采矿" },
+	zhTW = { [2366] = "草藥學", [2368] = "草藥學", [3570] = "草藥學", [11993] = "草藥學", [2575] = "採礦", [2576] = "採礦", [3564] = "採礦", [10249] = "專家級採礦" },
+}
+local GATHER_SPELLS = {
+	HerbForever = { [2366] = true, [2368] = true, [3570] = true, [11993] = true },
+	OreForever = { [2575] = true, [2576] = true, [3564] = true, [10249] = true },
+}
 local SKINNING_ICON = "Interface" .. string.char(92) .. "Icons" .. string.char(92) .. "INV_Skinning_Knife"
 C_Spell = {
 	GetSpellName = function(id)
-		local names = WOW_STUB.spellNames[WOW_STUB.locale or "enUS"] or WOW_STUB.spellNames.enUS
+		local locale = WOW_STUB.locale or "enUS"
+		local names = WOW_STUB.spellNames[locale] or WOW_STUB.spellNames.enUS
 		-- A test says the client knows no name for a spell by giving false for it.
 		if names[id] == false then
 			return nil
 		end
-		return names[id] or ("Spell " .. id)
+		local gathered = GATHER and WOW_STUB.gatherSpells[locale] and WOW_STUB.gatherSpells[locale][id]
+		return names[id] or gathered or ("Spell " .. id)
 	end,
 	-- Built, not written with escapes: a path is what it is, with single separators.
-	GetSpellTexture = function(id) return SKINNING[id] and SKINNING_ICON or nil end,
+	GetSpellTexture = function(id)
+		if SKINNING[id] or (GATHER and GATHER_SPELLS[ADDON] and GATHER_SPELLS[ADDON][id]) then
+			return SKINNING_ICON
+		end
+		return nil
+	end,
 }
 -- A creature's name as the client has it, in its language: nothing until a test gives it one,
 -- as a client would when asked.
@@ -256,14 +340,23 @@ C_CreatureInfo = {
 	end,
 }
 -- Items: the client knows an item's name once it has asked the server for it, which GetItemInfo
--- does. A test fills WOW_STUB.itemNames, as the server's answers would.
+-- does. A test fills WOW_STUB.itemNames, as the server's answers would. The icon it always has.
 WOW_STUB.itemNames, WOW_STUB.itemRequests = {}, {}
-C_Item = { GetItemNameByID = function(id) return WOW_STUB.itemNames[id] end }
+C_Item = {
+	GetItemNameByID = function(id) return WOW_STUB.itemNames[id] end,
+	GetItemIconByID = function(id) return "Interface\\Icons\\Stub" .. id end,
+}
 function GetItemInfo(id)
 	WOW_STUB.itemRequests[#WOW_STUB.itemRequests + 1] = id
 	return WOW_STUB.itemNames[id]
 end
-C_AddOns = { GetAddOnMetadata = function(addon, field) return addon == WOW_STUB.addon and field == "Version" and "2.9.1" or nil end }
+-- The version the add-on's .toc names, as the runner reads it; a first release where it names none.
+C_AddOns = { GetAddOnMetadata = function(addon, field)
+	if addon == WOW_STUB.addon and field == "Version" then
+		return WOW_STUB.version or "1.0.0"
+	end
+	return nil
+end }
 GetSpellInfo = C_Spell.GetSpellName
 
 local CVARS = { rotateMinimap = "0", minimapZoom = "0", minimapInsideZoom = "0" }

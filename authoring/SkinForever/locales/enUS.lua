@@ -14,7 +14,8 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s: the names of Skinning, of its ranks and of the leathers are now the game's own in every language, and every translation was read again.",
+	updated = "Updated to %s. Use /skinf next to mark the next route stop, even with the map closed.",
+	switchedOff = "The icons are switched off. Right-click the skinning button on the map, or type |cff6ed1ff/skinf|r show, and they are back.",
 
 	skill = "Skinning",
 	level = "Level",
@@ -48,6 +49,7 @@ ns.Locales.enUS = {
 	spotHint = "Left-click: details    Right-click: waypoint    Shift-right-click: share",
 	waypoint = "Waypoint",
 	waypointSet = "Waypoint set: %s (%d, %d)",
+	waypointArrived = "Waypoint removed: you have arrived.",
 	waypointUnavailable = "This client does not let add-ons set map waypoints.",
 
 	spot = "Skinning area",
@@ -67,16 +69,17 @@ ns.Locales.enUS = {
 	share = "Skinning area at %s: %s",
 	sharePlain = "Skinning area at %s",
 	rank = {
-		[8615] = "Apprentice Skinning",
-		[8619] = "Journeyman Skinning",
-		[8620] = "Expert Skinning",
-		[10769] = "Artisan Skinning",
+		[8613] = "Apprentice Skinning",
+		[8617] = "Journeyman Skinning",
+		[8618] = "Expert Skinning",
+		[10768] = "Artisan Skinning",
 	},
 
 	-- What the button on the map says of itself and of the zone.
 	button = {
 		click = "Click: the add-on's settings.",
 		rightClick = "Right-click: map icons on or off.",
+		off = "Switched off. Right-click: the icons on.",
 		controlClick = "Ctrl-click: a waypoint to the nearest area in your zone.",
 		yourSkill = "Your Skinning: %d",
 		zoneAreas = "%s: %d of %d areas within your skill",
@@ -116,7 +119,7 @@ ns.Locales.enUS = {
 	routeNone = "Nothing in this zone matches the current route.",
 
 	find = {
-		heading = "Where skins give %s: the share of skins that give it, and in how many areas",
+		heading = "Where skins give %s, the zones that give the most first: the share of skins that give it, and in how many areas",
 		line = "%d. %s   %d%%   levels %s   %s",
 		more = "... and %d more zones",
 		oneBeast = "Where %s lives: the zones with the most areas first",
@@ -143,9 +146,11 @@ ns.Locales.enUS = {
 		trainerNextLevel = "Your Skinning is %d. %s is learned; %s needs %d skill and level %d.",
 		trainerAll = "Your Skinning is %d, and every rank is learned: no trainer has more to teach.",
 		trainerList = "Skinning trainers, a line each. Click one to open the map where it stands.",
+		trainerListRank = "Skinning trainers that teach %s, a line each. Click one to open the map where they stand.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... and %d of the other side, not listed.",
 		trainerNoZone = 'No Skinning trainer stands in a zone called "%s".',
+		trainerNoRankZone = 'No Skinning trainer in "%s" teaches %s: /skinf where trainer lists those that do.',
 	},
 
 	chat = {
@@ -154,13 +159,15 @@ ns.Locales.enUS = {
 		filterSkinnable = "Showing only creatures you can skin.",
 		filterAll = "Showing every creature.",
 		mapShown = "Map icons on.",
-		mapHidden = "Map icons off.",
+		mapHidden = "Map icons off. Nothing is drawn on the map or on the minimap.",
 		minimapOn = "Minimap icons on.",
+		minimapUnseen = "The minimap's icons are on, but the icons are off, so nothing is on the minimap. /skinf map brings them back.",
 		minimapOff = "Minimap icons off.",
 		refreshed = "Refreshed.",
 		inCombat = "In combat the game keeps an add-on's windows closed, the map and the settings among them. Ask again after the fight.",
 		canTrain = "You can learn %s now. A trainer teaches it: /skinf where trainer says where.",
 		routeOff = "Route off.",
+		routeUnseen = "The route is on, but the icons are off, so nothing is drawn. /skinf map brings them back.",
 		routeSkill = "Skill-up route on: the hardest beasts you can skin in this zone. /skinf route off ends it.",
 		routeLeather = "Leather route on: %s. /skinf route off ends it.",
 
@@ -182,10 +189,13 @@ ns.Locales.enUS = {
 		noSkill = "Skinning: not learned",
 		zones = "Zones: %d loaded with %d areas, %d not found on this client",
 		spots = "This map: %d of %d areas shown",
+		switches = "Icons on the map: %s   Icons on the minimap: %s   Dots on continent and world maps: %s",
+		on = "on",
+		off = "off",
 		libraries = "Libraries: %s",
 		statusMissing = "not loaded",
 		discoveries = "Discoveries saved: %d",
-		errors = "Errors on record: %d. /skinf errors reads them.",
+		errors = "Errors on record: %d, %d of them from this version. /skinf errors reads them.",
 	},
 
 	help = {
@@ -197,7 +207,7 @@ ns.Locales.enUS = {
 		H("where skill | trainer", "where to raise your skill, or where to learn its next rank"),
 		H("where rugged | devilsaur | boar | Durotar", "where a leather comes from, a beast lives, or a zone's areas are"),
 		H("minimap", "minimap icons on or off"),
-		H("waypoint", "a waypoint to the nearest area in your zone"),
+		H("waypoint | next", "mark the nearest spot or the next route stop"),
 		H("discover", "put the beast you are targeting on the map"),
 		H("status | errors", "what loaded, and what went wrong"),
 		H("refresh", "read everything in again"),

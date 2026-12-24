@@ -39,10 +39,9 @@ function ns.ApplySettings()
 end
 
 local function OnSkillChanged()
-	local before = ns.skill
-	ns.EvaluateSpots()
-	if ns.skill ~= before then
-		ns.SendMessage("SpotsChanged")
+	-- Both events can report one gain. Rebuild only for a change in this profession.
+	if ns.db and ns.GetSkinningSkill() ~= ns.skill then
+		ns.ApplySettings()
 	end
 end
 
@@ -53,13 +52,15 @@ local function ImportLegacyDiscoveries()
 	local records = type(legacy) == "table" and type(legacy.discoveries) == "table" and legacy.discoveries or {}
 	local imported = 0
 	for key, record in pairs(records) do
-		local level = tonumber(record.levels)
-		if not ns.db.discoveries[key] and record.id and level and record.mapID and record.x and record.y then
-			ns.db.discoveries[key] = {
-				key = key, id = record.id, name = record.name, level = level,
+		if type(record) == "table" and not ns.db.discoveries[key] then
+			local find = {
+				key = key, id = record.id, name = record.name, level = tonumber(record.levels),
 				mapID = record.mapID, x = record.x, y = record.y, at = time(),
 			}
-			imported = imported + 1
+			if ns.ValidDiscovery(find) then
+				ns.db.discoveries[key] = find
+				imported = imported + 1
+			end
 		end
 	end
 	return imported
@@ -86,6 +87,10 @@ local function Start()
 	ns.Print(L.loaded:format(ns.version, spots, zones))
 	if ns.freshInstall then
 		ns.Print(L.firstRun)
+	end
+	-- The map stays empty while the add-on's own switches are off, so that is said where it is seen.
+	if not (ns.db.enabled and ns.db.mapIcons) then
+		ns.Print(L.switchedOff)
 	end
 	-- The client learns an item's name only when an add-on asks, and answers in the character's
 	-- language: asked once, a search by name finds an item from then on.
@@ -118,9 +123,8 @@ ns.On("PLAYER_ENTERING_WORLD", CheckPlayerZone)
 
 -- The map's own "changed" hook is the prompt signal; this catches any change it might miss.
 ns.Script(ns.frame, "OnUpdate", function()
-	if WorldMapFrame and WorldMapFrame:IsVisible() then
-		CheckViewedMap()
-	end
+	-- Record the close too, so reopening the same zone starts its route watcher again.
+	CheckViewedMap()
 end)
 
 local HBD = LibStub and LibStub("HereBeDragons-2.0", true)

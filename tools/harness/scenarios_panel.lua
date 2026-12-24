@@ -167,6 +167,56 @@ TEST("the tooltip of a beast in the world says whether it can be skinned", funct
 	EQUAL(#GameTooltip.lines, 0, "a player gets nothing added")
 end)
 
+TEST("where the client keeps a unit's identity secret, the tooltip of a beast says nothing of it, and nothing goes wrong", function()
+	local creature
+	for _, entry in pairs(ns.creatures) do
+		if not creature and entry.required and not entry.discovered then
+			creature = entry
+		end
+	end
+	CHECK(creature ~= nil, "a beast of the data")
+	target(creature.id, creature.name, creature.high)
+	local errors = #ns.db.errors
+	-- A dungeon, a battleground: there the client keeps the identity of a unit outside the
+	-- character's group secret, and stops an add-on that reads it. 2.5.1 was stopped, and its
+	-- log filled with that.
+	W.restricted = true
+	CHECK(C_Secrets.ShouldUnitIdentityBeSecret("target"), "the client says so beforehand")
+	CHECK(not C_Secrets.ShouldUnitIdentityBeSecret("player"), "but not of the character")
+	CHECK(issecretvalue(UnitGUID("target")), "what it hands back is a secret")
+	local function tooltip(data)
+		GameTooltip.lines = {}
+		for _, handler in ipairs(WOW_STUB.tooltipPostCalls) do
+			handler(GameTooltip, data)
+		end
+		return #GameTooltip.lines
+	end
+	GameTooltip.unit = "target"
+	EQUAL(tooltip({ guid = UnitGUID("target") }), 0, "nothing is added to the tooltip")
+	EQUAL(tooltip({}), 0, "nor when the unit is asked of the tooltip")
+	EQUAL(#ns.db.errors, errors, "and no error was recorded")
+	WOW_STUB.Fire("PLAYER_TARGET_CHANGED")
+	EQUAL(#ns.db.errors, errors, "a change of target goes quietly")
+	-- Such a beast cannot be named, so skinning it saves no discovery; nor is that an error.
+	WOW_STUB.Zone(ns.zoneIDs[1], 0.4, 0.6)
+	local before = spotCount(ns.zoneIDs[1])
+	cast(8613, "cast-secret")
+	EQUAL(spotCount(ns.zoneIDs[1]), before, "no discovery was saved")
+	EQUAL(#ns.db.errors, errors, "and no error")
+	-- A unit of the group keeps its identity where others lose it.
+	W.units.party1 = { guid = "Creature-0-1-0-0-" .. creature.id, name = creature.name, level = 3 }
+	W.group.party1 = true
+	CHECK(not C_Secrets.ShouldUnitIdentityBeSecret("party1"), "the client does not keep a group member's")
+	CHECK(not issecretvalue(UnitGUID("party1")), "and its identifier can be read")
+	-- Back in the open world, the same tooltip speaks again.
+	W.restricted = false
+	target(creature.id, creature.name, creature.high)
+	CHECK(tooltip({ guid = UnitGUID("target") }) >= 5, "the block is added")
+	EQUAL(#ns.db.errors, errors, "with no error")
+	WOW_STUB.Run(GameTooltip, "OnTooltipCleared")
+	W.units.target, W.units.party1, W.group.party1, GameTooltip.unit = nil, nil, nil, nil
+end)
+
 TEST("the settings page stands in the game's options, in three parts, with only what is useful", function()
 	local S = WOW_STUB.options
 	EQUAL(#S.categories, 1, "one page, and no page more")
@@ -396,7 +446,7 @@ TEST("status says what loaded, with nothing left blank", function()
 	for _ in pairs(ns.db.discoveries) do
 		discoveries = discoveries + 1
 	end
-	CHECK(text:find("2.9.1", 1, true), "the version")
+	CHECK(text:find(WOW_STUB.version, 1, true), "the version")
 	CHECK(text:find(ns.L.status.skill:format(ns.skill), 1, true), "the skill")
 	CHECK(text:find(tostring(total), 1, true), "the number of spots")
 	CHECK(text:find(tostring(discoveries), 1, true), "the number of discoveries")
@@ -405,6 +455,88 @@ TEST("status says what loaded, with nothing left blank", function()
 	CHECK(text:find("LibStub r", 1, true), "the library registry and its version")
 	CHECK(not text:find(ns.L.statusMissing, 1, true), "nothing is reported missing")
 	CHECK(not text:find("nil", 1, true), "nothing is blank")
+	CHECK(text:find(ns.L.status.switches:format(ns.L.status.on, ns.L.status.on, ns.L.status.on), 1, true), "each switch, said to be on")
+end)
+
+TEST("the status says which switch is off", function()
+	ns.db.enabled, ns.db.mapIcons, ns.db.minimap = false, false, false
+	ns.ApplySettings()
+	local before = #WOW_STUB.chat
+	WOW_STUB.Slash("status")
+	local text = {}
+	for index = before + 1, #WOW_STUB.chat do
+		text[#text + 1] = WOW_STUB.chat[index]
+	end
+	text = table.concat(text, "\n")
+	CHECK(text:find(ns.L.status.switches:format(ns.L.status.off, ns.L.status.off, ns.L.status.on), 1, true), "the map and the minimap off, the dots on")
+	ns.db.enabled, ns.db.mapIcons, ns.db.minimap = true, true, true
+	ns.ApplySettings()
+end)
+
+TEST("with everything switched off, one click or one word brings the icons back, and the add-on says they are off", function()
+	local L, C = ns.L, ns.C
+	local said = C.accent .. L.title .. ":|r "
+	OPEN_MAP(ns.zoneIDs[1])
+	local shown = #WOW_STUB.MapIcons()
+	CHECK(shown > 0, "icons on the map")
+	EQUAL(MAP_BUTTON():GetAlpha(), 1, "the add-on's button is lit")
+
+	-- As the settings page leaves it when its box is unticked, and as a saved setting may have it.
+	SET_OPTION("mapIcons", false)
+	CHECK(not ns.db.enabled and not ns.db.mapIcons, "the add-on and its icons, off together")
+	EQUAL(#WOW_STUB.MapIcons(), 0, "nothing on the map")
+	EQUAL(MAP_BUTTON():GetAlpha(), 0.5, "and the button on the map is dimmed")
+	WOW_STUB.Run(MAP_BUTTON(), "OnEnter")
+	local off, toggles = false, false
+	for _, line in ipairs(GameTooltip.lines) do
+		off = off or line[1] == L.button.off
+		toggles = toggles or line[1] == L.button.rightClick
+	end
+	CHECK(off, "under the mouse, the button says it is switched off")
+	CHECK(not toggles, "and not, as it does while lit, that a click switches the icons off")
+
+	-- Until now this click said "on" over a map that stayed empty: the add-on itself was off.
+	local before = #WOW_STUB.chat
+	WOW_STUB.Run(MAP_BUTTON(), "OnClick", "RightButton")
+	EQUAL(WOW_STUB.chat[before + 1], said .. L.chat.mapShown, "one right click says the icons are on")
+	CHECK(ns.db.enabled and ns.db.mapIcons, "and the add-on is switched on with them")
+	EQUAL(#WOW_STUB.MapIcons(), shown, "the icons are back")
+	EQUAL(MAP_BUTTON():GetAlpha(), 1, "the button is lit again")
+	WOW_STUB.Run(MAP_BUTTON(), "OnEnter")
+	off = false
+	for _, line in ipairs(GameTooltip.lines) do
+		off = off or line[1] == L.button.off
+	end
+	CHECK(not off, "and says no longer that it is off")
+
+	-- /skinf show says the same, and does the same.
+	ns.db.enabled, ns.db.mapIcons = false, false
+	ns.ApplySettings()
+	EQUAL(MAP_BUTTON():GetAlpha(), 0.5, "dimmed as soon as the settings say so, without a click")
+	before = #WOW_STUB.chat
+	WOW_STUB.Slash("show")
+	EQUAL(WOW_STUB.chat[before + 1], said .. L.chat.shown, "show answers")
+	CHECK(ns.db.enabled and ns.db.mapIcons, "and both are on: before, the map alone stayed off")
+	EQUAL(#WOW_STUB.MapIcons(), shown, "with the icons on the map")
+	ns.db.enabled, ns.db.mapIcons = false, true
+	ns.ApplySettings()
+	WOW_STUB.Slash("mostrar")
+	CHECK(ns.db.enabled and ns.db.mapIcons, "the add-on on, in Spanish, with the map's switch kept")
+	EQUAL(#WOW_STUB.MapIcons(), shown, "and the icons on the map")
+
+	-- /skinf map and /skinf hide take the map off alone, or everything.
+	WOW_STUB.Slash("map")
+	CHECK(not ns.db.mapIcons and ns.db.enabled, "the map alone")
+	EQUAL(MAP_BUTTON():GetAlpha(), 0.5, "and the button is dimmed")
+	WOW_STUB.Slash("mapa")
+	CHECK(ns.db.mapIcons and ns.db.enabled, "back, in Spanish")
+	WOW_STUB.Slash("hide")
+	CHECK(not ns.db.enabled and not ns.db.mapIcons, "hide takes everything")
+	EQUAL(#WOW_STUB.MapIcons(), 0, "nothing on the map")
+	EQUAL(#ns.db.errors, 0, "and nothing went wrong")
+	ns.db.enabled, ns.db.mapIcons = true, true
+	ns.ApplySettings()
+	EQUAL(#WOW_STUB.MapIcons(), shown, "the icons are back for what follows")
 end)
 
 TEST("the waypoint command aims at the nearest spot the map is showing", function()

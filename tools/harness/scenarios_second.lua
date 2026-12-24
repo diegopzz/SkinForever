@@ -5,11 +5,17 @@ local W, ns = WOW_STUB.world, NS
 -- The Barrens is now map 2600 and goes by its Spanish name; Searing Gorge is gone.
 W.names[2600] = ns.ZoneNames[1413].esES
 W.zones[1413], W.zones[1427] = nil, nil
+-- How many zones the data has areas in, counted before the client places them.
+local named = 0
 for id, names in pairs(ns.ZoneNames) do
+	if ns.zones[id] then
+		named = named + 1
+	end
 	if W.zones[id] then
 		W.names[id] = names.esES
 	end
 end
+W.zonesWithData = named
 WOW_STUB.Fire("ADDON_LOADED", WOW_STUB.addon) -- as in the game: the saved settings arrive first
 WOW_STUB.loggedIn = true
 WOW_STUB.Fire("PLAYER_LOGIN")
@@ -107,7 +113,7 @@ TEST("a zone the client no longer has is reported, not guessed at", function()
 		end
 	end
 	CHECK(reported, "the message at login names it")
-	EQUAL(#ns.zoneIDs, 40, "40 zones are on the map")
+	EQUAL(#ns.zoneIDs, W.zonesWithData - 1, "every zone of the data but the one the client no longer has is on the map")
 end)
 
 TEST("Alterac Valley is still recognised, by its Spanish name", function()
@@ -143,7 +149,7 @@ TEST("on a client that calls itself Classic the map library still places every i
 		end
 	end
 	EQUAL(checked, total, "every spot has its icon")
-	EQUAL(total, 1612 - 6, "Searing Gorge's spots are not among them")
+	EQUAL(total, 1836 - 13, "Searing Gorge's spots are not among them")
 	local onMinimap = 0
 	for _ in pairs(ns.Pins.minimapPins) do
 		onMinimap = onMinimap + 1
@@ -328,23 +334,33 @@ TEST("in Spanish: where to learn the next rank, the line on entering a zone, and
 	local skill, spells, faction = W.player.skill, W.spells, W.player.faction
 	ns.toldTraining = true -- the line about a rank that can be learned is looked at below
 	-- The trainers: named as the client has them, those of the character's side first.
-	W.player.faction, W.spells, W.player.skill = "Alliance", { [8615] = true, [8619] = true }, 150
+	W.player.faction, W.spells, W.player.skill = "Alliance", { [8613] = true, [8617] = true }, 150
 	WOW_STUB.Fire("SKILL_LINES_CHANGED")
 	local from = #WOW_STUB.chat
 	WOW_STUB.Slash("donde instructor")
 	local lines = {}
 	for index = from + 1, #WOW_STUB.chat do lines[#lines + 1] = WOW_STUB.chat[index] end
-	EQUAL(lines[1], said .. ns.L.find.trainerNextSkill:format(150, ns.L.rank[8619], ns.L.rank[8620], 125), "what the next rank takes, in Spanish")
-	EQUAL(lines[2], said .. ns.L.find.trainerList, "and how to read the list")
+	EQUAL(lines[1], said .. ns.L.find.trainerNextSkill:format(150, ns.L.rank[8617], ns.L.rank[8618], 125), "what the next rank takes, in Spanish")
+	EQUAL(lines[2], said .. ns.L.find.trainerListRank:format(ns.L.rank[8618]), "and how to read the list, and the rank it is for")
 	local mine, theirs = {}, 0
 	for _, entry in pairs(ns.Trainers) do
-		for _, place in ipairs(entry[4]) do
-			local link = ns.PlaceLink(place[1], place[2], place[3],
-				entry[2] .. ", " .. ns.L.place:format(ns.ZoneDisplayName(place[1]), place[2] * 100 + 0.5, place[3] * 100 + 0.5))
-			if entry[3] == "A" then
-				mine[link] = true
-			else
-				theirs = theirs + 1
+		-- Only those that teach the rank next to learn are of use: by their spells where they list them.
+		local spells = entry[5]
+		local teaches = spells == nil
+		for _, taught in ipairs(spells or {}) do
+			if taught == 8618 then
+				teaches = true
+			end
+		end
+		if teaches then
+			for _, place in ipairs(entry[4]) do
+				local link = ns.PlaceLink(place[1], place[2], place[3],
+					entry[2] .. ", " .. ns.L.place:format(ns.ZoneDisplayName(place[1]), place[2] * 100 + 0.5, place[3] * 100 + 0.5))
+				if entry[3] == "A" or entry[3] == "AH" then
+					mine[link] = true
+				else
+					theirs = theirs + 1
+				end
 			end
 		end
 	end
@@ -361,16 +377,25 @@ TEST("in Spanish: where to learn the next rank, the line on entering a zone, and
 	EQUAL(listed, count, "each of them once")
 	CHECK(table.concat(lines, "\n"):find("Tejecrín", 1, true), "one is named in Spanish, accents and all")
 	EQUAL(lines[#lines], said .. ns.L.find.trainerHidden:format(theirs), "and how many of the other side are left out")
+	-- A zone no trainer stands in, by its Spanish name.
+	local empty = nil
+	for _, mapID in ipairs(ns.zoneIDs) do
+		local name = ns.ZoneDisplayName(mapID)
+		if not empty and name:match("^[%a ]+$") and #ns.FindTrainers(name) == 0 then
+			empty = name
+		end
+	end
+	CHECK(empty ~= nil, "there is a zone no trainer stands in")
 	from = #WOW_STUB.chat
-	WOW_STUB.Slash("entrenador Durotar")
-	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.find.trainerNoZone:format("Durotar"), "a zone no trainer stands in, by the Spanish word")
+	WOW_STUB.Slash("entrenador " .. empty)
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.find.trainerNoZone:format(empty), "a zone no trainer stands in, by the Spanish word")
 
 	-- The moment a rank can be learned is said, in Spanish.
 	W.player.faction, ns.toldTraining = "Horde", nil
 	W.player.skill = 151
 	from = #WOW_STUB.chat
 	WOW_STUB.Fire("SKILL_LINES_CHANGED")
-	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.chat.canTrain:format(ns.L.rank[8620]), "and the line that a rank can be learned")
+	EQUAL(WOW_STUB.chat[from + 1], said .. ns.L.chat.canTrain:format(ns.L.rank[8618]), "and the line that a rank can be learned")
 
 	-- The line on entering a zone: from a map that has no areas, so that it is entered afresh.
 	local zone = ns.zoneIDs[1]

@@ -131,6 +131,21 @@ function ns.OutOfCombat()
 	return true
 end
 
+-- Whether `value` can be read. On a map where the client restricts add-ons, a dungeon or a
+-- battleground, it keeps the identity of a unit outside the character's group secret, and
+-- stops with an error an add-on that so much as looks into it: 2.5.1 filled its log with that,
+-- in the tooltip of a beast and on a change of target.
+function ns.Readable(value)
+	return value ~= nil and not (issecretvalue and issecretvalue(value))
+end
+
+-- Whether the name and the identifier of `unit` can be read now (see ns.Readable): asked of
+-- the client where it can say, before they are read at all.
+function ns.UnitKnown(unit)
+	local secret = C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret
+	return not (secret and secret(unit))
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- events and internal messages
 -- ---------------------------------------------------------------------------------------------
@@ -246,7 +261,7 @@ end
 -- ---------------------------------------------------------------------------------------------
 local function FillDefaults(target, defaults)
 	for key, value in pairs(defaults) do
-		if target[key] == nil then
+		if target[key] == nil or (type(value) == "boolean" and type(target[key]) ~= "boolean") then
 			if type(value) == "table" then
 				target[key] = {}
 				FillDefaults(target[key], value)
@@ -278,6 +293,10 @@ local function ValidateSettings(db)
 	end
 	if type(db.errors) ~= "table" then
 		db.errors = {}
+	end
+	-- The marker this add-on put last, { mapID, x, y }, while the client still has it.
+	if type(db.waypoint) ~= "table" then
+		db.waypoint = nil
 	end
 end
 

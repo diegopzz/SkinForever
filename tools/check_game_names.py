@@ -4,7 +4,9 @@ of the game, against the add-on's strings.
 The names are read from the client's own tables for one build, exported as CSV from
 <https://wago.tools>: SpellName for the spells, SkillLine for the profession as the skill list
 names it, ItemSparse for the items, one export per language. They are what players see, so where
-the strings differ from them the strings are wrong. In the game the client's names come first,
+the strings differ from them the strings are wrong. The ranks are the add-on's own words, for the
+client names the spell of every rank as the profession alone; of them it is checked that the client
+knows each spell the add-on asks the game about. In the game the client's names come first,
 but the strings stand in where it gives none, and a leather's name in the strings is what
 `/skinf where` is given.
 
@@ -26,9 +28,9 @@ import urllib.request
 BUILD = '1.60.1.70205'
 LOCALES = ['enUS', 'deDE', 'esES', 'esMX', 'frFR', 'itIT', 'koKR', 'ptBR', 'ruRU', 'zhCN', 'zhTW']
 SKINNING = 393
-# The five spells, and what each is called among the strings; a rank the game itself leaves
-# nameless, as the Italian table does, is left to English by the strings too.
-SPELLS = [(8613, 'skill'), (8615, '8615'), (8619, '8619'), (8620, '8620'), (10769, '10769')]
+# The spell of the profession, and what it is called among the strings; the spells of the ranks
+# are read from the add-on's own strings, to check that the client knows each.
+SPELLS = [(8613, 'skill')]
 ITEMS = [(2318, 'light'), (2319, 'medium'), (4234, 'heavy'), (4304, 'thick'), (8170, 'rugged')]
 TABLES = {
     'SpellName': ('wago-spellname', ['861', '862', '1076'], 'Name_lang'),
@@ -114,6 +116,12 @@ def main(addon, downloads, fetch_first):
             continue
         path = os.path.join(addon, 'locales', locale + '.lua')
         ours = strings(path) if os.path.exists(path) else {}
+        # A rank's spell the client does not have could never be seen as learned.
+        known = read(downloads, 'SpellName', locale, {int(key) for key in ours if key.isdigit()}, 'Name_lang')
+        for key in ours:
+            if key.isdigit() and int(key) not in known:
+                differences += 1
+                print('%s: the client has no spell %s among the ranks' % (locale, key))
         for key, name in game.items():
             if not name:
                 print('%s: the game leaves %s nameless' % (locale, key))

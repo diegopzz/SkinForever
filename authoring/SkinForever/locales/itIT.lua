@@ -14,7 +14,8 @@ ns.Locales.itIT = {
 	zonesUnresolved = "Queste zone non esistono su questo client, quindi le loro aree non sono mostrate: %s",
 	noLibrary = "La libreria delle mappe (HereBeDragons-Pins) non è stata caricata. Le icone restano spente finché non reinstalli l'addon.",
 	-- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-	updated = "Aggiornato alla %s: i nomi di Scuoiatura, dei suoi gradi e dei cuoi sono ora in ogni lingua quelli del gioco stesso, e ogni traduzione è stata riletta.",
+	updated = "Aggiornato alla versione %s. Usa /skinf next per segnare la prossima tappa anche con la mappa chiusa.",
+	switchedOff = "Le icone sono spente. Clic destro sul pulsante di Scuoiatura della mappa, oppure digita |cff6ed1ff/skinf|r show, e tornano.",
 
 	-- I gradi della Scuoiatura non sono ripetuti qui: il gioco stesso li nomina per primo.
 	skill = "Scuoiatura",
@@ -49,6 +50,7 @@ ns.Locales.itIT = {
 	spotHint = "Clic sinistro: dettagli    Clic destro: segnalino    Maiusc + clic destro: condividi",
 	waypoint = "Segnalino",
 	waypointSet = "Segnalino impostato: %s (%d, %d)",
+	waypointArrived = "Segnalino rimosso: sei arrivato.",
 	waypointUnavailable = "Questo client non permette agli addon di mettere segnalini sulla mappa.",
 
 	spot = "Area di scuoiatura",
@@ -71,6 +73,7 @@ ns.Locales.itIT = {
 	button = {
 		click = "Clic: le opzioni dell'addon.",
 		rightClick = "Clic destro: attiva o disattiva le icone della mappa.",
+		off = "Spente. Clic destro: accende le icone.",
 		controlClick = "Ctrl+clic: un segnalino sull'area più vicina della tua zona.",
 		yourSkill = "La tua Scuoiatura: %d",
 		zoneAreas = "%s: %d aree su %d alla tua portata",
@@ -110,7 +113,7 @@ ns.Locales.itIT = {
 	routeNone = "Niente in questa zona si adatta al percorso attuale.",
 
 	find = {
-		heading = "Dove uno scuoiamento dà %s: che parte degli scuoiamenti lo dà, e in quante aree",
+		heading = "Dove uno scuoiamento dà %s, prima le zone che ne danno di più: che parte degli scuoiamenti lo dà, e in quante aree",
 		line = "%d. %s   %d%%   livelli %s   %s",
 		more = "... e altre %d zone",
 		oneBeast = "Dove vive %s: prima le zone con più aree",
@@ -137,9 +140,11 @@ ns.Locales.itIT = {
 		trainerNextLevel = "La tua Scuoiatura è %d. %s è imparato; %s richiede %d di abilità e il livello %d.",
 		trainerAll = "La tua Scuoiatura è %d e conosci già ogni grado: nessun istruttore ha altro da insegnare.",
 		trainerList = "Istruttori di Scuoiatura, uno per riga. Clicane uno per aprire la mappa dove si trova.",
+		trainerListRank = "Istruttori di Scuoiatura che insegnano %s, uno per riga. Clicane uno per aprire la mappa dove si trova.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... e %d dell'altra fazione, non elencati.",
 		trainerNoZone = "Nessun istruttore di Scuoiatura si trova in una zona chiamata «%s».",
+		trainerNoRankZone = "Nessun istruttore di Scuoiatura della zona \"%s\" insegna %s: /skinf where trainer indica chi lo insegna.",
 	},
 
 	chat = {
@@ -148,13 +153,15 @@ ns.Locales.itIT = {
 		filterSkinnable = "Mostrate solo le creature che puoi scuoiare.",
 		filterAll = "Mostrate tutte le creature.",
 		mapShown = "Icone della mappa attivate.",
-		mapHidden = "Icone della mappa nascoste.",
+		mapHidden = "Icone della mappa nascoste. Sulla mappa e sulla minimappa non viene disegnato nulla.",
 		minimapOn = "Icone della minimappa attivate.",
+		minimapUnseen = "Le icone della minimappa sono attivate, ma le icone sono nascoste: sulla minimappa non c'è nulla. /skinf map le mostra di nuovo.",
 		minimapOff = "Icone della minimappa nascoste.",
 		refreshed = "Aggiornato.",
 		inCombat = "In combattimento il gioco non lascia che un addon apra le sue finestre, mappa e opzioni comprese. Chiedilo di nuovo a combattimento finito.",
 		canTrain = "Ora puoi imparare %s. Lo insegna un istruttore: /skinf where trainer dice dove.",
 		routeOff = "Percorso disattivato.",
+		routeUnseen = "Il percorso è attivato, ma le icone sono nascoste: non viene disegnato nulla. /skinf map le mostra di nuovo.",
 		routeSkill = "Percorso di abilità attivato: le bestie più dure che puoi scuoiare in questa zona. /skinf route off lo toglie.",
 		routeLeather = "Percorso di cuoio attivato: %s. /skinf route off lo toglie.",
 
@@ -176,10 +183,13 @@ ns.Locales.itIT = {
 		noSkill = "Scuoiatura: non imparata",
 		zones = "Zone: %d caricate con %d aree, %d non trovate su questo client",
 		spots = "Questa mappa: %d aree su %d mostrate",
+		switches = "Icone della mappa: %s   Icone della minimappa: %s   Punti su continenti e mappa del mondo: %s",
+		on = "accese",
+		off = "spente",
 		libraries = "Librerie: %s",
 		statusMissing = "non caricato",
 		discoveries = "Creature scoperte salvate: %d",
-		errors = "Errori registrati: %d. /skinf errors li mostra.",
+		errors = "Errori registrati: %d, %d di questa versione. /skinf errors li mostra.",
 	},
 
 	help = {
@@ -191,7 +201,7 @@ ns.Locales.itIT = {
 		H("where skill | trainer", "dove aumentare la tua abilità o imparare il grado dopo"),
 		H("where rugged | devilsaur | boar | Durotar", "da dove viene un cuoio, dove vive una bestia o le aree di una zona"),
 		H("minimap", "attiva o disattiva le icone della minimappa"),
-		H("waypoint", "un segnalino sull'area più vicina della tua zona"),
+		H("waypoint | next", "segna il punto più vicino o la prossima tappa"),
 		H("discover", "metti sulla mappa la bestia che hai selezionato"),
 		H("status | errors", "cosa è stato caricato e cosa è andato storto"),
 		H("refresh", "rileggi tutto"),

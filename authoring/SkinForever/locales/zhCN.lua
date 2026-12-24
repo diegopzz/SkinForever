@@ -14,7 +14,8 @@ ns.Locales.zhCN = {
 	zonesUnresolved = "这些区域不存在于此客户端，因此其剥皮区已隐藏：%s",
 	noLibrary = "地图库（HereBeDragons-Pins）未加载。在重新安装插件之前，图标将保持关闭。",
 	-- 只对上次游玩时使用旧版本的角色说一次。每个版本都会重新改写。
-	updated = "已更新至 %s：剥皮、其等级和皮革的名称现在在各语言中都与游戏本身一致，所有翻译都已重新校对。",
+	updated = "已更新至 %s。即使地图已关闭，也可以使用 /skinf next 标记路线上的下一站。",
+	switchedOff = "图标已关闭。在地图上右键点击剥皮按钮，或输入 |cff6ed1ff/skinf|r show，即可重新开启。",
 
 	skill = "剥皮",
 	level = "等级",
@@ -48,6 +49,7 @@ ns.Locales.zhCN = {
 	spotHint = "左键点击：详细信息    右键点击：路径点    Shift+右键点击：分享",
 	waypoint = "路径点",
 	waypointSet = "路径点已设置：%s (%d, %d)",
+	waypointArrived = "路径点已移除：你已到达。",
 	waypointUnavailable = "此客户端不允许插件在地图上设置路径点。",
 
 	spot = "剥皮区",
@@ -68,16 +70,17 @@ ns.Locales.zhCN = {
 
 	-- 剥皮的各个等级，以学习该等级的法术编号区分。游戏本身会先说出这些名称。
 	rank = {
-		[8615] = "初级剥皮",
-		[8619] = "中级剥皮",
-		[8620] = "高级剥皮",
-		[10769] = "大师级剥皮",
+		[8613] = "初级剥皮",
+		[8617] = "中级剥皮",
+		[8618] = "高级剥皮",
+		[10768] = "大师级剥皮",
 	},
 
 	-- 地图上的按钮对自己与对所在区域的说明。
 	button = {
 		click = "点击：打开插件的设置。",
 		rightClick = "右键点击：开启或关闭地图图标。",
+		off = "已关闭。右键点击：开启图标。",
 		controlClick = "Ctrl+点击：在所在区域最近的剥皮区设置路径点。",
 		yourSkill = "你的剥皮技能：%d",
 		zoneAreas = "%s：你的技能范围内有 %d / %d 个剥皮区",
@@ -117,7 +120,7 @@ ns.Locales.zhCN = {
 	routeNone = "这个区域内没有符合当前路线的剥皮区。",
 
 	find = {
-		heading = "剥皮获得 %s 的地点：产出它的比例，以及剥皮区的数量",
+		heading = "剥皮获得 %s 的地点，产出最多的区域在前：产出它的比例，以及剥皮区的数量",
 		line = "%d. %s   %d%%   等级 %s   %s",
 		more = "... 还有 %d 个区域",
 		oneBeast = "%s 的栖息地：剥皮区最多的区域排在前面",
@@ -144,9 +147,11 @@ ns.Locales.zhCN = {
 		trainerNextLevel = "你的剥皮技能为 %d。已学会 %s；%s 需要 %d 点技能与等级 %d。",
 		trainerAll = "你的剥皮技能为 %d，且所有等级都已学会：没有训练师能教你更多了。",
 		trainerList = "剥皮训练师列表，每位一行。点击即可打开该训练师所在地点的地图。",
+		trainerListRank = "教授%s的剥皮训练师列表，每位一行。点击即可打开该训练师所在地点的地图。",
 		trainerLine = "%d. %s",
 		trainerHidden = "... 另有 %d 位对立阵营的训练师，未列出。",
 		trainerNoZone = "没有剥皮训练师位于名称含“%s”的区域。",
+		trainerNoRankZone = "区域“%s”中没有剥皮训练师教授%s：/skinf where trainer 会列出教授的训练师。",
 	},
 
 	chat = {
@@ -155,13 +160,15 @@ ns.Locales.zhCN = {
 		filterSkinnable = "只显示你能剥皮的生物。",
 		filterAll = "显示所有生物。",
 		mapShown = "地图图标已开启。",
-		mapHidden = "地图图标已关闭。",
+		mapHidden = "地图图标已关闭。地图与小地图上都不会绘制任何图标。",
 		minimapOn = "小地图图标已开启。",
+		minimapUnseen = "小地图图标已开启，但图标已关闭，所以小地图上不会显示任何内容。/skinf map 可重新开启。",
 		minimapOff = "小地图图标已关闭。",
 		refreshed = "已刷新。",
 		inCombat = "战斗中，游戏会阻止插件打开窗口，地图与设置也在其中。请在战斗结束后再试一次。",
 		canTrain = "你现在可以学习 %s 了。可向训练师学习：输入 /skinf where trainer 查询地点。",
 		routeOff = "路线已关闭。",
+		routeUnseen = "路线已开启，但图标已关闭，所以不会绘制任何内容。/skinf map 可重新开启。",
 		routeSkill = "提升技能路线已开启：这个区域中你能剥皮的最难野兽。输入 /skinf route off 可结束。",
 		routeLeather = "皮革路线已开启：%s。输入 /skinf route off 可结束。",
 
@@ -183,10 +190,13 @@ ns.Locales.zhCN = {
 		noSkill = "剥皮：尚未学习",
 		zones = "区域：已加载 %d 个，共 %d 个剥皮区，%d 个在此客户端上找不到",
 		spots = "当前地图：显示 %d / %d 个剥皮区",
+		switches = "地图图标：%s   小地图图标：%s   大陆与世界地图上的点：%s",
+		on = "开",
+		off = "关",
 		libraries = "库：%s",
 		statusMissing = "未加载",
 		discoveries = "已保存的发现记录：%d",
-		errors = "错误记录：%d 条。输入 /skinf errors 可查看。",
+		errors = "错误记录：%d 条，其中 %d 条来自本版本。输入 /skinf errors 可查看。",
 	},
 
 	help = {
@@ -198,7 +208,7 @@ ns.Locales.zhCN = {
 		H("where skill | trainer", "到哪里提升技能，或到哪里学习下一个等级"),
 		H("where rugged | devilsaur | boar | Durotar", "查询皮革来源、野兽栖息地，或某个区域的剥皮区"),
 		H("minimap", "开启或关闭小地图上的图标"),
-		H("waypoint", "在所在区域最近的剥皮区设置路径点"),
+		H("waypoint | next", "标记最近的地点或路线上的下一站"),
 		H("discover", "把你当前选中的野兽标记到地图上"),
 		H("status | errors", "加载了什么，以及出了什么错"),
 		H("refresh", "重新读取所有数据"),

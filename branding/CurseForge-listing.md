@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.9.1.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.11.0.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -29,8 +29,8 @@ skin gives.
 
 ### What it does
 
-- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,612 areas across
-  41 zones, each checked against what can be skinned in Forever.
+- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,836 areas across
+  44 zones, each checked against what can be skinned in Forever.
 - **Coloured rings.** The ring around an icon is the leather you can skin there right now: pale
   for Light, green for Medium, blue for Heavy, orange for Thick, red for Rugged. Grey and dimmed is
   above your skill. The settings say what each colour stands for.
@@ -38,8 +38,10 @@ skin gives.
   40%".
 - **Hover** an icon for every creature there, its level, the skill it needs and what its skin
   gives. **Left-click** for a window with each creature's 3D model; a click on a creature in it
-  says where it lives. **Right-click** for a waypoint.
-- **Routes.** A line through your zone's areas, for raising your skill or for one leather.
+  says where it lives. **Right-click** for a waypoint, which the arrow at the top of the screen
+  follows; it goes away when you arrive.
+- **Routes.** A line through your zone's areas, for raising your skill or for one leather. It
+  starts where you stand and follows you; an area you reach leaves it.
 - **Where does a leather come from?** `/skinf where rugged` ranks the zones that give it and opens
   the best one's map.
 - **Where does a beast live?** `/skinf where boar` lists the zones that hold beasts with that in
@@ -78,8 +80,8 @@ command. English and Spanish words both work, on a client in any language.
 
 | Command | Effect |
 |---|---|
-| `/skinf show` · `/skinf mostrar` | turn the icons on |
-| `/skinf hide` · `/skinf ocultar` | turn the icons off |
+| `/skinf show` · `/skinf mostrar` | turn the icons on, on the map and everywhere |
+| `/skinf hide` · `/skinf ocultar` | turn them all off |
 | `/skinf filter skinnable` · `/skinf filtro disponibles` | show only what you can skin (default) |
 | `/skinf filter all` · `/skinf filtro todos` | show every creature |
 | `/skinf route skill` · `/skinf ruta nivel` | route for raising your skill |
@@ -87,12 +89,12 @@ command. English and Spanish words both work, on a client in any language.
 | `/skinf route off` | no route |
 | `/skinf leather thick` · `/skinf cuero grueso` | which leather; `auto` picks the best you can skin |
 | `/skinf minimap` · `/skinf minimapa` | toggle minimap icons |
-| `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone |
+| `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone, one you are not in already |
 | `/skinf discover` · `/skinf descubrir` | save the targeted beast by hand |
-| `/skinf status` · `/skinf estado` | what loaded, your skill, library versions, errors on record |
+| `/skinf status` · `/skinf estado` | what loaded, your skill, each switch on or off, library versions, errors on record |
 | `/skinf errors` · `/skinf errores` | the error log; with `clear` (Spanish `borrar`) it is emptied |
 | `/skinf help` · `/skinf ayuda` | list the commands |
-| `/skinf map` · `/skinf mapa` | switch the world map icons on or off |
+| `/skinf map` · `/skinf mapa` | switch the world map icons off, or on with the add-on |
 | `/skinf where rugged` · `/skinf donde basto` | where skins give a leather or an item |
 | `/skinf where boar` · `/skinf donde jabalí` | where a beast lives |
 | `/skinf where Durotar` | a zone's areas, and how many are within your skill |
@@ -118,8 +120,63 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 
 ```markdown
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
-each skin gives, where a leather comes from, where a beast lives, and where to raise your skill.
+each skin gives, where a leather comes from, where a beast lives, and where to learn the next rank.
 In every language of the game.
+
+### 2.11.0
+
+- Added: what a skin gives for every creature. The 22 that had nothing on record say now what
+  skinning them gives, and so do the 60 whose page in Wowhead's database was read: the
+  page's own Skinning list, whole and as it stands today.
+- Added: more places of the beasts, from 169 pages of Wowhead's database: 1,836
+  areas across 44 zones, from 26,183 spawn points.
+
+### 2.10.5
+
+- Fixed: the route's line would not have been drawn in 2.10.4: its ends gave the client a list
+  of arguments it refuses. It is drawn where its icons are.
+
+### 2.10.4
+
+- Fixed: with the icons switched off, the minimap showed icons and the route its line. Nothing is
+  drawn now, and the commands say why.
+- Fixed: on OpenMap's map the green route stood away from the character. It now runs between the
+  places its icons are at.
+- Fixed: mousing over or targeting a beast where the client keeps names to itself filled the
+  error log with "secret string value".
+
+### 2.10.3
+
+- Fixed: with OpenMap's seamless map, the zones next to the one viewed show their icons too, and
+  they follow as the map is panned.
+- Changing the map is quicker with many icons on it.
+
+### 2.10.2
+
+- Fixed: the green route line stayed where it had been planned and jumped at every skinning
+  skill point. It follows you now: it starts where you stand, an area you reach leaves it, and
+  the rest keep their order.
+- Fixed: the arrow at the top of the screen follows a waypoint put on an area.
+- A waypoint goes away when you arrive, with one line in chat.
+
+### 2.10.1
+
+- Fixed: with the icons switched off in the add-on's settings, nothing said so and the map
+  stayed empty. Now one line in chat says so as the add-on loads, the button on the map is
+  dimmed and says so under the mouse, and one right click brings the icons back.
+- `/skinf status` lists each switch, on or off.
+
+### 2.10.0
+
+- The areas of 70 more skinnable beasts are on the map: Mount Hyjal, Zephras Isle,
+  Riverglades, Shen'dralas, and places of the older zones where no other source had them.
+  1,763 areas in 44 zones now.
+- Some areas were missing where a beast's page on Wowhead showed it beyond the areas it had.
+- `/skinf where` says how its zones are ordered.
+- Fixed: no rank of Skinning was ever seen as learned; the add-on asked the game about other
+  spells than the trainers of WoW: Forever teach.
+- All 23 trainers of Skinning in WoW: Forever, those serving both sides included.
+- `/skinf where trainer` lists only the trainers that teach the rank you learn next.
 
 ### 2.9.1
 
@@ -161,7 +218,8 @@ In every language of the game.
   client shows it, with or without its accents, and a plural is tried without its ending.
 - `/skinf where <zone>`: a zone's areas, how many are within your skill, and its levels.
 - In the window an area opens into, a click on a beast says where it lives.
-- With Control held, a click on the map's button puts a waypoint on the nearest area of the zone.
+- With Control held, a click on the map's button puts a waypoint on the nearest area of the zone,
+  passing over one you stand in already.
 - In the settings, a right click on Route or on Leather takes the choice before.
 - `/skinf` on its own opens the map and the settings. `/skinf help` lists the commands.
 - The icon size setting reaches the minimap's icons.

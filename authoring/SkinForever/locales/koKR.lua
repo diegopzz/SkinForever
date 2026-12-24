@@ -14,7 +14,8 @@ ns.Locales.koKR = {
 	zonesUnresolved = "이 지역들은 이 클라이언트에 없어서 해당 장소가 표시되지 않습니다: %s",
 	noLibrary = "지도 라이브러리(HereBeDragons-Pins)가 로드되지 않았습니다. 애드온을 다시 설치할 때까지 아이콘이 나오지 않습니다.",
 	-- 지난번에 이전 버전으로 플레이한 사람에게 한 번 말합니다. 버전마다 새로 씁니다.
-	updated = "%s(으)로 업데이트됨: 무두질과 그 단계, 가죽의 이름이 이제 모든 언어에서 게임 자체의 이름이며, 모든 번역을 다시 검토했습니다.",
+	updated = "%s 버전으로 업데이트되었습니다. 지도를 닫은 상태에서도 /skinf next 명령어로 경로의 다음 지점을 표시할 수 있습니다.",
+	switchedOff = "아이콘이 꺼져 있습니다. 지도의 무두질 버튼을 오른쪽 클릭하거나 |cff6ed1ff/skinf|r show를 입력하면 다시 켜집니다.",
 
 	skill = "무두질",
 	level = "레벨",
@@ -48,6 +49,7 @@ ns.Locales.koKR = {
 	spotHint = "왼쪽 클릭: 세부 정보    오른쪽 클릭: 표식    Shift + 오른쪽 클릭: 공유",
 	waypoint = "표식",
 	waypointSet = "표식 설정: %s (%d, %d)",
+	waypointArrived = "표식 해제됨: 도착했습니다.",
 	waypointUnavailable = "이 클라이언트에서는 애드온이 지도에 표식을 설정할 수 없습니다.",
 
 	spot = "무두질 장소",
@@ -66,16 +68,17 @@ ns.Locales.koKR = {
 	share = "무두질 장소, %s: %s",
 	sharePlain = "무두질 장소, %s",
 	rank = {
-		[8615] = "초급 무두질",
-		[8619] = "수습 무두질",
-		[8620] = "숙련 무두질",
-		[10769] = "전문 무두질",
+		[8613] = "초급 무두질",
+		[8617] = "수습 무두질",
+		[8618] = "숙련 무두질",
+		[10768] = "전문 무두질",
 	},
 
 	-- 지도 버튼이 자신과 지역에 대해 하는 말.
 	button = {
 		click = "클릭: 애드온 설정.",
 		rightClick = "오른쪽 클릭: 지도 아이콘 켜기 또는 끄기.",
+		off = "꺼짐. 오른쪽 클릭: 아이콘 켜기.",
 		controlClick = "Ctrl+클릭: 현재 지역에서 가장 가까운 장소에 표식.",
 		yourSkill = "내 무두질 숙련도: %d",
 		zoneAreas = "%s: 내 범위 %d개 / %d개",
@@ -115,7 +118,7 @@ ns.Locales.koKR = {
 	routeNone = "이 지역에는 현재 경로에 맞는 것이 없습니다.",
 
 	find = {
-		heading = "가죽 %s을(를) 주는 무두질: 주는 비율과 장소 수",
+		heading = "가죽 %s을(를) 주는 무두질, 가장 많이 주는 지역부터: 주는 비율과 장소 수",
 		line = "%d. %s   %d%%   레벨 %s   %s",
 		more = "... 외 %d개 지역",
 		oneBeast = "%s 사는 곳: 장소가 많은 지역부터",
@@ -142,9 +145,11 @@ ns.Locales.koKR = {
 		trainerNextLevel = "내 무두질 숙련도는 %d입니다. %s을(를) 배웠고, %s에는 숙련도 %d(이)가 필요하고 레벨 %d에 도달해야 합니다.",
 		trainerAll = "내 무두질 숙련도는 %d이며 모든 단계를 배웠습니다: 더 가르칠 교육관이 없습니다.",
 		trainerList = "무두질 교육관 목록입니다. 클릭하면 교육관이 있는 지도가 열립니다.",
+		trainerListRank = "%s을(를) 가르치는 무두질 교육관 목록입니다. 클릭하면 교육관이 있는 지도가 열립니다.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... 외 상대 진영 교육관 %d명은 표시하지 않습니다.",
 		trainerNoZone = "\"%s\"(이)라는 지역에는 무두질 교육관이 없습니다.",
+		trainerNoRankZone = "\"%s\"(이)라는 지역에는 %s을(를) 가르치는 무두질 교육관이(가) 없습니다. /skinf where trainer가 있는 곳을 알려 줍니다.",
 	},
 
 	chat = {
@@ -153,13 +158,15 @@ ns.Locales.koKR = {
 		filterSkinnable = "무두질할 수 있는 생명체만 표시합니다.",
 		filterAll = "모든 생명체를 표시합니다.",
 		mapShown = "지도 아이콘을 켰습니다.",
-		mapHidden = "지도 아이콘을 껐습니다.",
+		mapHidden = "지도 아이콘을 껐습니다. 지도와 미니맵에 아무것도 그리지 않습니다.",
 		minimapOn = "미니맵 아이콘을 켰습니다.",
+		minimapUnseen = "미니맵 아이콘은 켜져 있지만 아이콘이 꺼져 있어 미니맵에 아무것도 표시되지 않습니다. /skinf map으로 다시 켤 수 있습니다.",
 		minimapOff = "미니맵 아이콘을 껐습니다.",
 		refreshed = "새로 고쳤습니다.",
 		inCombat = "전투 중에는 게임이 애드온의 창(지도와 설정 포함)을 열지 못하게 합니다. 전투가 끝나면 다시 시도하세요.",
 		canTrain = "이제 %s을(를) 배울 수 있습니다. 전문 기술 교육관이 가르칩니다: /skinf where trainer로 위치를 확인하세요.",
 		routeOff = "경로를 껐습니다.",
+		routeUnseen = "경로는 켜져 있지만 아이콘이 꺼져 있어 아무것도 그리지 않습니다. /skinf map으로 다시 켤 수 있습니다.",
 		routeSkill = "숙련도 경로 설정: 이 지역에서 내가 무두질할 수 있는 가장 어려운 야수. /skinf route off로 끕니다.",
 		routeLeather = "가죽 경로 설정: %s. /skinf route off로 끕니다.",
 
@@ -181,10 +188,13 @@ ns.Locales.koKR = {
 		noSkill = "무두질: 미습득",
 		zones = "지역: %d개 로드, 장소 %d개, 이 클라이언트에서 %d개를 찾지 못함",
 		spots = "이 지도: %d개 / %d개 표시",
+		switches = "지도 아이콘: %s   미니맵 아이콘: %s   대륙·세계 지도의 점: %s",
+		on = "켜짐",
+		off = "꺼짐",
 		libraries = "라이브러리: %s",
 		statusMissing = "로드 안 됨",
 		discoveries = "저장된 발견: %d개",
-		errors = "기록된 오류: %d개. /skinf errors로 확인합니다.",
+		errors = "기록된 오류: %d개, 이 버전에서 %d개. /skinf errors로 확인합니다.",
 	},
 
 	help = {
@@ -196,7 +206,7 @@ ns.Locales.koKR = {
 		H("where skill | trainer", "숙련도를 올리거나 다음 단계를 배울 곳"),
 		H("where rugged | devilsaur | boar | Durotar", "가죽 출처, 야수 서식지 또는 지역의 장소"),
 		H("minimap", "미니맵 아이콘 켜기 또는 끄기"),
-		H("waypoint", "현재 지역의 가장 가까운 장소에 표식"),
+		H("waypoint | next", "가장 가까운 지점 또는 경로의 다음 지점 표시"),
 		H("discover", "선택한 야수를 지도에 표시"),
 		H("status | errors", "로드된 것과 잘못된 것"),
 		H("refresh", "모두 다시 읽기"),

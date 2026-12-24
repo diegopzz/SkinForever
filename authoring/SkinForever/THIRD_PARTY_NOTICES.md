@@ -18,17 +18,29 @@ be tamed: the 168 of them that cannot be skinned in WoW Forever were left out in
   T-ayy-lor: which beasts players have skinned in WoW Forever, 548 more than Skinning Forever
   lists, and what a skin of 969 creatures gives with how likely each result is. Its tables are
   built from Wowhead's WoW Forever database (<https://www.wowhead.com>), which gathers players'
-  own loot counts. Nothing of its code is included.
+  own loot counts, read from the item pages' lists. Where the page of a creature in that
+  database was read, the list it makes for its Skinning tab is taken instead, as it stands
+  today and whole. Nothing of its code is included.
 - **Wowhead**'s own list of the skinnable in WoW Forever
   (<https://www.wowhead.com/forever/npcs?filter=10;1;0>), read on 2026-12-15: the 989 creatures
   that can be skinned there, which every creature is checked against, and the level and zones of
   the 21 creatures that no other source has. Wowhead's pages in each language gave the first
   reading of the names of the five leathers, of Skinning and of its four ranks, on 2026-12-16.
+- The pages, on Wowhead's database for WoW: Forever (<https://www.wowhead.com/forever>), read
+  on 2026-12-18 and 2026-12-19 and again from 2026-12-21 to 2026-12-23: where 169 creatures
+  stand, from players' own counts, where no other source has them, among them 70 beasts in
+  Mount Hyjal, Zephras Isle, Riverglades and Shen'dralas and in places of the older zones; the
+  points a page shows beyond every area the other sources have; and, for 60 creatures,
+  the list each page makes for its Skinning tab, which says what a skin gives. Its list of the
+  trainers of Skinning in WoW: Forever, read on 2026-12-19, says who teaches and which side
+  each serves; the pages of those new in Forever say where they stand and what ranks they
+  teach, and a classic trainer's page says which spells the ranks are taught as.
 - **cMaNGOS classic-db** (<https://github.com/cmangos/classic-db>), GPL-3.0: creature family,
   level, rank and model; and, from its trainer tables, who teaches Skinning, what each rank asks
-  and what it costs, with each trainer's side, in `data/Trainers.lua`.
+  and what it costs, in `data/Trainers.lua`.
 - **pfQuest**, Copyright (c) 2017-2021 Eric Mauser / Shagu (<https://github.com/shagu/pfQuest>),
-  MIT License: spawn coordinates per zone, where each trainer of Skinning stands, and the names
+  MIT License: spawn coordinates per zone, where each trainer of Skinning
+  that the classic game had stands, and the names
   of 874 creatures in eight languages (German, Spanish, French, Korean, Portuguese, Russian,
   Simplified and Traditional Chinese) and of the 15 trainers in seven of them, read from its
   `units.lua` files at commit `104f35678ca39ab1fb78b655f815cc7016f5e0c8`. The game's own names

@@ -8,17 +8,18 @@ ELcomePiedrasVolador, built on its data, added to from three more sources, and k
 same licence (GPL-3.0-or-later).
 
 **Status: checked offline.** Every file is compiled with Lua 5.1, the version the game uses, and
-206 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
-where they sit on zone, continent and world maps, routes, the minimap, discoveries, tooltips, the
-settings page and what each setting says to the mouse, the commands, what a skin gives, the
-lookups of a leather, a beast and a zone, the line said on entering a zone, the trainers and when a
-rank can be learned, sharing a place, the line said after an update, a count of one in the
-singular, the links in chat on a client that has link handlers and on one that has not, a
-character without Skinning, combat, and the error log, in English; then a session on a client in
-each of the ten other languages of the game, that every word comes from that language, that every
-line fits in a line of chat, and that the lookups, the page and the commands work in it.
-None of that is the real game, and the stand-in lays nothing out on screen, so it cannot show
-where a frame or a piece of text ends up. A checklist for trying it in game is at the end.
+241 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
+where they sit on zone, continent and world maps and on the seamless map of OpenMap, routes, the
+minimap, discoveries, tooltips, the settings page and what each setting says to the mouse, the
+commands, what a skin gives, the lookups of a leather, a beast and a zone, the line said on
+entering a zone, the trainers and when a rank can be learned, sharing a place, the line said after
+an update, a count of one in the singular, the links in chat on a client that has link handlers
+and on one that has not, a character without Skinning, combat, and the error log, in English; then
+a session on a client in each of the ten other languages of the game, that every word comes from
+that language, that every line fits in a line of chat, and that the lookups, the page and the
+commands work in it. None of that is the real game, and the stand-in lays nothing out on screen,
+so it cannot show where a frame or a piece of text ends up. A checklist for trying it in game is
+at the end.
 
 ## Install
 
@@ -38,9 +39,9 @@ conflict, and the discoveries that one had saved are carried over the first time
   the add-on grew from were a hunter's, of beasts that can be tamed: their 77 spiders, 31 vultures
   and buzzards, 25 crabs, 14 owls and hawks and 21 more cannot be skinned in Forever, and are gone.
   21 creatures that the old lists lacked are in, six Frenzy fish and 12 creatures new in Forever
-  among them. 716 of the 991 have spawn points; the others are in instances or where the spawn
+  among them. 849 of the 991 have spawn points; the others are in instances or where the spawn
   data has nothing, and still answer to a mouse-over.
-- **One icon per herd area.** 1,612 areas across 41 zones, from 20,403 spawn points, each with
+- **One icon per herd area.** 1,836 areas across 44 zones, from 26,183 spawn points, each with
   every creature found there. The icons are small by default, a 14-pixel marker in a 20-pixel
   ring, and the settings' size setting scales them from 65% to 230%. At 140% they are the size
   they had up to 2.5.0. The pelt inside the ring is the first marker's, lightened and rimmed more
@@ -50,17 +51,20 @@ conflict, and the discoveries that one had saved are carried over the first time
   entirely above your skill. The tooltip of the settings' first switch tells these colours.
 - **What a skin gives.** From players' own loot counts: a creature's line names the likeliest
   results with their chances ("Ruined Leather Scraps 60%, Light Leather 40%"), and a place's
-  summary says what the skins there give on the whole. For the 22 creatures nothing is on record
-  for, which only Wowhead's list names, the leather of their level is said instead.
+  summary says what the skins there give on the whole. Where the creature's page in Wowhead's
+  database for WoW: Forever was read (60 creatures), its own Skinning list is what is
+  said, whole and as it stands today; every creature has results on record.
 - **Hover for the details.** A tooltip lists each creature with its level, required skill and
   what its skin gives; creatures you can skin come first.
 - **Click for more.** Left-click opens a window with every creature's 3D model; a click on a
   creature in it says in chat where it lives, and opens the map of the zone with the most of it.
-  Right-click on the icon puts the client's waypoint marker on the area. With Shift held, a
-  right-click puts the place into the chat box, as a link that shows it on the map of whoever
-  clicks it, the player or anyone it is said to.
+  Right-click on the icon puts the client's waypoint marker on the area, and the arrow at the top
+  of the screen leads there; on arrival the marker goes away by itself. (One put where you
+  already are stays: there was no way to it.) With Shift held, a right-click puts the place
+  into the chat box, as a link that shows it on the map of whoever clicks it, the player or
+  anyone it is said to.
 - **Minimap icons** for the areas of the zone you are in. They take the size and the opacity
-  settings, as the map's icons do.
+  settings, as the map's icons do, and go with them when the icons are switched off.
 - **Zoomed out.** On a continent's map and on the world map the same areas are small dots in the
   colour of their leather, to take a whole continent in at a glance. They answer the mouse like
   the icons do, and a switch in the settings turns them off.
@@ -68,9 +72,17 @@ conflict, and the discoveries that one had saved are carried over the first time
   Two zones are left out of the zoomed-out maps: Alterac Valley and Zephras Isle. The client keeps
   each of them in a space of its own, which the world map has no part for. Their areas are on
   their own zone maps as usual.
+- **With OpenMap's map.** OpenMap draws one seamless map, with the zones next to the one you look
+  at on screen with it. Their areas have their icons on it too, and they follow as the map is
+  panned; zoomed out far enough they are dots, where the dots are switched on.
 - **Routes.** A skill-up route joins the hardest creatures you can skin; a leather route joins the
-  areas of one leather. A route begins where you are standing, or at the city's gate when you are
-  in a capital. It is drawn as a real line that follows pans and zooms.
+  areas of one leather. The line begins where you are standing and follows you as you walk, or
+  begins at the city's gate when you are in a capital. An area you reach leaves the route, which
+  goes on to the next ones in their order: a skill point does not make the line jump. Typing
+  the route command again plans it anew from where you stand, and it never leads into the
+  area you are standing in. It is drawn as a real line that follows pans and zooms, between the
+  places the icons are at, on the client's map and on OpenMap's; switched off with them, since the
+  icons' switch says that nothing is drawn then.
 - **World tooltips.** Beasts you mouse over show level, required skill, the three likeliest
   results of skinning it and whether you can skin them.
 - **Where does it come from?** `/skinf where` ranks the zones by how much of a leather, or of
@@ -83,9 +95,9 @@ conflict, and the discoveries that one had saved are carried over the first time
 - **Where do I raise my skill?** `/skinf where skill` names the zones whose beasts still teach
   you something, the best first, and the zone that opens up next.
 - **Where do I learn the next rank?** `/skinf where trainer` says what the next rank of Skinning
-  takes and lists the trainers of your own side, a line each; every line is a link that opens the
-  map where that trainer stands. `/skinf trainer feralas` names a zone. The chat says by itself,
-  once a session, when a rank can be learned.
+  takes and lists the trainers your side can learn that rank from, a line each; every line is a
+  link that opens the map where that trainer stands. `/skinf trainer feralas` names a zone. The
+  chat says by itself, once a session, when a rank can be learned.
 - **On entering a zone**, one line in chat says how many of its areas lie within your skill and
   what leather is there. A switch in the settings turns it off.
 - **After an update**, one line in chat says what the new version brings.
@@ -103,7 +115,9 @@ among the round buttons of Questie, RareScanner and GatherLite. It wears the cli
 for Skinning, filling its ring as those add-ons' icons fill theirs. Hovering it names the add-on,
 says your Skinning skill and how much of the zone on the map lies within it, and what its clicks
 do: a left click opens the settings, a right click switches the icons off and on, and a click
-with Control held puts a waypoint on the nearest area of the zone you are in.
+with Control held puts a waypoint on the nearest area of the zone you are in, passing over one you
+are standing in already. While the icons are switched off the button is dimmed, and under the
+mouse it says so: a map without icons is most often that, and one right click brings them back.
 
 The settings are a page of the game's own options, where every other add-on's are: the game
 menu, Options, Add-ons, Skin Forever. `/skinf` on its own and `/skinf options` open the options
@@ -120,6 +134,11 @@ the rings. The two dropdowns change what `/skinf route` and `/skinf leather` cha
 says the same as the commands do. Nothing is drawn on the map for the settings: the map opens
 with the button alone.
 
+The switches are kept in the saved settings, from one session to the next and through an update.
+While the icons are off, one line in chat says so as the add-on loads: "The icons are switched
+off. Right-click the skinning button on the map, or type /skinf show, and they are back." `/skinf
+status` lists each switch, on or off.
+
 The button joins the stack those add-ons keep their round buttons in when the library that
 stacks them is loaded (it comes with Questie and with RareScanner), and stands just under the
 map's own pin button when it is not.
@@ -131,8 +150,8 @@ command. English and Spanish words both work, on a client in any language.
 
 | Command | Effect |
 |---|---|
-| `/skinf show` · `/skinf mostrar` | turn the icons on |
-| `/skinf hide` · `/skinf ocultar` | turn the icons off |
+| `/skinf show` · `/skinf mostrar` | turn the icons on, on the map and everywhere |
+| `/skinf hide` · `/skinf ocultar` | turn them all off |
 | `/skinf filter skinnable` · `/skinf filtro disponibles` | show only what you can skin (default) |
 | `/skinf filter all` · `/skinf filtro todos` | show every creature |
 | `/skinf route skill` · `/skinf ruta nivel` | route for raising your skill |
@@ -140,12 +159,13 @@ command. English and Spanish words both work, on a client in any language.
 | `/skinf route off` | no route |
 | `/skinf leather thick` · `/skinf cuero grueso` | which leather; `auto` picks the best you can skin |
 | `/skinf minimap` · `/skinf minimapa` | toggle minimap icons |
-| `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone |
+| `/skinf waypoint` · `/skinf marcador` | waypoint to the nearest area in your zone that you are not standing in |
+| `/skinf next` · `/skinf siguiente` | mark the next stop in your current zone, even with the map closed. With routes off, plan one skill stop without changing settings |
 | `/skinf discover` · `/skinf descubrir` | save the targeted beast by hand |
-| `/skinf status` · `/skinf estado` | what loaded, your skill, library versions, errors on record |
+| `/skinf status` · `/skinf estado` | what loaded, your skill, each switch on or off, library versions, errors on record |
 | `/skinf errors` · `/skinf errores` | the error log; with `clear` (Spanish `borrar`) it is emptied |
 | `/skinf help` · `/skinf ayuda` | list the commands |
-| `/skinf map` · `/skinf mapa` | switch the world map icons on or off |
+| `/skinf map` · `/skinf mapa` | switch the world map icons off, or on with the add-on |
 | `/skinf where rugged` · `/skinf donde basto` | where skins give a leather or an item |
 | `/skinf where boar` · `/skinf donde jabalí` | where a beast lives |
 | `/skinf where Durotar` | a zone's areas, and how many are within your skill |
@@ -161,10 +181,11 @@ The list the help prints is in the client's language, with the English and the S
 letters, by its telling word alone (`light`, `ligero`, `leichtes`). Or it takes part of the name of
 anything a skin gives (`devilsaur`, `turtle`, `scale`), as the client shows it in the character's
 language, with or without accents. `find` and `buscar` are the same command. It answers with the
-zones that give the most of it, up to eight, each with how
-large a share of the skins there give it, the levels of the beasts that give it and in how many
-areas, and opens the map of the first. A zone's name in the chat is a link: click it to open that
-zone's map.
+zones that give the most of it, up to eight, each with how large a share of
+the skins there give it, the levels of the beasts that give it and in how many areas, and opens
+the map of the first. The zones are ordered by share and areas together, so a zone with a
+smaller share may come first when it has many more areas; the first line of the answer says
+so. A zone's name in the chat is a link: click it to open that zone's map.
 
 A beast answers to its name as well, in the client's language, in English or in Spanish, and to
 part of it: `where boar` names the beasts found and lists every zone that holds one of them, the
@@ -203,22 +224,30 @@ that list.
 
 ## Where the data comes from
 
-Five sources are joined, creature by creature and point by point:
+Six sources are joined, creature by creature and point by point:
 
 - **Skinning Forever**, the add-on this one is a rewrite of: the beasts that double as hunter
   pets, 590 of them, with their spawn points. The 168 of them that cannot be skinned in WoW
   Forever are left out.
 - **Skin to Win**, from Wowhead's WoW Forever database: every beast players have skinned on
-  record, 548 more, and what a skin of 969 creatures gives with how likely each result is.
+  record, 548 more, and what a skin of 969 creatures gives with how likely each result is. Its
+  chances are read from the item pages' "Skinned from" lists, which do not name every creature.
 - **Wowhead's** own list of the skinnable in WoW Forever: what can be skinned there, which every
   creature is checked against, and 21 creatures that no other source has, with their levels and
   zones.
+- **Wowhead's** pages of the creatures in WoW Forever: read on 2026-12-18 and 2026-12-19, and
+  again from 2026-12-21 to 2026-12-23, now 169 of them. They say where a beast stands where
+  no other source has it: in Mount Hyjal, Zephras Isle, Riverglades and Shen'dralas and in
+  places of the older zones, from players' own counts; where a page shows a beast beyond every
+  area the other sources have, there too. And the list each page makes for its Skinning tab
+  says what a skin gives for the 60 creatures whose page was read, whole and as it
+  stands today.
 - **pfQuest**: spawn coordinates per zone, the names of its creatures and trainers in eight
-  languages, and where each trainer of Skinning stands.
+  languages, and where each trainer of Skinning that the classic game had stands.
 - **cMaNGOS classic-db** and the Forever client's own tables (build 1.60.1.70205): levels, ranks,
-  models, map IDs and zone names, and the names of Skinning, of its ranks and of the leathers in
-  every language, which the strings follow; and, from the database's trainer tables, who teaches
-  Skinning, what each rank asks in skill and in level, and what it costs.
+  models, map IDs and zone names, and the names of Skinning and of the leathers in every
+  language, which the strings follow; and, from the database's trainer tables, what each rank asks
+  in skill and in level, and what it costs.
 
 The source tables were tidied before use. 77 spawn groups that contradicted their zone (level 8
 bats in the Western Plaguelands, level 39 coyotes in Dun Morogh) were dropped. pfQuest's points
@@ -226,13 +255,18 @@ were laid next to Skinning Forever's as a check: the two agree on 649 of the 654
 share, and 386 groups took further points from them. The points were grouped into herd areas so
 that each one sits within 5% of the zone width of its icon. See `THIRD_PARTY_NOTICES.md`.
 
-The trainers are 15 in the database, and each teaches all four ranks. Where each stands is
-pfQuest's point, checked against the standing position the database has for the same trainer,
-which the client's map tables turn into a point on a map. The two agree on 12 of the 15. Where
-they do not, pfQuest's is kept: checked against the game, it was the right one. Two more points
-of pfQuest's were left out, one the same place seen on a wider map and one the database does not
-have. `tools/build_trainers.py` does all this and stops should a trainer lack a point, or stand
-on a map the add-on does not name, or belong to a faction number it does not know.
+The trainers are 23, those on Wowhead's list of the trainers of Skinning in WoW: Forever. Each is
+by the side the list says it serves: the Alliance, the Horde or both. The 15 the classic database
+knows each teach all four ranks, and stand at pfQuest's point, checked against the standing
+position the database has for the same trainer, which the client's map tables turn into a point on
+a map. The two agree on 12 of the 15. Where they do not, pfQuest's is kept: checked against the
+game, it was the right one. Two more points of pfQuest's were left out, one the same place seen on
+a wider map and one the database does not have. The 8 new in Forever stand where their own page in
+Wowhead's database has them; each Junior Skinning Trainer of the starting zones teaches Apprentice
+only, and `where trainer` lists the trainers that teach the rank the character learns next. The
+spells of the ranks are those the trainers of Forever teach: the client names each of them just
+"Skinning", so the strings name the ranks. `tools/build_trainers.py` does all this and stops
+should a trainer lack a point, or stand on a map the add-on does not name.
 
 The map library the add-on ships with, HereBeDragons 2.0 r35, carries the right numbers for this
 client's world map. The add-on does not rely on them alone. The first time the world map is
@@ -246,12 +280,15 @@ Left without an argument, `filter`, `route` and `leather` each switch to their n
 The interface speaks every language of the game: English, German, Spanish (of Spain and of
 Mexico), French, Italian, Korean, Portuguese, Russian and Chinese, Simplified and Traditional.
 Names come from the game first: a creature is named as the client names it, a leather as the
-client names the item, the profession and its ranks as the client names their spells. Where the
-client does not answer, the add-on's own names stand in: for eight languages it carries the names
-of 874 of its creatures, and in seven of them of its 15 trainers, from pfQuest; Italian and
-Mexican Spanish take English there. Zone names are always the client's. The names the strings give
-the profession, its ranks and the leathers in each language are the game's own, read from the
-client's tables; `tools/check_game_names.py` holds them against those tables again.
+client names the item, the profession as the client names the skill. Where the client does not
+answer, the add-on's own names stand in: for eight languages it carries the names of 874 of its
+creatures and of its 15 trainers of the classic game, from pfQuest; Italian and Mexican Spanish
+take English there, and the 8 trainers new in Forever are named in English in every language.
+Zone names are always the client's. The ranks are named by the strings, each with the word the
+game gives it, for the client calls the spell of every rank just "Skinning". The names the strings
+give the profession and the leathers in each language are the game's own, read from the client's
+tables; `tools/check_game_names.py` holds them against those tables again, and checks that the
+client knows each spell of the ranks.
 
 ## Trying it in game
 
@@ -259,18 +296,24 @@ Written for WoW Forever (`Interface: 16001`). This is what to look at first, in 
 anything that goes wrong is worth a report with `/skinf status` and what the game printed.
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
-   colours, and its notes in the client's language. After logging in, the chat says
-   `Skin Forever: 2.9.1 ready: 1612 skinning areas in 41 zones. Type /skinf for options.`, and
-   nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 2.9.1 brings. `/skinf status` begins `Version 2.9.1, client locale enUS`
-   (on a Spanish client, `Versión 2.9.1, idioma del cliente esES`), lists four libraries, each with
-   a version number, and `Errors on record: 0`.
+   colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
+   2.12.0 ready: 1836 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
+   zones that were not found; on a character that last played an earlier version, one line more
+   says what 2.12.0 brings. `/skinf status` begins `Version 2.12.0, client locale enUS` (on a
+   Spanish client, `Versión 2.12.0, idioma del cliente esES`), lists four libraries, each with a
+   version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
-   for the window with the creatures and their models, right-click for a waypoint on the area.
-   Zoom and pan: the icons stay on their places.
+   for the window with the creatures and their models, right-click for a waypoint on the area: the
+   arrow at the top of the screen leads to it. Zoom and pan: the icons stay on their places.
+   With OpenMap installed, its seamless map shows the icons of the zones next to this one too,
+   and they follow as the map is panned.
 3. `/skinf route skill`. A line runs from where you stand through several areas and follows pans
-   and zooms. `/skinf route off` removes it.
-4. The minimap shows icons for the areas near you.
+   and zooms. Walk on with the map open: the line's start follows you; come to the first area
+   and it leaves the route, which goes on to the next in their order. `/skinf route off`
+   removes it. With OpenMap installed the line lies where its icons are, on its map too.
+4. The minimap shows icons for the areas near you. `/skinf map` takes the icons off, and with
+   them these and the route; `/skinf route skill` then says why nothing is drawn, and
+   `/skinf map` brings everything back.
 5. Zoom out to the continent, then to the world map: the areas are small dots there, each on the
    part of the world map its continent occupies. If the continents show dots but the world map
    shows none, the chat says so. (Alterac Valley and Zephras Isle are not among them, by the
@@ -289,9 +332,11 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
    mouse a moment over each: a tooltip beside the control says in a sentence what it does, and
    nothing of it is cut off by the edge of the screen. Move *Icon size*: the icons behind shrink
    and grow. Close the options: the map is as it was, with the button alone.
-9. Right-click that button: the icons leave the map and the chat says so; the options do not
-   open. Right-click again: they are back. Hold Control and click it: a waypoint is set on the
-   nearest area of the zone, and the button's tooltip says so.
+9. Right-click that button: the icons leave the map, the button is dimmed and the chat says so;
+   the options do not open. Under the mouse the button now says it is switched off, and `/skinf
+   status` lists each switch as off. Right-click again: the icons are back and the button is lit.
+   Hold Control and click it: a waypoint is set on the nearest area of the zone, and the button's
+   tooltip says so.
 10. Hover an icon: the second line of the tooltip says what the skins there give, with
     percentages, and each creature's line ends with what its skin gives. Level 1 hares are in
     the data: the client's loot tables let them be skinned on Forever, and players have. If they
@@ -333,10 +378,10 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
     within your skill: Light Leather, Medium Leather." Nothing is said at login, nor in a zone
     without areas. Untick *Say a zone's areas on entering it* in the options: no line on the next
     zone.
-22. `/skinf where trainer`: the first line says your skill and what the next rank takes; then the
-    trainers of your side, one a line. Click one: the map opens where that trainer stands. This
-    rests on the client's own links for places, the kind RareScanner sends to chat; if a click
-    does nothing, that is worth a report.
+22. `/skinf where trainer`: the first line says your skill and what the next rank takes; then
+    the trainers your side can learn that rank from, one a line. Click one: the map opens where
+    that trainer stands. This rests on the client's own links for places, the kind RareScanner
+    sends to chat; if a click does nothing, that is worth a report.
 23. Shift-right-click an icon: the chat box opens with a line, "Skinning area at [Zone 52, 42]:"
     and what the skins there give. Press Enter to say it, click the link in it: the map opens on
     the place. A right-click without Shift still sets the waypoint.

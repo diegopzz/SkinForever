@@ -6,8 +6,13 @@ uploading does not open a project for reading, so that is read on the project's 
 under Details. Nothing is written on CurseForge. CurseForge quotes a token back when it finds it
 malformed, and the log of a run is public: whatever it answers is passed on with the token taken out.
 
-Environment: as upload_curseforge.py: CF_API_TOKEN (required), CF_PROJECT_ID (required),
-CF_GAME_VERSION_ID (optional).
+Without the project's number the token and the game version are asked about all the same: whether
+the token works is then known before there is a project to upload to. The type an upload would be
+made as is said too: the workflow gives the add-on's own, from tools/curseforge.json, or the one a
+run started by hand chose.
+
+Environment: as upload_curseforge.py: CF_API_TOKEN (required), CF_PROJECT_ID (optional),
+CF_GAME_VERSION_ID (optional), CF_RELEASE_TYPE (optional).
 
 Usage: python -I check_curseforge.py <addon-folder>
 """
@@ -46,8 +51,8 @@ def game_version(name, token):
 def main(folder):
     token = os.environ.get('CF_API_TOKEN', '').strip()
     number = os.environ.get('CF_PROJECT_ID', '').strip()
-    if not token or not number:
-        raise SystemExit('CF_API_TOKEN and CF_PROJECT_ID must be set')
+    if not token:
+        raise SystemExit('CF_API_TOKEN must be set')
     fields = read_toc(folder)
     name = game_version_name(fields['Interface'])
     version = game_version(name, token)
@@ -56,9 +61,15 @@ def main(folder):
         version = int(chosen)
     print('The token works.')
     print('Game version %s, which the .toc names as interface %s, is number %s on CurseForge.' % (name, fields['Interface'], version))
+    if not number:
+        print('The add-on has no number of a project on CurseForge yet (tools/curseforge.json): an upload would go '
+              'nowhere, and the token was asked about all the same, so that it is known to work before there is one.')
+        return 0
     print('The number of the project, %s, is not asked about: the token does not open a project for reading. '
           "The project's page on CurseForge shows it, under Details." % number)
-    print('An upload of %s would go to project %s, as game version %s.' % (fields['Version'], number, name))
+    kind = os.environ.get('CF_RELEASE_TYPE', '').strip() or 'release'
+    print('An upload of %s would go to project %s, as game version %s, as %s %s.' % (
+        fields['Version'], number, name, 'an' if kind[0] in 'aeiou' else 'a', kind))
     return 0
 
 

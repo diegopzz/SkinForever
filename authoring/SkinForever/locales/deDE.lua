@@ -15,7 +15,8 @@ ns.Locales.deDE = {
 	zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Gebiete sind daher verborgen: %s",
 	noLibrary = "Die Kartenbibliothek (HereBeDragons-Pins) wurde nicht geladen. Die Symbole bleiben aus, bis das AddOn neu installiert wird.",
 	-- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-	updated = "Aktualisiert auf %s: Die Namen von Kürschnerei, ihren Rängen und den Ledern sind nun in jeder Sprache die des Spiels selbst, und jede Übersetzung wurde noch einmal gelesen.",
+	updated = "Auf %s aktualisiert. Mit /skinf next markiert Ihr auch bei geschlossener Karte den nächsten Routenpunkt.",
+	switchedOff = "Die Symbole sind ausgeschaltet. Rechtsklick auf die Kürschnerei-Schaltfläche der Karte oder |cff6ed1ff/skinf|r show, und sie sind wieder da.",
 
 	skill = "Kürschnerei",
 	level = "Stufe",
@@ -49,6 +50,7 @@ ns.Locales.deDE = {
 	spotHint = "Linksklick: Details    Rechtsklick: Wegpunkt    Shift + Rechtsklick: teilen",
 	waypoint = "Wegpunkt",
 	waypointSet = "Wegpunkt gesetzt: %s (%d, %d)",
+	waypointArrived = "Wegpunkt entfernt: Ihr seid angekommen.",
 	waypointUnavailable = "Dieser Client erlaubt AddOns nicht, Wegpunkte auf der Karte zu setzen.",
 
 	spot = "Kürschnerei-Gebiet",
@@ -68,16 +70,17 @@ ns.Locales.deDE = {
 	share = "Kürschnerei-Gebiet bei %s: %s",
 	sharePlain = "Kürschnerei-Gebiet bei %s",
 	rank = {
-		[8615] = "Kürschnerlehrling",
-		[8619] = "Kürschnergeselle",
-		[8620] = "Kürschnerexperte",
-		[10769] = "Kürschnereifachmann",
+		[8613] = "Kürschnerlehrling",
+		[8617] = "Kürschnergeselle",
+		[8618] = "Kürschnerexperte",
+		[10768] = "Kürschnereifachmann",
 	},
 
 	-- Was die Schaltfläche auf der Karte über sich und über die Zone sagt.
 	button = {
 		click = "Klick: die Optionen des AddOns.",
 		rightClick = "Rechtsklick: Kartensymbole ein oder aus.",
+		off = "Ausgeschaltet. Rechtsklick: die Symbole an.",
 		controlClick = "Strg-Klick: ein Wegpunkt zum nächsten Gebiet Eurer Zone.",
 		yourSkill = "Eure Kürschnerei: %d",
 		zoneAreas = "%s: %d von %d Gebieten innerhalb Eurer Fertigkeit",
@@ -117,7 +120,7 @@ ns.Locales.deDE = {
 	routeNone = "Nichts in dieser Zone passt zur aktuellen Route.",
 
 	find = {
-		heading = "Wo Häute %s geben: der Anteil der Häute, die es geben, und in wie vielen Gebieten",
+		heading = "Wo Häute %s geben, zuerst die Zonen, die es am meisten geben: der Anteil der Häute, die es geben, und in wie vielen Gebieten",
 		line = "%d. %s   %d%%   Stufen %s   %s",
 		more = "... und %d weitere Zonen",
 		oneBeast = "Wo %s lebt: die Zonen mit den meisten Gebieten zuerst",
@@ -144,9 +147,11 @@ ns.Locales.deDE = {
 		trainerNextLevel = "Eure Kürschnerei ist %d. %s ist gelernt; %s braucht %d Fertigkeit und Stufe %d.",
 		trainerAll = "Eure Kürschnerei ist %d und jeder Rang ist gelernt: Kein Ausbilder hat mehr zu lehren.",
 		trainerList = "Kürschnerei-Ausbilder, je eine Zeile. Anklicken öffnet die Karte, auf der er steht.",
+		trainerListRank = "Kürschnerei-Ausbilder, die %s lehren, je eine Zeile. Anklicken öffnet die Karte, auf der er steht.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... und %d der anderen Seite, nicht aufgeführt.",
 		trainerNoZone = 'In einer Zone namens "%s" steht kein Kürschnerei-Ausbilder.',
+		trainerNoRankZone = 'In einer Zone namens "%s" lehrt kein Kürschnerei-Ausbilder %s: /skinf where trainer zeigt, wer es tut.',
 	},
 
 	chat = {
@@ -155,13 +160,15 @@ ns.Locales.deDE = {
 		filterSkinnable = "Es werden nur Kreaturen gezeigt, die Ihr kürschnern könnt.",
 		filterAll = "Es werden alle Kreaturen gezeigt.",
 		mapShown = "Kartensymbole an.",
-		mapHidden = "Kartensymbole aus.",
+		mapHidden = "Kartensymbole aus. Auf Karte und Minimap wird nichts gezeichnet.",
 		minimapOn = "Minimapsymbole an.",
+		minimapUnseen = "Die Minimapsymbole sind an, aber die Symbole sind aus, daher ist auf der Minimap nichts. /skinf map schaltet sie wieder ein.",
 		minimapOff = "Minimapsymbole aus.",
 		refreshed = "Aktualisiert.",
 		inCombat = "Im Kampf hält das Spiel die Fenster eines AddOns geschlossen, auch Karte und Optionen. Fragt nach dem Kampf wieder.",
 		canTrain = "Ihr könnt jetzt %s lernen. Ein Ausbilder lehrt ihn: /skinf where trainer sagt, wo.",
 		routeOff = "Route aus.",
+		routeUnseen = "Die Route ist an, aber die Symbole sind aus, daher wird nichts gezeichnet. /skinf map schaltet sie wieder ein.",
 		routeSkill = "Steigerungsroute an: die schwersten Bestien, die Ihr in dieser Zone kürschnern könnt. /skinf route off beendet sie.",
 		routeLeather = "Lederroute an: %s. /skinf route off beendet sie.",
 
@@ -183,10 +190,13 @@ ns.Locales.deDE = {
 		noSkill = "Kürschnerei: nicht gelernt",
 		zones = "Zonen: %d geladen mit %d Gebieten, %d auf diesem Client nicht gefunden",
 		spots = "Diese Karte: %d von %d Gebieten gezeigt",
+		switches = "Kartensymbole: %s   Minimapsymbole: %s   Punkte auf Kontinent- und Weltkarte: %s",
+		on = "an",
+		off = "aus",
 		libraries = "Bibliotheken: %s",
 		statusMissing = "nicht geladen",
 		discoveries = "Gespeicherte Entdeckungen: %d",
-		errors = "Aufgezeichnete Fehler: %d. /skinf errors liest sie.",
+		errors = "Aufgezeichnete Fehler: %d, %d davon aus dieser Version. /skinf errors liest sie.",
 	},
 
 	help = {
@@ -198,7 +208,7 @@ ns.Locales.deDE = {
 		H("where skill | trainer", "wo Ihr Eure Fertigkeit steigert oder den nächsten Rang lernt"),
 		H("where rugged | devilsaur | boar | Durotar", "woher ein Leder kommt, wo eine Bestie lebt oder welche Gebiete eine Zone hat"),
 		H("minimap", "Minimapsymbole ein oder aus"),
-		H("waypoint", "ein Wegpunkt zum nächsten Gebiet Eurer Zone"),
+		H("waypoint | next", "nächsten Fundort oder nächsten Routenpunkt markieren"),
 		H("discover", "die Bestie, die Ihr anvisiert habt, auf die Karte setzen"),
 		H("status | errors", "was geladen wurde und was schiefging"),
 		H("refresh", "alles neu einlesen"),

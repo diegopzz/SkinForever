@@ -89,6 +89,7 @@ TEST("changing zone swaps the icons and reuses the same frames", function()
 	EQUAL(#WOW_STUB.MapIcons(), icons, "the same number of icons is back")
 	for _, icon in ipairs(WOW_STUB.MapIcons()) do
 		EQUAL(icon.spot.mapID, ns.zoneIDs[1], "no icon of the other zone is left behind")
+		CHECK(icon:IsVisible(), "and one taken back from the pool is shown again")
 	end
 	WorldMapFrame:Hide()
 	WOW_STUB.Tick(0.1)
@@ -178,17 +179,20 @@ TEST("left-click opens the details window; clicking the same icon again closes i
 	CHECK(not window:IsShown(), "a second click closes it")
 end)
 
-TEST("right-click puts the client's waypoint on that spot", function()
+TEST("right-click puts the client's waypoint on that spot, followed by its arrow", function()
 	local zone = mixedZone() or ns.zoneIDs[1]
 	OPEN_MAP(zone)
 	local icon = WOW_STUB.MapIcons()[1]
-	W.waypoint = nil
+	W.waypoint, W.tracking = nil, false
 	WOW_STUB.Run(icon, "OnClick", "RightButton")
 	CHECK(W.waypoint ~= nil, "a waypoint was set")
 	EQUAL(W.waypoint.mapID, zone, "on this zone")
 	EQUAL(W.waypoint.x, icon.spot.x, "at the spot's x")
 	EQUAL(W.waypoint.y, icon.spot.y, "at the spot's y")
+	EQUAL(W.tracking, true, "and the game is asked to follow it")
 	CHECK(WOW_STUB.chat[#WOW_STUB.chat]:find(ns.L.waypointSet:match("^%S+"), 1, true), "confirmed in chat")
+	W.waypoint, W.tracking = nil, false
+	WOW_STUB.Tick(0.6, 2)
 end)
 
 TEST("the 'all' filter shows every spot and dims those above the skill", function()
@@ -289,7 +293,7 @@ TEST("every icon sits at its spot's own coordinates", function()
 			end
 		end
 	end
-	EQUAL(checked, 1612, "all spots were placed")
+	EQUAL(checked, 1836, "all spots were placed")
 end)
 
 TEST("a zone the client files as an orphan map, such as Alterac Valley, is kept", function()

@@ -7,9 +7,15 @@ local hooked = false
 
 local function Append(tooltip, data)
 	local guid = data and data.guid
+	if not ns.Readable(guid) then
+		-- One the client keeps secret (see ns.Readable) is as good as none.
+		guid = nil
+	end
 	if not guid and tooltip and tooltip.GetUnit then
 		local _, unit = tooltip:GetUnit()
-		guid = unit and UnitGUID and UnitGUID(unit)
+		if unit and ns.UnitKnown(unit) then
+			guid = UnitGUID and UnitGUID(unit)
+		end
 	end
 	local creatureID = ns.CreatureIDFromGUID(guid)
 	local creature = creatureID and ns.creatures[creatureID]

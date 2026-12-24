@@ -230,15 +230,18 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
     what `read_extra` reads from the other sources. With it, every creature gets the spawn points
     pfQuest holds for it today, the skinnable creatures the original add-on did not list are added
     with what the other sources know of them, those on Wowhead's list of what can be skinned in
-    WoW Forever among them, and what a skin of each creature gives is kept. The original's groups
-    are cleaned first and as before, so nothing decided about them changes. A creature that neither
-    Wowhead's list nor a skin on record says can be skinned is then left out, with its spawn points,
-    and named in `report['unskinnable']`.
+    WoW Forever among them, and what a skin of each creature gives is kept: Skin to Win's, and
+    where the creature's page in Wowhead's database was read, the list it made for its Skinning
+    tab. The original's groups are cleaned first and as before, so nothing decided about them changes. A
+    creature that neither Wowhead's list nor a skin on record says can be skinned is then left out,
+    with its spawn points, and named in `report['unskinnable']`.
     """
     creatures, points, loc = seed or load_seed(seed_path, loc_path)
     joined, refreshed, listed = {}, (0, 0), {}
     dropped, bands, unskinnable = {}, {}, []
     skins, items, leather = {}, {}, {}
+    skins_from_pages, skins_only_from_pages = [], 0
+    from_pages, beyond_pages = 0, 0
     if extra:
         areas, parents = area_tables(extra['wago'])
         zone_names = zone_name_map(zone_maps)
@@ -256,11 +259,29 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
         joined.update(listed)
         joiner_dropped, bands = clean_joiners(points, creatures, set(joined))
         dropped.update(joiner_dropped)
+        # Last, where Wowhead's own pages for WoW Forever place the creatures whose pages were read:
+        # in the zones no other source has a point of theirs, the zones new in Forever among them,
+        # and in the zones they were in, where none of their points stands.
+        from_pages, beyond_pages = add_wowhead_points(points, extra.get('pages'))
         spanish = loc.setdefault('beasts', {})
         for creature_id, name in extra['pfLoc'].items():
             if creature_id in creatures and creature_id not in spanish:
                 spanish[creature_id] = name
         skins, items, leather = skin_tables(creatures, extra['beasts'], extra['items'])
+        # Where the page of a creature in Wowhead's database was read, the list it made for its
+        # Skinning tab is what a skin gives: the counts Skin to Win's tables are built from, as they
+        # stand today, and whole (Highland Tortoise's had no Heavy Leather on record there).
+        for creature_id, results in sorted((extra.get('pageSkins') or {}).items()):
+            if creature_id not in creatures:
+                continue
+            kept = [row for row in results if row[1] >= SKIN_CHANCE_MINIMUM][:SKIN_RESULTS]
+            if kept:
+                if creature_id not in skins:
+                    skins_only_from_pages += 1
+                skins[creature_id] = [(item, int(round(chance * 100))) for item, chance, _ in kept]
+                for item, _, named in kept:
+                    items.setdefault(item, named)
+                skins_from_pages.append(creature_id)
         # What can be skinned in WoW Forever is what Wowhead's list for it names, and what its
         # players have a skin of on record. The original's lists have beasts of neither kind, spiders
         # and vultures among them: they go, with their spawn points.
@@ -285,8 +306,10 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
         'creatures': creatures, 'spots': spots_by_zone, 'dropped': dropped, 'bands': bands,
         'loc': loc, 'zoneMaps': zone_maps, 'shown': shown, 'points': kept_points,
         'joined': sorted(joined), 'listed': sorted(listed), 'refreshed': refreshed,
+        'fromPages': from_pages, 'beyondPages': beyond_pages,
         'unskinnable': unskinnable,
         'skins': skins, 'items': items, 'leatherItems': leather,
+        'skinsFromPages': skins_from_pages, 'skinsOnlyFromPages': skins_only_from_pages,
     }
 
 
@@ -322,8 +345,11 @@ def summary(report):
 #   * pfQuest's db/units.lua (MIT): spawn points, as a share of the zone, by area;
 #   * the classic creature table in cmangos's full dump (GPL-3.0): model, level and rank.
 
-def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnable_path=None):
-    """Everything the other sources hold, or None where a path is not given."""
+def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnable_path=None, pages=None,
+               page_skins=None):
+    """Everything the other sources hold, or None where a path is not given. `pages` and `page_skins`
+    are what `wowhead_points` and `wowhead_skins` read from the pages of Wowhead's database for WoW
+    Forever that were saved."""
     if not (pf_path and skins_path):
         return None
     tables = lua_literal.tables(skins_path, ['BEASTS', 'ITEMS', 'FAMILIES'])
@@ -334,6 +360,8 @@ def read_extra(wago_dir, pf_path, pf_loc_path, skins_path, models_path, skinnabl
         'beasts': tables['BEASTS'], 'items': tables['ITEMS'], 'families': tables['FAMILIES'],
         'models': models_path and cmangos.load(models_path) or {},
         'skinnable': skinnable_path and load_skinnable(skinnable_path) or {},
+        'pages': pages or {},
+        'pageSkins': page_skins or {},
     }
 
 
@@ -491,6 +519,128 @@ def clean_joiners(points, creatures, joiners):
         if level and band and (level[1] < band[0] - LEVEL_TOLERANCE or level[0] > band[1] + LEVEL_TOLERANCE):
             dropped[key] = points.pop(key)
     return dropped, bands
+
+
+def wowhead_points(folder, zone_maps):
+    """Where each creature stands by the pages of Wowhead's database for WoW Forever saved in
+    `folder`, one file to a creature (npc-enUS-<npc>.json): {npc: [(zone, x, y), ...]}, each point
+    as a share of its map. A page carries, for every area, the map that shows it; a map of several
+    areas, or one the client tables do not name, places nothing."""
+    names = {ui_map_id: {entry.get('enUS') for entry in map_entry['areas'].values()}
+             for ui_map_id, map_entry in (zone_maps or {}).items()}
+    out = {}
+    if not folder or not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        match = re.match(r'npc-enUS-(\d+)\.json$', name)
+        if not match:
+            continue
+        with open(os.path.join(folder, name), encoding='utf-8') as handle:
+            page = json.load(handle)
+        points = []
+        for entries in (page.get('mapper') or {}).values():
+            for entry in entries or []:
+                called = names.get(entry.get('uiMapId')) or set()
+                if len(called) != 1 or None in called:
+                    continue
+                zone = next(iter(called))
+                for pair in entry.get('coords') or []:
+                    if len(pair) >= 2:
+                        points.append((zone, pair[0] / 100.0, pair[1] / 100.0))
+        if points:
+            out[int(match.group(1))] = points
+    return out
+
+
+def wowhead_teaches(folder):
+    """What each trainer teaches by the pages of Wowhead's database for WoW Forever saved in
+    `folder` (npc-enUS-<npc>.json): {npc: {spell}}, from the tab of the spells it teaches, where the
+    page saved has it. The spells are those of the ranks and any other a trainer teaches."""
+    out = {}
+    if not folder or not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        match = re.match(r'npc-enUS-(\d+)\.json$', name)
+        if not match:
+            continue
+        with open(os.path.join(folder, name), encoding='utf-8') as handle:
+            page = json.load(handle)
+        spells = {int(row['spell']) for rows in (page.get('teaches') or {}).values() for row in rows or []
+                  if str(row.get('spell', '')).lstrip('-').isdigit()}
+        if spells:
+            out[int(match.group(1))] = spells
+    return out
+
+
+def wowhead_skins(folder):
+    """What a skin of each creature gives by the pages of Wowhead's database for WoW Forever saved
+    in `folder` (npc-enUS-<npc>.json): {npc: [(item, chance, name), ...]}, the likeliest first,
+    from the list the page made for its Skinning tab, where the page saved has it. The chance is
+    how many skins gave the item out of all the skins the page has on record."""
+    out = {}
+    if not folder or not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        match = re.match(r'npc-enUS-(\d+)\.json$', name)
+        if not match:
+            continue
+        with open(os.path.join(folder, name), encoding='utf-8') as handle:
+            page = json.load(handle)
+        rows = ((page.get('lists') or {}).get('skinning') or {}).get('rows') or []
+        results = []
+        for row in rows:
+            try:
+                item, count, outof = int(row['id']), int(row['count']), int(row['outof'])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if outof > 0 and count > 0:
+                results.append((item, count / float(outof), row.get('name') or str(item)))
+        if results:
+            out[int(match.group(1))] = sorted(results, key=lambda row: (-row[1], row[0]))
+    return out
+
+
+def wowhead_trainers(path):
+    """Wowhead's list of the trainers of a profession in WoW Forever, as saved from the trainers
+    tab of its page of the profession: {npc: {'name', 'title', 'side'}}. The side is "A" or "H" by
+    the reaction the list names, "AH" where it names both, and None where it names none."""
+    if not path or not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as handle:
+        rows = json.load(handle)['rows']
+    out = {}
+    for row in rows:
+        cells = row.get('cells') or []
+        if len(cells) < 5 or not row.get('id'):
+            continue
+        name, _, title = cells[1].partition(' <')
+        out[int(row['id'])] = {'name': name.strip(), 'title': title.rstrip('>'),
+                               'side': ''.join(cells[4].split()) or None}
+    return out
+
+
+def add_wowhead_points(points, pages, radius=CLUSTER_RADIUS):
+    """Gives the creatures whose Wowhead pages were read their spawn points. In a zone nothing has
+    placed them in yet, the page's points stand. In a zone they were already in, the points there
+    are kept, and the page's points that lie beyond `radius` of every one of them are added: a
+    place the other sources do not have. Returns how many groups were added, and how many points
+    were added to groups there already."""
+    added, extended = 0, 0
+    for creature_id, coords in sorted((pages or {}).items()):
+        by_zone = collections.defaultdict(list)
+        for zone, x, y in coords:
+            by_zone[zone].append((x, y))
+        for zone, fresh in by_zone.items():
+            key = (zone, creature_id)
+            if key not in points:
+                points[key] = fresh
+                added += 1
+                continue
+            beyond = [(x, y) for x, y in fresh if all((x - hx) ** 2 + (y - hy) ** 2 > radius * radius for hx, hy in points[key])]
+            if beyond:
+                points[key] = list(points[key]) + beyond
+                extended += len(beyond)
+    return added, extended
 
 
 def skin_tables(creatures, beasts, items):

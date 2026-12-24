@@ -103,7 +103,7 @@ TEST("a character that last played an earlier version is told once what is new, 
 	-- As the client saved it under 2.7.0: with that version remembered, and a character that can
 	-- learn Journeyman Skinning.
 	SkinForeverDB.seenVersion = "2.7.0"
-	W.player.skill, W.spells, ns.toldTraining = 50, { [8615] = true }, nil
+	W.player.skill, W.spells, ns.toldTraining = 50, { [8613] = true }, nil
 	local said = ns.C.accent .. ns.L.title .. ":|r "
 	-- What the login says, among the lines after `before`: the two counted.
 	local before = #WOW_STUB.chat
@@ -112,7 +112,7 @@ TEST("a character that last played an earlier version is told once what is new, 
 		for index = before + 1, #WOW_STUB.chat do
 			if WOW_STUB.chat[index] == said .. ns.L.updated:format(ns.version) then
 				updated = updated + 1
-			elseif WOW_STUB.chat[index] == said .. ns.L.chat.canTrain:format(ns.L.rank[8619]) then
+			elseif WOW_STUB.chat[index] == said .. ns.L.chat.canTrain:format(ns.L.rank[8617]) then
 				canTrain = canTrain + 1
 			end
 		end
@@ -127,4 +127,34 @@ TEST("a character that last played an earlier version is told once what is new, 
 	WOW_STUB.Fire("PLAYER_LOGIN")
 	updated, canTrain = counted()
 	EQUAL(updated + canTrain, 0, "and neither again at the next login")
+end)
+
+TEST("a character that last played with the icons switched off is told so, and how to switch them on", function()
+	-- As the client saved it: every switch off, so the map is empty and nothing said why.
+	local said = ns.C.accent .. ns.L.title .. ":|r "
+	local before = #WOW_STUB.chat
+	local function linesSayingOff()
+		local off = 0
+		for index = before + 1, #WOW_STUB.chat do
+			if WOW_STUB.chat[index] == said .. ns.L.switchedOff then
+				off = off + 1
+			end
+		end
+		return off
+	end
+	ns.db.enabled, ns.db.mapIcons = false, false
+	WOW_STUB.Fire("PLAYER_LOGIN")
+	EQUAL(linesSayingOff(), 1, "one line says the icons are switched off")
+	CHECK(ns.L.switchedOff:find("/skinf", 1, true) and ns.L.switchedOff:find(" show", 1, true), "and names the command that switches them on")
+	-- The map's switch alone leaves the map as empty.
+	ns.db.enabled, ns.db.mapIcons = true, false
+	before = #WOW_STUB.chat
+	WOW_STUB.Fire("PLAYER_LOGIN")
+	EQUAL(linesSayingOff(), 1, "and is said to be off")
+	-- The minimap's and the dots' switches leave the map as it is: nothing is said.
+	ns.db.enabled, ns.db.mapIcons, ns.db.minimap, ns.db.zoomedOut = true, true, false, false
+	before = #WOW_STUB.chat
+	WOW_STUB.Fire("PLAYER_LOGIN")
+	EQUAL(linesSayingOff(), 0, "nothing says the icons are off")
+	ns.db.minimap, ns.db.zoomedOut = true, true
 end)

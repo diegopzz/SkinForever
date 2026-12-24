@@ -33,16 +33,23 @@ function ns.SetLeather(leather)
 	ns.UpdateRoute()
 	if ns.route then
 		ns.Print(L.chat.routeLeather:format(ns.LeatherName(ns.route.tier)))
+	elseif ns.db.routeMode ~= "off" and not (ns.db.enabled and ns.db.mapIcons) then
+		ns.Print(L.chat.routeUnseen)
 	elseif ns.db.routeMode == "leather" then
 		ns.Print(L.routeNone)
 	end
 end
 
--- Switches the map icons on or off, and says which.
+-- Switches the map icons on or off, and says which. Switched on, the add-on is switched on with
+-- them: with everything off, the button would say "on" and the map would stay empty.
 function ns.ToggleMapIcons()
-	ns.db.mapIcons = not ns.db.mapIcons
+	local show = not (ns.db.enabled and ns.db.mapIcons)
+	ns.db.mapIcons = show
+	if show then
+		ns.db.enabled = true
+	end
 	ns.ApplySettings()
-	ns.Print(ns.db.mapIcons and L.chat.mapShown or L.chat.mapHidden)
+	ns.Print(show and L.chat.mapShown or L.chat.mapHidden)
 end
 
 local FIND_SHOWN = 8
@@ -226,26 +233,32 @@ function ns.WhereIs(query)
 	Show(found[1])
 end
 
--- Points the client's waypoint at the closest spot shown in the player's zone.
+-- Follow the displayed order when possible. Recheck arrival even between timer
+-- ticks. With routes off, plan a one-time skill route without changing settings.
+local function NextStop()
+	local mode = ns.db.routeMode
+	local plan = ns.BuildRoute(ns.playerMapID, ns.route, mode == "off" and "skill" or mode)
+	if plan and not plan.allReached and plan.stops[1] then
+		ns.SetWaypoint(plan.stops[1])
+	else
+		ns.Print(L.routeNone)
+	end
+end
+
+-- Points the client's waypoint, and with it the arrow, at the closest area shown in the player's
+-- zone: the next one when the character stands on the closest already, unless there is no other.
 function ns.WaypointToNearest()
 	local mapID = ns.playerMapID
 	local zone = mapID and ns.zones[mapID]
 	local position = mapID and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(mapID, "player")
 	local x, y = ns.SplitPosition(position)
 	if not (zone and x and y) then
+		ns.Print(L.noSpot)
 		return false
 	end
-	local nearest, best = nil, math.huge
-	for _, spot in ipairs(zone.spots) do
-		if spot.shown then
-			local dx, dy = spot.x - x, spot.y - y
-			local distance = dx * dx + dy * dy
-			if distance < best then
-				nearest, best = spot, distance
-			end
-		end
-	end
+	local nearest = ns.NearestShown(zone, x, y)
 	if not nearest then
+		ns.Print(L.noSpot)
 		return false
 	end
 	return ns.SetWaypoint(nearest)
@@ -283,6 +296,10 @@ local function ClearErrors()
 	ns.Print(L.chat.errorsCleared)
 end
 
+local function OnOff(on)
+	return on and L.status.on or L.status.off
+end
+
 -- Prints what the add-on loaded, for when something looks wrong in game.
 local function Status()
 	ns.Print(L.status.version:format(ns.version, ns.Locale))
@@ -306,6 +323,8 @@ local function Status()
 		end
 	end
 	ns.Print(L.status.spots:format(shown, total))
+	-- The switches, each said to be on or off: an empty map is most often one of them.
+	ns.Print(L.status.switches:format(OnOff(ns.db.enabled and ns.db.mapIcons), OnOff(ns.db.minimap), OnOff(ns.db.zoomedOut)))
 	local loaded = {}
 	for _, name in ipairs(LIBRARIES) do
 		local library, minor
@@ -324,7 +343,14 @@ local function Status()
 	end
 	ns.Print(L.status.discoveries:format(discoveries))
 	local errors = ns.db.errors
-	ns.Print(L.status.errors:format(#errors))
+	-- Errors from a version before this one say nothing of this one: counted apart.
+	local mine = 0
+	for _, record in ipairs(errors) do
+		if record.version == ns.version then
+			mine = mine + 1
+		end
+	end
+	ns.Print(L.status.errors:format(#errors, mine))
 	-- The last few, so that a screenshot of the status says what went wrong.
 	for index = math.max(1, #errors - 2), #errors do
 		ErrorLine(errors[index])
@@ -348,11 +374,13 @@ SlashCmdList.SKINFOREVER = ns.Guard("command", function(message)
 			Help()
 		end
 	elseif command == "show" or command == "mostrar" then
-		ns.db.enabled = true
+		-- The map's switch with it, as the settings page sets both: "shown" over an empty map
+		-- would say what is not so.
+		ns.db.enabled, ns.db.mapIcons = true, true
 		ns.ApplySettings()
 		ns.Print(L.chat.shown)
 	elseif command == "hide" or command == "ocultar" then
-		ns.db.enabled = false
+		ns.db.enabled, ns.db.mapIcons = false, false
 		ns.ApplySettings()
 		ns.Print(L.chat.hidden)
 	elseif command == "map" or command == "mapa" then
@@ -360,17 +388,20 @@ SlashCmdList.SKINFOREVER = ns.Guard("command", function(message)
 	elseif command == "minimap" or command == "minimapa" then
 		ns.db.minimap = not ns.db.minimap
 		ns.ApplySettings()
-		ns.Print(ns.db.minimap and L.chat.minimapOn or L.chat.minimapOff)
+		-- Switched on while the icons are off, nothing comes on the minimap: said, not left to
+		-- look like a switch that does nothing.
+		local unseen = ns.db.minimap and not (ns.db.enabled and ns.db.mapIcons)
+		ns.Print(unseen and L.chat.minimapUnseen or ns.db.minimap and L.chat.minimapOn or L.chat.minimapOff)
 	elseif command == "filter" or command == "filtro" then
 		SetFilter(FILTERS[argument] or ns.Step({ "skinnable", "all" }, ns.db.filter))
 	elseif command == "route" or command == "ruta" then
 		ns.SetRouteMode(ROUTES[argument] or ns.Step(ROUTE_CYCLE, ns.db.routeMode))
 	elseif command == "leather" or command == "cuero" then
 		ns.SetLeather(LEATHERS[argument] or ns.Step(LEATHER_CYCLE, ns.db.routeLeather))
+	elseif command == "next" or command == "siguiente" then
+		NextStop()
 	elseif command == "waypoint" or command == "marcador" then
-		if not ns.WaypointToNearest() then
-			ns.Print(L.noSpot)
-		end
+		ns.WaypointToNearest()
 	elseif command == "discover" or command == "descubrir" then
 		ns.DiscoverFromTarget()
 	elseif command == "find" or command == "buscar" or command == "where" or command == "donde" then

@@ -14,7 +14,8 @@ ns.Locales.frFR = {
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mis à jour en %s : les noms de Dépeçage, de ses rangs et des cuirs sont maintenant, dans chaque langue, ceux du jeu lui-même, et chaque traduction a été relue.",
+	updated = "Mise à jour vers %s. Utilisez /skinf next pour marquer la prochaine étape, même si la carte est fermée.",
+	switchedOff = "Les icônes sont éteintes. Clic droit sur le bouton de Dépeçage de la carte, ou tapez |cff6ed1ff/skinf|r show, et elles reviennent.",
 
 	skill = "Dépeçage",
 	level = "Niveau",
@@ -48,6 +49,7 @@ ns.Locales.frFR = {
 	spotHint = "Clic gauche : fiche    Clic droit : marqueur    Maj + clic droit : partager",
 	waypoint = "Marqueur",
 	waypointSet = "Marqueur posé : %s (%d, %d)",
+	waypointArrived = "Marqueur retiré : vous êtes arrivé.",
 	waypointUnavailable = "Ce client ne laisse pas les addons poser de marqueurs sur la carte.",
 
 	spot = "Secteur de dépeçage",
@@ -67,16 +69,17 @@ ns.Locales.frFR = {
 	share = "Secteur de dépeçage à %s : %s",
 	sharePlain = "Secteur de dépeçage à %s",
 	rank = {
-		[8615] = "Dépeçage (Apprenti)",
-		[8619] = "Dépeçage (compagnon)",
-		[8620] = "Dépeçage (expert)",
-		[10769] = "Artisan dépeceur",
+		[8613] = "Dépeçage (Apprenti)",
+		[8617] = "Dépeçage (compagnon)",
+		[8618] = "Dépeçage (expert)",
+		[10768] = "Artisan dépeceur",
 	},
 
 	-- Ce que le bouton de la carte dit de lui et de la zone.
 	button = {
 		click = "Clic : les options de l'addon.",
 		rightClick = "Clic droit : allume ou éteint les icônes de la carte.",
+		off = "Éteintes. Clic droit : les icônes allumées.",
 		controlClick = "Ctrl+clic : un marqueur sur le secteur le plus proche de votre zone.",
 		yourSkill = "Votre Dépeçage : %d",
 		zoneAreas = "%s : %d secteurs sur %d à votre portée",
@@ -116,7 +119,7 @@ ns.Locales.frFR = {
 	routeNone = "Rien dans cette zone ne convient à l'itinéraire actuel.",
 
 	find = {
-		heading = "Où un dépeçage donne %s : quelle part des dépeçages le donnent, et dans combien de secteurs",
+		heading = "Où un dépeçage donne %s, d'abord les zones qui en donnent le plus : quelle part des dépeçages le donnent, et dans combien de secteurs",
 		line = "%d. %s   %d%%   niveaux %s   %s",
 		more = "... et %d zones de plus",
 		oneBeast = "Où vit %s : d'abord les zones avec le plus de secteurs",
@@ -143,9 +146,11 @@ ns.Locales.frFR = {
 		trainerNextLevel = "Votre Dépeçage est de %d. %s est appris ; %s demande %d de compétence et le niveau %d.",
 		trainerAll = "Votre Dépeçage est de %d et tous les rangs sont appris : aucun entraîneur n'a plus à enseigner.",
 		trainerList = "Entraîneurs de Dépeçage, un par ligne. Cliquez sur l'un d'eux pour ouvrir la carte où il se trouve.",
+		trainerListRank = "Entraîneurs de Dépeçage qui enseignent %s, un par ligne. Cliquez sur l'un d'eux pour ouvrir la carte où il se trouve.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... et %d de l'autre camp, non listés.",
 		trainerNoZone = "Aucun entraîneur de Dépeçage ne se trouve dans une zone nommée « %s ».",
+		trainerNoRankZone = "Aucun entraîneur de Dépeçage de la zone « %s » n'enseigne %s : /skinf where trainer indique ceux qui le font.",
 	},
 
 	chat = {
@@ -154,13 +159,15 @@ ns.Locales.frFR = {
 		filterSkinnable = "Seules les créatures que vous pouvez dépecer sont montrées.",
 		filterAll = "Toutes les créatures sont montrées.",
 		mapShown = "Icônes de la carte allumées.",
-		mapHidden = "Icônes de la carte éteintes.",
+		mapHidden = "Icônes de la carte éteintes. Rien n'est dessiné sur la carte ni sur la minicarte.",
 		minimapOn = "Icônes de la minicarte allumées.",
+		minimapUnseen = "Les icônes de la minicarte sont allumées, mais les icônes sont éteintes : rien n'est sur la minicarte. /skinf map les rallume.",
 		minimapOff = "Icônes de la minicarte éteintes.",
 		refreshed = "Actualisé.",
 		inCombat = "En combat, le jeu ne laisse pas un addon ouvrir ses fenêtres, la carte et les options comprises. Redemandez-le après le combat.",
 		canTrain = "Vous pouvez apprendre %s. Un entraîneur l'enseigne : /skinf where trainer dit où.",
 		routeOff = "Itinéraire éteint.",
+		routeUnseen = "L'itinéraire est allumé, mais les icônes sont éteintes : rien n'est dessiné. /skinf map les rallume.",
 		routeSkill = "Itinéraire de compétence allumé : les bêtes les plus dures que vous pouvez dépecer dans cette zone. /skinf route off l'éteint.",
 		routeLeather = "Itinéraire de cuir allumé : %s. /skinf route off l'éteint.",
 
@@ -182,10 +189,13 @@ ns.Locales.frFR = {
 		noSkill = "Dépeçage : non appris",
 		zones = "Zones : %d chargées avec %d secteurs, %d introuvables sur ce client",
 		spots = "Cette carte : %d secteurs sur %d montrés",
+		switches = "Icônes de la carte : %s   Icônes de la minicarte : %s   Points sur les continents et la carte du monde : %s",
+		on = "allumées",
+		off = "éteintes",
 		libraries = "Bibliothèques : %s",
 		statusMissing = "non chargé",
 		discoveries = "Créatures découvertes enregistrées : %d",
-		errors = "Erreurs enregistrées : %d. /skinf errors les montre.",
+		errors = "Erreurs enregistrées : %d, %d venant de cette version. /skinf errors les montre.",
 	},
 
 	help = {
@@ -197,7 +207,7 @@ ns.Locales.frFR = {
 		H("where skill | trainer", "où monter votre compétence ou apprendre le rang suivant"),
 		H("where rugged | devilsaur | boar | Durotar", "d'où vient un cuir, où vit une bête, ou les secteurs d'une zone"),
 		H("minimap", "allume ou éteint les icônes de la minicarte"),
-		H("waypoint", "un marqueur sur le secteur le plus proche de votre zone"),
+		H("waypoint | next", "marquer le lieu le plus proche ou la prochaine étape"),
 		H("discover", "met sur la carte la bête que vous visez"),
 		H("status | errors", "ce qui a été chargé et ce qui a mal tourné"),
 		H("refresh", "relit tout"),

@@ -4,6 +4,8 @@
 local W = WOW_STUB.world
 UIParent = CreateFrame("Frame", "UIParent")
 
+-- The world itself, which owns the tooltip of whatever the mouse is over in it.
+WorldFrame = CreateFrame("Frame", "WorldFrame", UIParent)
 local map = CreateFrame("Frame", "WorldMapFrame", UIParent)
 map.providers, map.pinPools, map.pins = {}, {}, {}
 map.cursorX, map.cursorY = 0.5, 0.5
@@ -29,16 +31,12 @@ function map:RefreshProviders()
 		provider:RefreshAllData()
 	end
 end
+-- The client keeps a frame pool for each pin template, and what is on the map is enumerated from
+-- the pool's frames that are out, as a set: one released while they are enumerated is no longer
+-- come to, and all the others still are. `pins` keeps them in the order they were put on the map.
+map.active = {}
 function map:EnumeratePinsByTemplate(template)
-	local index = 0
-	return function()
-		while index < #self.pins do
-			index = index + 1
-			if self.pins[index].template == template then
-				return self.pins[index]
-			end
-		end
-	end
+	return pairs(self.active[template] or {})
 end
 function map:AcquirePin(template, icon, x, y, frameLevelType)
 	local pin = self.pinPools[template]:Acquire()
@@ -49,6 +47,8 @@ function map:AcquirePin(template, icon, x, y, frameLevelType)
 	end
 	pin:OnAcquired(icon, x, y, frameLevelType)
 	tinsert(self.pins, pin)
+	self.active[template] = self.active[template] or {}
+	self.active[template][pin] = true
 	return pin
 end
 function map:RemovePin(pin)
@@ -57,6 +57,9 @@ function map:RemovePin(pin)
 			tremove(self.pins, index)
 			break
 		end
+	end
+	if self.active[pin.template] then
+		self.active[pin.template][pin] = nil
 	end
 	pin.pool:Release(pin)
 end
@@ -81,16 +84,18 @@ function map:Show()
 end
 map:Hide()
 
--- A frame pool like the client's: a released frame is handed out again.
+-- A frame pool like the client's: a released frame is hidden and handed out again, shown.
 function CreateFramePool()
 	local pool = { free = {} }
 	function pool:Acquire()
 		local frame = tremove(self.free) or self.createFunc()
 		frame.pool = self
+		frame:Show()
 		return frame
 	end
 	function pool:Release(frame)
 		self.resetFunc(self, frame)
+		frame:Hide()
 		tinsert(self.free, frame)
 	end
 	return pool
@@ -117,6 +122,8 @@ function tooltip:SetText(text, _, _, _, _, wrap) self.lines = { { text, wrap = w
 function tooltip:SetOwner(owner, anchor) self.owner, self.anchor, self.lines = owner, anchor, {} end
 function tooltip:IsOwned(owner) return self.owner == owner end
 function tooltip:GetUnit() return nil, self.unit end
+-- The first line of the game's tooltip: what the client writes there names the node under the mouse.
+GameTooltipTextLeft1 = tooltip:CreateFontString("GameTooltipTextLeft1")
 function tooltip:ClearLines() self.lines = {} end
 
 TooltipDataProcessor = { AddTooltipPostCall = function(kind, handler)
@@ -208,4 +215,14 @@ function WOW_STUB.MapIcons()
 		end
 	end
 	return icons
+end
+
+-- Where the map library has the frame of an add-on's, in the coordinates of the map on screen;
+-- nothing when it is not on the map.
+function WOW_STUB.Placed(icon)
+	for _, pin in ipairs(map.pins) do
+		if pin.template == "HereBeDragonsPinsTemplate" and pin.icon == icon then
+			return pin.nx, pin.ny
+		end
+	end
 end

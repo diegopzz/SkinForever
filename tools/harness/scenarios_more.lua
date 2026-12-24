@@ -72,15 +72,16 @@ TEST("entering a zone says in chat its areas within the skill and the leather th
 	local before = skill(300)
 	-- From a map that has no areas, so that every zone below is entered afresh.
 	WOW_STUB.Zone(2600, 0.5, 0.5)
-	-- Two zones with areas: the first with many, and the next one.
+	-- Two zones with areas: the first with many, and the next one with any. (Once the pages of
+	-- Wowhead's database gave the smallest zone more, none was left with fewer than ten.)
 	local first, second = nil, nil
 	for _, mapID in ipairs(ns.zoneIDs) do
-		if #ns.zones[mapID].spots > 10 then
-			first = first or mapID
-		elseif first then
+		if first and mapID ~= first and #ns.zones[mapID].spots > 0 then
 			second = mapID
+		elseif not first and #ns.zones[mapID].spots > 10 then
+			first = mapID
 		end
-		if second then
+		if first and second then
 			break
 		end
 	end
@@ -137,33 +138,50 @@ TEST("entering a zone says in chat its areas within the skill and the leather th
 	skill(before)
 end)
 
-TEST("where trainer says what the next rank takes and lists the character's trainers, each a link to the place it stands", function()
+TEST("where trainer says what the next rank takes and lists the character's trainers that teach it, each a link to the place it stands", function()
 	local before, faction, spells = W.player.skill, W.player.faction, W.spells
 	ns.toldTraining = true -- the line about a rank that can be learned is another scenario's
-	W.spells = { [8615] = true, [8619] = true, [8620] = true }
+	W.spells = { [8613] = true, [8617] = true, [8618] = true }
 	skill(150)
 	W.player.faction = "Horde"
 	WorldMapFrame:Hide()
 	local from = #WOW_STUB.chat
 	WOW_STUB.Slash("where trainer")
 	local lines = said(from)
-	EQUAL(lines[1], SAID .. L.find.trainerNextLevel:format(150, L.rank[8620], L.rank[10769], 200, 35), "the rank next to learn, and what it takes")
-	EQUAL(lines[2], SAID .. L.find.trainerList, "then how to read the list")
+	EQUAL(lines[1], SAID .. L.find.trainerNextLevel:format(150, L.rank[8618], L.rank[10768], 200, 35), "the rank next to learn, and what it takes")
+	EQUAL(lines[2], SAID .. L.find.trainerListRank:format(L.rank[10768]), "then how to read the list, and the rank it is for")
 
-	-- Counted again here from the table: the places its trainers of the character's side stand in.
-	local mine, theirs, expected = 0, 0, {}
+	-- Whether a trainer teaches a rank, as the add-on judges it: by the spells of the ranks it
+	-- teaches where it lists them, and else every rank.
+	local function Teaches(entry, spell)
+		local spells = entry[5]
+		for _, taught in ipairs(spells or {}) do
+			if taught == spell then
+				return true
+			end
+		end
+		return spells == nil
+	end
+	-- Counted again here from the table: the places of the character's side's trainers that teach the rank.
+	local mine, theirs, limited, expected = 0, 0, 0, {}
 	for _, entry in pairs(ns.Trainers) do
-		for _, place in ipairs(entry[4]) do
-			if entry[3] == "H" then
-				mine = mine + 1
-				expected[#expected + 1] = ns.PlaceLink(place[1], place[2], place[3],
-					entry[1] .. ", " .. L.place:format(ns.ZoneDisplayName(place[1]), place[2] * 100 + 0.5, place[3] * 100 + 0.5))
-			else
-				theirs = theirs + 1
+		if entry[5] then
+			limited = limited + 1
+		end
+		if Teaches(entry, 10768) then
+			for _, place in ipairs(entry[4]) do
+				if entry[3] == "H" or entry[3] == "AH" then
+					mine = mine + 1
+					expected[#expected + 1] = ns.PlaceLink(place[1], place[2], place[3],
+						entry[1] .. ", " .. L.place:format(ns.ZoneDisplayName(place[1]), place[2] * 100 + 0.5, place[3] * 100 + 0.5))
+				else
+					theirs = theirs + 1
+				end
 			end
 		end
 	end
 	CHECK(mine >= 3 and theirs >= 3, "the table has trainers on both sides")
+	CHECK(limited > 0, "the table has trainers that teach some of the ranks only")
 	EQUAL(#lines, 2 + mine + 1, "a line a trainer of the character's side, then the count of the others")
 	EQUAL(lines[#lines], SAID .. L.find.trainerHidden:format(theirs), "how many of the other side are left out")
 	local lastZone = ""
@@ -200,6 +218,29 @@ TEST("where trainer says what the next rank takes and lists the character's trai
 	WOW_STUB.Slash("where trainer zzz")
 	EQUAL(said(from)[1], SAID .. L.find.trainerNoZone:format("zzz"), "a zone no trainer stands in")
 
+	-- A zone whose trainers teach other ranks only: said so, with the rank named.
+	local elsewhere, here = nil, {}
+	for _, entry in pairs(ns.Trainers) do
+		for _, place in ipairs(entry[4]) do
+			if Teaches(entry, 10768) then
+				here[place[1]] = true
+			end
+		end
+	end
+	for _, entry in pairs(ns.Trainers) do
+		if not Teaches(entry, 10768) then
+			for _, place in ipairs(entry[4]) do
+				if not here[place[1]] then
+					elsewhere = ns.Lower(ns.ZoneDisplayName(place[1]))
+				end
+			end
+		end
+	end
+	CHECK(elsewhere ~= nil, "a zone whose trainers teach other ranks only")
+	from = #WOW_STUB.chat
+	WOW_STUB.Slash("trainer " .. elsewhere)
+	EQUAL(said(from)[1], SAID .. L.find.trainerNoRankZone:format(elsewhere, L.rank[10768]), "a zone no trainer of the next rank stands in, though other trainers do")
+
 	-- Of the other side there: listed all the same, rather than nothing.
 	W.player.faction = "Alliance"
 	from = #WOW_STUB.chat
@@ -213,17 +254,18 @@ TEST("where trainer says what the next rank takes and lists the character's trai
 	EQUAL(#said(from), 2 + mine + theirs, "with no side known, every trainer is listed")
 
 	W.player.faction = "Horde"
-	W.spells = { [8615] = true, [8619] = true, [8620] = true, [10769] = true }
+	W.spells = { [8613] = true, [8617] = true, [8618] = true, [10768] = true }
 	skill(300)
 	from = #WOW_STUB.chat
 	WOW_STUB.Slash("where trainer")
 	EQUAL(said(from)[1], SAID .. L.find.trainerAll:format(300), "with every rank learned, that is said")
+	EQUAL(said(from)[2], SAID .. L.find.trainerList, "and the list is of every trainer")
 
-	W.spells = { [8615] = true, [8619] = true }
+	W.spells = { [8613] = true, [8617] = true }
 	skill(120)
 	from = #WOW_STUB.chat
 	WOW_STUB.Slash("where trainer")
-	EQUAL(said(from)[1], SAID .. L.find.trainerNextSkill:format(120, L.rank[8619], L.rank[8620], 125), "a rank that asks for skill only")
+	EQUAL(said(from)[1], SAID .. L.find.trainerNextSkill:format(120, L.rank[8617], L.rank[8618], 125), "a rank that asks for skill only")
 
 	W.spells = {}
 	skill(nil)
@@ -231,7 +273,7 @@ TEST("where trainer says what the next rank takes and lists the character's trai
 	WOW_STUB.Slash("instructor")
 	lines = said(from)
 	EQUAL(lines[1], SAID .. L.find.noSkill, "without Skinning, that is said first")
-	EQUAL(lines[2], SAID .. L.find.trainerFirst:format(L.rank[8615]), "and that a trainer teaches the first rank")
+	EQUAL(lines[2], SAID .. L.find.trainerFirst:format(L.rank[8613]), "and that a trainer teaches the first rank")
 
 	W.player.skill, W.player.faction, W.spells = before, faction, spells
 	WOW_STUB.Fire("SKILL_LINES_CHANGED")
@@ -240,13 +282,13 @@ end)
 TEST("the chat says once that a rank can be learned, the moment it can be", function()
 	local before, spells, level = W.player.skill, W.spells, W.player.level
 	ns.toldTraining = nil
-	W.spells = { [8615] = true, [8619] = true }
+	W.spells = { [8613] = true, [8617] = true }
 	skill(124)
 	local from = #WOW_STUB.chat
 	-- One point more, and Expert Skinning can be learned.
 	skill(125)
 	EQUAL(#said(from), 1, "one line")
-	EQUAL(said(from)[1], SAID .. L.chat.canTrain:format(L.rank[8620]), "naming the rank")
+	EQUAL(said(from)[1], SAID .. L.chat.canTrain:format(L.rank[8618]), "naming the rank")
 	-- Not again at the next point, nor on a refresh.
 	skill(126)
 	ns.ApplySettings()
@@ -254,7 +296,7 @@ TEST("the chat says once that a rank can be learned, the moment it can be", func
 
 	-- Artisan Skinning asks for level 35 as well: nothing until the level is reached.
 	ns.toldTraining = nil
-	W.spells = { [8615] = true, [8619] = true, [8620] = true }
+	W.spells = { [8613] = true, [8617] = true, [8618] = true }
 	W.player.level = 30
 	skill(250)
 	from = #WOW_STUB.chat
@@ -265,11 +307,11 @@ TEST("the chat says once that a rank can be learned, the moment it can be", func
 	W.player.level = 35
 	WOW_STUB.Fire("PLAYER_LEVEL_UP", 35)
 	EQUAL(#said(from), 1, "one line at level 35")
-	EQUAL(said(from)[1], SAID .. L.chat.canTrain:format(L.rank[10769]), "naming Artisan Skinning")
+	EQUAL(said(from)[1], SAID .. L.chat.canTrain:format(L.rank[10768]), "naming Artisan Skinning")
 
 	-- The last rank learned: nothing more, whatever the skill.
 	ns.toldTraining = nil
-	W.spells = { [8615] = true, [8619] = true, [8620] = true, [10769] = true }
+	W.spells = { [8613] = true, [8617] = true, [8618] = true, [10768] = true }
 	skill(299)
 	from = #WOW_STUB.chat
 	skill(300)
@@ -356,4 +398,32 @@ TEST("Shift with a right click on an icon puts the place into the chat box, as a
 	CHECK(L.spotHint:find("Shift", 1, true), "and names Shift")
 	WOW_STUB.Run(icon, "OnLeave")
 	skill(before)
+end)
+
+TEST("a trainer that serves both sides is the character's own on either side", function()
+	local places = 0
+	for _, entry in pairs(ns.Trainers) do
+		if entry[3] == "AH" then
+			places = places + #entry[4]
+		end
+	end
+	CHECK(places > 0, "the table has a trainer of both sides")
+	local faction = W.player.faction
+	for _, side in ipairs({ "Horde", "Alliance" }) do
+		W.player.faction = side
+		local mine = 0
+		for _, trainer in ipairs(ns.FindTrainers("")) do
+			if trainer.mine then
+				mine = mine + 1
+			end
+		end
+		local own = 0
+		for _, entry in pairs(ns.Trainers) do
+			if entry[3] == (side == "Horde" and "H" or "A") then
+				own = own + #entry[4]
+			end
+		end
+		EQUAL(mine, own + places, side .. ": its own trainers and those of both sides")
+	end
+	W.player.faction = faction
 end)

@@ -14,7 +14,8 @@ ns.Locales.esMX = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que sus áreas no se muestran: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos quedan apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s: los nombres de Desuello, de sus rangos y de los cueros son ya en cada idioma los del propio juego, y cada traducción se ha releído.",
+	updated = "Actualizado a %s. Usa /skinf siguiente para marcar la siguiente parada de la ruta incluso con el mapa cerrado.",
+	switchedOff = "Los iconos están apagados. Presiona con el clic derecho en el botón de Desuello del mapa, o escribe |cff6ed1ff/skinf|r show, y vuelven.",
 
 	skill = "Desuello",
 	level = "Nivel",
@@ -48,6 +49,7 @@ ns.Locales.esMX = {
 	spotHint = "Clic izquierdo: ficha    Clic derecho: marcador    Shift + clic derecho: compartir",
 	waypoint = "Marcador",
 	waypointSet = "Marcador puesto: %s (%d, %d)",
+	waypointArrived = "Marcador quitado: has llegado.",
 	waypointUnavailable = "Este cliente no permite que los addons pongan marcadores en el mapa.",
 
 	spot = "Área de desuello",
@@ -67,16 +69,17 @@ ns.Locales.esMX = {
 	share = "Área de desuello en %s: %s",
 	sharePlain = "Área de desuello en %s",
 	rank = {
-		[8615] = "Aprendiz de desuello",
-		[8619] = "Oficial de desuello",
-		[8620] = "Desuello experto",
-		[10769] = "Artesano de desuello",
+		[8613] = "Aprendiz de desuello",
+		[8617] = "Oficial de desuello",
+		[8618] = "Desuello experto",
+		[10768] = "Artesano de desuello",
 	},
 
 	-- Lo que dice de sí mismo y de la zona el botón del mapa.
 	button = {
 		click = "Clic: las opciones del addon.",
 		rightClick = "Clic derecho: activa o desactiva los iconos del mapa.",
+		off = "Apagado. Clic derecho: enciende los iconos.",
 		controlClick = "Ctrl+clic: un marcador en el área más cercana de tu zona.",
 		yourSkill = "Tu Desuello: %d",
 		zoneAreas = "%s: %d de %d áreas a tu alcance",
@@ -116,7 +119,7 @@ ns.Locales.esMX = {
 	routeNone = "Nada en esta zona coincide con la ruta actual.",
 
 	find = {
-		heading = "Dónde da un desuello %s: qué parte de los desuellos lo dan y en cuántas áreas",
+		heading = "Dónde da un desuello %s, primero las zonas que más lo dan: qué parte de los desuellos lo dan y en cuántas áreas",
 		line = "%d. %s   %d%%   niveles %s   %s",
 		more = "... y %d zonas más",
 		oneBeast = "Dónde vive %s: primero las zonas con más áreas",
@@ -143,9 +146,11 @@ ns.Locales.esMX = {
 		trainerNextLevel = "Tu Desuello es %d. %s está aprendido; %s necesita %d de habilidad y nivel %d.",
 		trainerAll = "Tu Desuello es %d y ya sabes todos los rangos: ningún instructor tiene más que enseñar.",
 		trainerList = "Instructores de Desuello, uno por línea. Haz clic en uno para abrir el mapa donde está.",
+		trainerListRank = "Instructores de Desuello que enseñan %s, uno por línea. Haz clic en uno para abrir el mapa donde está.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... y %d del otro bando, que no se listan.",
 		trainerNoZone = 'Ningún instructor de Desuello está en una zona llamada "%s".',
+		trainerNoRankZone = 'Ningún instructor de Desuello de la zona "%s" enseña %s: /skinf where trainer indica quién lo enseña.',
 	},
 
 	chat = {
@@ -154,13 +159,15 @@ ns.Locales.esMX = {
 		filterSkinnable = "Mostrando solo criaturas que puedes desollar.",
 		filterAll = "Mostrando todas las criaturas.",
 		mapShown = "Iconos del mapa activados.",
-		mapHidden = "Iconos del mapa ocultos.",
+		mapHidden = "Iconos del mapa ocultos. No se dibuja nada en el mapa ni en el minimapa.",
 		minimapOn = "Iconos del minimapa activados.",
+		minimapUnseen = "Los iconos del minimapa están activados, pero los iconos están ocultos, así que no hay nada en el minimapa. /skinf map los vuelve a mostrar.",
 		minimapOff = "Iconos del minimapa ocultos.",
 		refreshed = "Actualizado.",
 		inCombat = "En combate el juego no deja que un addon abra sus ventanas, el mapa y las opciones entre ellas. Pídelo otra vez al terminar el combate.",
 		canTrain = "Ya puedes aprender %s. Lo enseña un instructor: /skinf donde instructor dice dónde.",
 		routeOff = "Ruta desactivada.",
+		routeUnseen = "La ruta está activada, pero los iconos están ocultos, así que no se dibuja nada. /skinf map los vuelve a mostrar.",
 		routeSkill = "Ruta para subir activada: las bestias más duras que puedes desollar en esta zona. Para quitarla: /skinf ruta no.",
 		routeLeather = "Ruta por cuero activada: %s. Para quitarla: /skinf ruta no.",
 
@@ -182,10 +189,13 @@ ns.Locales.esMX = {
 		noSkill = "Desuello: no aprendido",
 		zones = "Zonas: %d cargadas con %d áreas, %d no encontradas en este cliente",
 		spots = "Este mapa: %d de %d áreas visibles",
+		switches = "Iconos del mapa: %s   Iconos del minimapa: %s   Puntos en continentes y mapa mundial: %s",
+		on = "activados",
+		off = "apagados",
 		libraries = "Bibliotecas: %s",
 		statusMissing = "no cargada",
 		discoveries = "Criaturas descubiertas guardadas: %d",
-		errors = "Errores guardados: %d. /skinf errores los muestra.",
+		errors = "Errores guardados: %d, %d de esta versión. /skinf errores los muestra.",
 	},
 
 	help = {
@@ -197,7 +207,7 @@ ns.Locales.esMX = {
 		H("donde habilidad | instructor", "dónde subir tu habilidad o aprender el siguiente rango"),
 		H("donde basto | jabalí | Durotar", "de dónde sale un cuero, dónde vive una bestia o las áreas de una zona"),
 		H("minimapa", "iconos del minimapa, sí o no"),
-		H("marcador", "un marcador en el área más cercana de tu zona"),
+		H("marcador | siguiente", "marca el punto más cercano o la siguiente parada de la ruta"),
 		H("descubrir", "pon en el mapa la bestia que tienes seleccionada"),
 		H("estado | errores", "qué se cargó y qué falló"),
 		H("actualizar", "vuelve a leerlo todo"),

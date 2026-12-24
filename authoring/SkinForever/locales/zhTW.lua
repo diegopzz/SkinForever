@@ -14,7 +14,8 @@ ns.Locales.zhTW = {
 	zonesUnresolved = "這些區域不存在於此用戶端，因此其剝皮區已隱藏：%s",
 	noLibrary = "地圖函式庫（HereBeDragons-Pins）未載入。在重新安裝插件之前，圖示將保持關閉。",
 	-- 只對上次遊玩時使用舊版的角色說一次。每個版本都會重新改寫。
-	updated = "已更新至 %s：剝皮、其等級和皮革的名稱現在在各語言中都與遊戲本身一致，所有翻譯都已重新校對。",
+	updated = "已更新至 %s。即使地圖已關閉，也能使用 /skinf next 標記路線上的下一站。",
+	switchedOff = "圖示已關閉。在地圖上右鍵點擊剝皮按鈕，或輸入 |cff6ed1ff/skinf|r show，即可重新開啟。",
 
 	skill = "剝皮",
 	level = "等級",
@@ -48,6 +49,7 @@ ns.Locales.zhTW = {
 	spotHint = "左鍵點擊：詳細資訊    右鍵點擊：導航點    Shift+右鍵點擊：分享",
 	waypoint = "導航點",
 	waypointSet = "導航點已設置：%s (%d, %d)",
+	waypointArrived = "導航點已移除：你已抵達。",
 	waypointUnavailable = "此用戶端不允許插件在地圖上設置導航點。",
 
 	spot = "剝皮區",
@@ -68,16 +70,17 @@ ns.Locales.zhTW = {
 
 	-- 剝皮的各個等級，以學習該等級的法術編號區分。遊戲本身會先說出這些名稱。
 	rank = {
-		[8615] = "初級剝皮",
-		[8619] = "中級剝皮",
-		[8620] = "高級剝皮",
-		[10769] = "專家級剝皮",
+		[8613] = "初級剝皮",
+		[8617] = "中級剝皮",
+		[8618] = "高級剝皮",
+		[10768] = "專家級剝皮",
 	},
 
 	-- 地圖上的按鈕對自己與對所在區域的說明。
 	button = {
 		click = "點擊：開啟插件的設定。",
 		rightClick = "右鍵點擊：開啟或關閉地圖圖示。",
+		off = "已關閉。右鍵點擊：開啟圖示。",
 		controlClick = "Ctrl+點擊：在所在區域最近的剝皮區設置導航點。",
 		yourSkill = "你的剝皮技能：%d",
 		zoneAreas = "%s：你的技能範圍內有 %d / %d 個剝皮區",
@@ -117,7 +120,7 @@ ns.Locales.zhTW = {
 	routeNone = "這個區域內沒有符合目前路線的剝皮區。",
 
 	find = {
-		heading = "剝皮取得 %s 的地點：產出它的比例，以及剝皮區的數量",
+		heading = "剝皮取得 %s 的地點，產出最多的區域在前：產出它的比例，以及剝皮區的數量",
 		line = "%d. %s   %d%%   等級 %s   %s",
 		more = "... 還有 %d 個區域",
 		oneBeast = "%s 的棲息地：剝皮區最多的區域排在前面",
@@ -144,9 +147,11 @@ ns.Locales.zhTW = {
 		trainerNextLevel = "你的剝皮技能為 %d。已學會 %s；%s 需要 %d 點技能與等級 %d。",
 		trainerAll = "你的剝皮技能為 %d，且所有階級都已學會：沒有訓練師能教你更多了。",
 		trainerList = "剝皮訓練師列表，每位一行。點擊即可開啟該訓練師所在地點的地圖。",
+		trainerListRank = "傳授%s的剝皮訓練師列表，每位一行。點擊即可開啟該訓練師所在地點的地圖。",
 		trainerLine = "%d. %s",
 		trainerHidden = "... 另有 %d 位對立陣營的訓練師，未列出。",
 		trainerNoZone = "沒有剝皮訓練師位於名稱含「%s」的區域。",
+		trainerNoRankZone = "區域「%s」中沒有剝皮訓練師傳授%s：/skinf where trainer 會列出傳授的訓練師。",
 	},
 
 	chat = {
@@ -155,13 +160,15 @@ ns.Locales.zhTW = {
 		filterSkinnable = "只顯示你能剝皮的生物。",
 		filterAll = "顯示所有生物。",
 		mapShown = "地圖圖示已開啟。",
-		mapHidden = "地圖圖示已關閉。",
+		mapHidden = "地圖圖示已關閉。地圖與小地圖上都不會繪製任何圖示。",
 		minimapOn = "小地圖圖示已開啟。",
+		minimapUnseen = "小地圖圖示已開啟，但圖示已關閉，所以小地圖上不會顯示任何內容。/skinf map 可重新開啟。",
 		minimapOff = "小地圖圖示已關閉。",
 		refreshed = "已重新整理。",
 		inCombat = "戰鬥中，遊戲會阻止插件開啟視窗，地圖與設定也在其中。請在戰鬥結束後再試一次。",
 		canTrain = "你現在可以學習 %s 了。可向訓練師學習：輸入 /skinf where trainer 查詢地點。",
 		routeOff = "路線已關閉。",
+		routeUnseen = "路線已開啟，但圖示已關閉，所以不會繪製任何內容。/skinf map 可重新開啟。",
 		routeSkill = "提升技能路線已開啟：這個區域中你能剝皮的最難野獸。輸入 /skinf route off 可結束。",
 		routeLeather = "皮革路線已開啟：%s。輸入 /skinf route off 可結束。",
 
@@ -183,10 +190,13 @@ ns.Locales.zhTW = {
 		noSkill = "剝皮：尚未學習",
 		zones = "區域：已載入 %d 個，共 %d 個剝皮區，%d 個在此用戶端上找不到",
 		spots = "目前地圖：顯示 %d / %d 個剝皮區",
+		switches = "地圖圖示：%s   小地圖圖示：%s   大陸與世界地圖上的點：%s",
+		on = "開",
+		off = "關",
 		libraries = "函式庫：%s",
 		statusMissing = "未載入",
 		discoveries = "已儲存的發現紀錄：%d",
-		errors = "錯誤紀錄：%d 筆。輸入 /skinf errors 可查看。",
+		errors = "錯誤紀錄：%d 筆，其中 %d 筆來自本版本。輸入 /skinf errors 可查看。",
 	},
 
 	help = {
@@ -198,7 +208,7 @@ ns.Locales.zhTW = {
 		H("where skill | trainer", "到哪裡提升技能，或到哪裡學習下一個階級"),
 		H("where rugged | devilsaur | boar | Durotar", "查詢皮革來源、野獸棲息地，或某個區域的剝皮區"),
 		H("minimap", "開啟或關閉小地圖上的圖示"),
-		H("waypoint", "在所在區域最近的剝皮區設置導航點"),
+		H("waypoint | next", "標記最近的地點或路線上的下一站"),
 		H("discover", "把你目前選取的野獸標記到地圖上"),
 		H("status | errors", "載入了什麼，以及出了什麼錯"),
 		H("refresh", "重新讀取所有資料"),

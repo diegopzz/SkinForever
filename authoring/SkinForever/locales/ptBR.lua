@@ -14,7 +14,8 @@ ns.Locales.ptBR = {
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s: os nomes de Esfolamento, de seus níveis e dos couros agora são os do próprio jogo em cada idioma, e cada tradução foi relida.",
+	updated = "Atualizado para %s. Use /skinf next para marcar a próxima parada da rota mesmo com o mapa fechado.",
+	switchedOff = "Os ícones estão desligados. Clique com o direito no botão de Esfolamento do mapa, ou digite |cff6ed1ff/skinf|r show, e eles voltam.",
 
 	skill = "Esfolamento",
 	level = "Nível",
@@ -48,6 +49,7 @@ ns.Locales.ptBR = {
 	spotHint = "Clique esquerdo: ficha    Clique direito: marcador    Shift + clique direito: compartilhar",
 	waypoint = "Marcador",
 	waypointSet = "Marcador colocado: %s (%d, %d)",
+	waypointArrived = "Marcador removido: você chegou.",
 	waypointUnavailable = "Este cliente não deixa os addons colocarem marcadores no mapa.",
 
 	spot = "Área de esfolamento",
@@ -67,16 +69,17 @@ ns.Locales.ptBR = {
 	share = "Área de esfolamento em %s: %s",
 	sharePlain = "Área de esfolamento em %s",
 	rank = {
-		[8615] = "Esfolamento de Aprendiz",
-		[8619] = "Esfolamento Profissional",
-		[8620] = "Esfolamento de Perito",
-		[10769] = "Esfolamento de Artífice",
+		[8613] = "Esfolamento de Aprendiz",
+		[8617] = "Esfolamento Profissional",
+		[8618] = "Esfolamento de Perito",
+		[10768] = "Esfolamento de Artífice",
 	},
 
 	-- O que o botão do mapa diz de si e da zona.
 	button = {
 		click = "Clique: as opções do addon.",
 		rightClick = "Clique direito: liga ou desliga os ícones do mapa.",
+		off = "Desligado. Clique direito: liga os ícones.",
 		controlClick = "Ctrl+clique: um marcador na área mais próxima da sua zona.",
 		yourSkill = "Seu Esfolamento: %d",
 		zoneAreas = "%s: %d de %d áreas ao seu alcance",
@@ -116,7 +119,7 @@ ns.Locales.ptBR = {
 	routeNone = "Nada nesta zona combina com a rota atual.",
 
 	find = {
-		heading = "Onde um esfolamento dá %s: que parte dos esfolamentos o dá, e em quantas áreas",
+		heading = "Onde um esfolamento dá %s, primeiro as zonas que mais o dão: que parte dos esfolamentos o dá, e em quantas áreas",
 		line = "%d. %s   %d%%   níveis %s   %s",
 		more = "... e mais %d zonas",
 		oneBeast = "Onde %s vive: primeiro as zonas com mais áreas",
@@ -143,9 +146,11 @@ ns.Locales.ptBR = {
 		trainerNextLevel = "Seu Esfolamento é %d. %s está aprendido; %s precisa de %d de habilidade e nível %d.",
 		trainerAll = "Seu Esfolamento é %d e você já aprendeu tudo: nenhum instrutor tem mais para ensinar.",
 		trainerList = "Instrutores de Esfolamento, um por linha. Clique em um para abrir o mapa onde ele está.",
+		trainerListRank = "Instrutores de Esfolamento que ensinam %s, um por linha. Clique em um para abrir o mapa onde ele está.",
 		trainerLine = "%d. %s",
 		trainerHidden = "... e %d da outra facção, não listados.",
 		trainerNoZone = 'Nenhum instrutor de Esfolamento está numa zona chamada "%s".',
+		trainerNoRankZone = 'Nenhum instrutor de Esfolamento da zona "%s" ensina %s: /skinf where trainer mostra quem ensina.',
 	},
 
 	chat = {
@@ -154,13 +159,15 @@ ns.Locales.ptBR = {
 		filterSkinnable = "Mostrando só as criaturas que você pode esfolar.",
 		filterAll = "Mostrando todas as criaturas.",
 		mapShown = "Ícones do mapa ativados.",
-		mapHidden = "Ícones do mapa ocultos.",
+		mapHidden = "Ícones do mapa ocultos. Nada é desenhado no mapa nem no minimapa.",
 		minimapOn = "Ícones do minimapa ativados.",
+		minimapUnseen = "Os ícones do minimapa estão ativados, mas os ícones estão ocultos, então não há nada no minimapa. /skinf map os traz de volta.",
 		minimapOff = "Ícones do minimapa ocultos.",
 		refreshed = "Atualizado.",
 		inCombat = "Em combate o jogo não deixa um addon abrir suas janelas, entre elas o mapa e as opções. Peça de novo quando o combate acabar.",
 		canTrain = "Você já pode aprender %s. Um instrutor ensina: /skinf where trainer diz onde.",
 		routeOff = "Rota desligada.",
+		routeUnseen = "A rota está ativada, mas os ícones estão ocultos, então nada é desenhado. /skinf map os traz de volta.",
 		routeSkill = "Rota de habilidade ligada: as feras mais duras que você esfola nesta zona. /skinf route off a desliga.",
 		routeLeather = "Rota de couro ligada: %s. /skinf route off a desliga.",
 
@@ -182,10 +189,13 @@ ns.Locales.ptBR = {
 		noSkill = "Esfolamento: não aprendido",
 		zones = "Zonas: %d carregadas com %d áreas, %d não encontradas neste cliente",
 		spots = "Este mapa: %d de %d áreas visíveis",
+		switches = "Ícones do mapa: %s   Ícones do minimapa: %s   Pontos nos continentes e no mapa-múndi: %s",
+		on = "ligados",
+		off = "desligados",
 		libraries = "Bibliotecas: %s",
 		statusMissing = "não carregado",
 		discoveries = "Criaturas descobertas guardadas: %d",
-		errors = "Erros guardados: %d. /skinf errors os mostra.",
+		errors = "Erros guardados: %d, %d desta versão. /skinf errors os mostra.",
 	},
 
 	help = {
@@ -197,7 +207,7 @@ ns.Locales.ptBR = {
 		H("where skill | trainer", "onde subir sua habilidade ou aprender a próxima graduação"),
 		H("where rugged | devilsaur | boar | Durotar", "de onde vem um couro, onde uma fera vive ou as áreas de uma zona"),
 		H("minimap", "liga ou desliga os ícones do minimapa"),
-		H("waypoint", "um marcador na área mais próxima da sua zona"),
+		H("waypoint | next", "marcar o local mais próximo ou a próxima parada da rota"),
 		H("discover", "põe no mapa a fera que você selecionou"),
 		H("status | errors", "o que foi carregado e o que deu errado"),
 		H("refresh", "lê tudo de novo"),

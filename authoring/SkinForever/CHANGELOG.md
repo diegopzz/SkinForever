@@ -1,5 +1,175 @@
 # Changes
 
+## 2.12.0
+
+### Added
+
+- Use `/skinf next` or `/skinf siguiente` to mark the next route stop in your current zone.
+  With the map closed it plans from your position. With routes off it suggests one skill stop
+  and leaves the route setting alone.
+
+### Navigation
+
+- The nearest waypoint and route planner now account for the width and height of each zone.
+  When skill and density tie, nearby stops take priority over distant ones.
+- Route planning reads your position once for the whole plan.
+- A rejected waypoint gives a single message explaining the failure.
+- The waypoint search checks the zone size once and visits each visible spot once.
+
+## 2.11.1
+
+### Fixed
+
+- Reopening the same map resumes the route from the current position. Closing the map releases its pins.
+- A waypoint that belongs to the player is left alone while the client cannot identify it.
+  The add-on checks again before clearing its own marker on arrival.
+- Arriving within half a second of setting a waypoint now counts. A marker placed underfoot stays.
+- Invalid saved discoveries are skipped without deleting them.
+- Skinning ignores off-map positions and malformed legacy entries.
+- Invalid saved switches return to their defaults. Valid switches keep their settings.
+
+### Performance
+
+- Repeated skill notifications skip rebuilding the maps when the effective skill is unchanged.
+
+## 2.11.0
+
+### Added
+
+- **What a skin gives, for every creature.** The 22 creatures of which nothing was on record,
+  which only Wowhead's list names (the six frenzy fish, Onyxia, and creatures new in Forever
+  such as the Deepscar yetis, Moonstrider and the crocolisks of the marsh), say now what
+  skinning them gives. So does every creature whose page in Wowhead's database for WoW: Forever
+  was read (60 creatures): the page's own Skinning list, whole and as it stands today.
+  Skin to Win's table, which the add-on took alone, is read from the item pages' "Skinned from"
+  lists, which do not name every creature: it has no Heavy Leather for Highland Tortoise (21%)
+  and no Light Leather for Bloodtalon Matriarch (40%). The frenzy fish give Shiny Fish Scales
+  and no leather, so they are no longer taken for a source of light leather.
+- **More places of the beasts.** The pages of 169 creatures in Wowhead's database for WoW:
+  Forever were read: where they stand in the zones new in Forever and beyond the areas the other
+  sources had is on the map, 1,836 areas across 44 zones from 26,183 spawn
+  points (1,763 from 23,936 before), and 849 of the 991 creatures have spawn points (786
+  before).
+
+## 2.10.5
+
+### Fixed
+
+- The route's line, as 2.10.4 tied its ends, would not have been drawn in the game: each end
+  was tied to its frame with a list of arguments the client refuses. A line's end takes a point,
+  a frame and two offsets (SimpleLine, in the client's API documentation, read after 2.10.4 was
+  built); a region's own point takes a point, a frame, the frame's point and two offsets, and
+  that was what the line's ends were given. The stand-in client took any list, so no scenario
+  saw it; it now refuses what the client refuses, for a region's points and for a line's ends
+  (tools/harness/stub_frames.lua).
+
+## 2.10.4
+
+### Fixed
+
+- With the icons switched off, the minimap kept its icons and a route kept its line, although the
+  switch's own word is that nothing is drawn then. So it is now: the icons' switch takes the
+  minimap's icons and the route off with them. The route command, and the minimap's switched on
+  while the icons are off, say why nothing is drawn, and the command that brings the icons back.
+- On OpenMap's map the green route stood a good way from the character: where the line went was
+  worked out from the scroll of the client's map, which OpenMap moves its own way. Each end of a
+  line is now tied to a frame the map library keeps at the line's place, as it keeps the icons, so
+  the line runs between the places the icons are at: on the client's map, on OpenMap's, and on the
+  view OpenMap draws in a fight. What runs past the window is cut off at its edge.
+- Where the client keeps a unit's name to itself, as in a dungeon or against other players,
+  mousing over a beast or targeting one put `attempt to index local 'guid' (a secret string
+  value ...)` in the error log, again and again. Such a beast is passed over now, without an error.
+
+### Changed
+
+- `/skinf status` says how many of the errors on record come from the version running, so that a
+  log carried over from an older version no longer looks like the current one's errors.
+
+## 2.10.3
+
+### Fixed
+
+- With OpenMap installed, its seamless map showed the zones next to the one whose map was open,
+  but only that one had its icons: an icon belongs to one zone's map, and OpenMap sets on its map
+  only the icons an add-on registers for the zones around the one viewed. Every zone in view is
+  registered now, and again when the view has moved on, so the icons follow as the map is panned;
+  zoomed out far enough they are dots, where the setting asks for them. Without OpenMap nothing
+  changes.
+- Changing the map was slow with many icons on it, above all with the dots of a whole
+  continent: every icon was taken off the map on its own, and the map library walked the pins
+  on the map for each. They are taken off all at once now.
+
+## 2.10.2
+
+### Fixed
+
+- The green route line stayed where it had been planned, and jumped at every skinning skill
+  point. It follows you now: it starts where you stand and moves with you as you walk, an area
+  you reach leaves it and the line goes on to the next ones, and those keep their order, so a
+  skill point or a changed setting no longer makes the line jump. `/skinf route skill` and
+  `/skinf route leather` plan it anew from where you stand, as does entering another zone, and
+  the route no longer leads into the area you are standing in.
+- A waypoint put on an area was not followed by the game's arrow: the arrow stayed on a quest
+  or went from one quest to another. It follows the marker now, as it does for a marker you
+  click on the map.
+
+### Changed
+
+- A marker goes away when you arrive, with one line in chat; one you put where you already are
+  stays. After a reload, the marker is still known as this add-on's.
+- `/skinf waypoint`, and Control with a click on the map button, go to the nearest area you are
+  not standing in already.
+
+## 2.10.1
+
+### Fixed
+
+- The icons could be switched off in the add-on's own settings, and nothing said so: the chat
+  said the add-on was ready, the button on the map looked the same, and the map stayed empty. A
+  right click on that button now switches the add-on on with the icons, where before it said
+  "on" over a map that stayed empty, and `/skinf show` switches the map's icons on with the
+  rest, where before it said the same over that empty map.
+
+### Added
+
+- While the icons are switched off, one line in chat says so as the add-on loads, and how to
+  switch them back on; the button on the map is dimmed, and under the mouse it says it is off.
+- `/skinf status` lists each switch, on or off: the icons on the map, the icons on the minimap,
+  and the dots on the continent and world maps.
+
+## 2.10.0
+
+### Added
+
+- The areas of 70 more skinnable beasts are on the map: in Mount Hyjal, Zephras Isle,
+  Riverglades and Shen'dralas, and in places of the older zones where no other source had
+  them. Their spawn points are read from the page of each creature on Wowhead's database for
+  WoW: Forever, where players' own counts are kept. 1,763 areas in 44 zones now, where 2.9.1
+  had 1,612 in 41.
+
+### Fixed
+
+- The pages of some beasts had spawn points in zones they were already shown in, beyond every
+  area they had there (Black Drake in Burning Steppes had 48 on record and 3). The 272 points
+  beyond the areas are on the map now.
+- No rank of Skinning was ever seen as learned. The add-on asked the game about the spells the
+  classic database's trainers teach, and the trainers of WoW: Forever teach the ranks under
+  other numbers. So `/skinf where trainer` always spoke of Apprentice, and the line that a rank
+  can be learned was never said.
+- Trainers were missing: Wowhead's list of the trainers of Skinning in WoW: Forever has 23, the
+  add-on had 15. The 8 new in Forever are in, a Junior Skinning Trainer in six starting zones and
+  two Skinners on Zephras Isle, standing where their own pages in Wowhead's database have them.
+- Jayla, whose faction Forever changed, and Rand Rhobart serve both sides, and are listed to both;
+  each side saw only its own before.
+- `/skinf where trainer` lists only the trainers that teach the rank the character learns next: a
+  Junior Skinning Trainer teaches Apprentice only.
+
+### Changed
+
+- `/skinf where` with a leather or an item says in its first line how its zones are ordered:
+  the ones that give the most first, by how often skinning gives the item taken with how many
+  areas lie there.
+
 ## 2.9.1
 
 ### Fixed

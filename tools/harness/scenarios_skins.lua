@@ -72,8 +72,8 @@ end
 
 TEST("the data says what one skin of a creature gives, and how likely each result is", function()
 	EQUAL(known(), 991, "creatures in the data")
-	EQUAL(count(ns.Skins), 969, "of them have skin results on record")
-	EQUAL(count(ns.Items), 41, "items a skin can give")
+	EQUAL(count(ns.Skins), 991, "and every one of them has skin results on record")
+	EQUAL(count(ns.Items), 47, "items a skin can give")
 	for creatureID, results in pairs(ns.Skins) do
 		CHECK(ns.creatures[creatureID] ~= nil, "creature " .. creatureID .. " is in the data")
 		CHECK(#results > 0, "creature " .. creatureID .. " has a result")
@@ -98,15 +98,21 @@ TEST("the data says what one skin of a creature gives, and how likely each resul
 	EQUAL(ns.SkinChance(boar, 2318), 40, "of another")
 	EQUAL(ns.SkinChance(boar, 15417), 0, "and none of one it never gives")
 
-	local unrecorded = nil
-	for id, creature in pairs(ns.creatures) do
-		if not ns.Skins[id] and creature.tier and not creature.discovered then
-			unrecorded = creature
-		end
-	end
-	CHECK(unrecorded ~= nil, "a creature nothing is on record for")
-	EQUAL(ns.SkinText(unrecorded), L.leather[unrecorded.tier], "gives the leather of its level, and that is what is said")
-	EQUAL(ns.SkinChance(unrecorded, ns.LeatherItems[unrecorded.tier]), 100, "counted as certain to")
+	-- Where the page of a creature in Wowhead's database was read, the list it made for its Skinning
+	-- tab is what a skin gives: the counts Skin to Win's tables are built from, as they stand today.
+	local yeti = ns.creatures[274259]
+	EQUAL(yeti.name, "Deepscar Yeti", "a creature Skin to Win has nothing on record for")
+	EQUAL(ns.SkinText(yeti), "Rugged Leather 47%, Fel Leather 39%, Pristine Hide 7%, Rugged Hide 4%, Fel Hide 2%",
+		"what its page says, likeliest first")
+	EQUAL(ns.SkinChance(yeti, 248825), 39, "and the chance of one of them")
+	EQUAL(ns.SkinChance(ns.creatures[260809], 4234), 21, "Highland Tortoise gives Heavy Leather, which Skin to Win's table lacks")
+
+	-- A creature nothing is on record for gives the leather of its level, and that is what is said.
+	-- One is made up for it here: since the pages of Wowhead's database were read, every creature of
+	-- the data may have a skin on record, and this is to hold whatever the data says.
+	local unrecorded = { id = 424241, name = "Unrecorded", tier = "medium" }
+	EQUAL(ns.SkinText(unrecorded), L.leather.medium, "gives the leather of its level, and that is what is said")
+	EQUAL(ns.SkinChance(unrecorded, ns.LeatherItems.medium), 100, "counted as certain to")
 	EQUAL(ns.SkinChance(unrecorded, 15417), 0, "and as never giving anything else")
 end)
 
@@ -135,8 +141,9 @@ TEST("only what can be skinned in WoW Forever is in the data: none of the old li
 	-- what can be skinned there is read from its own data, not remembered from another version.
 	CHECK(ns.creatures[1512] ~= nil, "Duskbat is in the data")
 	CHECK(ns.Skins[1512] ~= nil, "with skins of it on record")
-	-- The creatures nothing has a skin of on record are those Wowhead's list names alone: 22, each
-	-- with a level, so that the leather of it is said for its place.
+	-- The creatures nothing had a skin of on record were those Wowhead's list names alone, 22: each
+	-- has a level, so that the leather of it is said for its place. Since their pages in Wowhead's
+	-- database were read, each says what its Skinning tab lists.
 	local unrecorded = 0
 	for id, creature in pairs(ns.creatures) do
 		if not creature.discovered and not ns.Skins[id] then
@@ -144,8 +151,9 @@ TEST("only what can be skinned in WoW Forever is in the data: none of the old li
 			CHECK(creature.level ~= nil and creature.tier ~= nil, "creature " .. id .. " has a level and a leather")
 		end
 	end
-	EQUAL(unrecorded, 22, "the creatures of Wowhead's list alone")
-	CHECK(ns.creatures[1193] ~= nil and ns.Skins[1193] == nil, "Loch Frenzy, which the old lists did not have, is among them")
+	EQUAL(unrecorded, 0, "the creatures without a skin on record")
+	CHECK(ns.creatures[1193] ~= nil, "Loch Frenzy, which the old lists did not have, is in the data")
+	EQUAL(ns.SkinText(ns.creatures[1193]), "Shiny Fish Scales 100%", "and says what its page lists: no leather")
 	CHECK(ns.creatures[272391] ~= nil, "and Moonstrider, which the old lists had, is kept")
 end)
 
@@ -214,7 +222,7 @@ TEST("a place's line says what players' skins gave there, leaving out what canno
 		places = places + #ns.zones[mapID].spots
 	end
 	EQUAL(checked, places, "every place was compared")
-	EQUAL(places, 1612 + 2, "the data's 1612 places and the two the session discovered")
+	EQUAL(places, 1836 + 2, "the data's 1836 places and the two the session discovered")
 	CHECK(withLine > 1500, "most places have a line")
 	skill(before)
 end)
@@ -350,11 +358,11 @@ TEST("find says where a leather comes from, the most of it first, and shows that
 	CHECK(#rugged > 0 and rugged[1].low >= 40, "Rugged Leather comes from beasts of level 40 and up")
 	local scales, scalesWhat = ns.FindSkins("scale")
 	CHECK(#scales > 0, "part of a name finds every item so called")
-	EQUAL(scalesWhat, L.find.several:format(15, "scale"), "and counts them instead of joining fifteen names")
+	EQUAL(scalesWhat, L.find.several:format(17, "scale"), "and counts them instead of joining seventeen names")
 	from = #WOW_STUB.chat
 	WOW_STUB.Slash("find scale")
 	lines = said(from)
-	EQUAL(lines[1], SAID .. L.find.heading:format(L.find.several:format(15, "scale")), "the heading gives the count, not fifteen names")
+	EQUAL(lines[1], SAID .. L.find.heading:format(L.find.several:format(17, "scale")), "the heading gives the count, not seventeen names")
 	CHECK(#lines[1] < 200, "and is short enough for a line of chat")
 	EQUAL(lines[2], SAID .. L.find.line:format(1, ns.ZoneLink(scales[1].mapID, scales[1].name), math.floor(scales[1].percent + 0.5), levels(scales[1]), ns.Areas(scales[1].areas)), "then the zones")
 	skill(before)
