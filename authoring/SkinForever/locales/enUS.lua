@@ -14,7 +14,7 @@ ns.Locales.enUS = {
 	zonesUnresolved = "These zones are not on this client, so their areas are hidden: %s",
 	noLibrary = "The map library (HereBeDragons-Pins) did not load. Icons stay off until the add-on is re-installed.",
 	-- Said once to a character that last played an earlier version. Rewritten with every version.
-	updated = "Updated to %s. Use /skinf next to mark the next route stop, even with the map closed.",
+	updated = "Updated to %s. Try /skinf guide 5 for numbered stops and automatic waypoint updates.",
 	switchedOff = "The icons are switched off. Right-click the skinning button on the map, or type |cff6ed1ff/skinf|r show, and they are back.",
 
 	skill = "Skinning",
@@ -49,6 +49,11 @@ ns.Locales.enUS = {
 	spotHint = "Left-click: details    Right-click: waypoint    Shift-right-click: share",
 	waypoint = "Waypoint",
 	waypointSet = "Waypoint set: %s (%d, %d)",
+	guideDone = "Route complete.",
+	guideStopped = "Guidance stopped.",
+	guideIdle = "No guided route is active.",
+	guideWait = "Guidance is paused. Try again in a moment.",
+	guideUsage = "Choose 3 to 12 stops.",
 	waypointArrived = "Waypoint removed: you have arrived.",
 	waypointUnavailable = "This client does not let add-ons set map waypoints.",
 
@@ -210,8 +215,8 @@ ns.Locales.enUS = {
 		H("waypoint | next", "mark the nearest spot or the next route stop"),
 		H("discover", "put the beast you are targeting on the map"),
 		H("status | errors", "what loaded, and what went wrong"),
-		H("refresh", "read everything in again"),
-		H("options", "open the add-on's settings"),
+		H("options | refresh", "open the add-on's settings / read everything in again"),
+		H("guide [3-12] | skip | stop", "start a guided route, skip a stop or end guidance"),
 		H("help", "this list. The Spanish words work too"),
 	},
 

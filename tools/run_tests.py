@@ -280,6 +280,7 @@ def main(addon):
         sessions = list(GATHERING)
     else:
         scenarios = 'scenarios_locales.lua'
+    sessions.append(("guided route", "enUS", False, ("scenarios_guide.lua",), True, True))
     sessions.append(("navigation and saved data", "enUS", False, ("scenarios_navigation.lua",), True, True))
     for locale in locales_of(addon):
         if locale != 'enUS':

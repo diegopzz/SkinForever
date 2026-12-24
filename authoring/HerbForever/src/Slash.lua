@@ -223,7 +223,7 @@ local function NextStop()
 	local mode = ns.db.routeMode
 	local plan = ns.BuildRoute(ns.playerMapID, ns.route, mode == "off" and "skill" or mode)
 	if plan and not plan.allReached and plan.stops[1] then
-		ns.SetWaypoint(plan.stops[1])
+		ns.SetWaypoint(plan.stops[1], plan)
 	else
 		ns.Print(L.routeNone)
 	end
@@ -388,6 +388,12 @@ SlashCmdList[ADDON:upper()] = ns.Guard("command", function(message)
 		else
 			ns.SetKind(kind or "auto")
 		end
+	elseif name == "guide" or name == "guia" then
+		ns.StartGuide(argument)
+	elseif name == "skip" or name == "saltar" then
+		ns.SkipGuide()
+	elseif name == "stop" or name == "parar" then
+		ns.StopGuide()
 	elseif name == "next" or name == "siguiente" then
 		NextStop()
 	elseif name == "waypoint" or name == "marcador" then

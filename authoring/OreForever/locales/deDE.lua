@@ -28,7 +28,7 @@ L.title = "Ore Forever"
 L.loaded = "%s bereit: %d Erzfundorte in %d Zonen. /oref öffnet die Optionen."
 L.firstRun = "Erstes Mal hier: Öffnet die Weltkarte und drückt die Erz-Schaltfläche an ihrem linken Rand für die Optionen; |cff6ed1ff/oref|r allein öffnet sie ebenfalls. /oref where Zinnvorkommen sagt, wo ein Vorkommen zu finden ist."
 -- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-L.updated = "Auf %s aktualisiert. Mit /oref next markiert Ihr auch bei geschlossener Karte den nächsten Routenpunkt."
+L.updated = "Aktualisiert auf %s. Mit /oref guide 5 werden Ziele nummeriert und Wegpunkte automatisch gesetzt."
 L.zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Fundorte sind daher verborgen: %s"
 
 L.noSkill = "Bergbau nicht gelernt"
@@ -102,7 +102,7 @@ L.help = {
 	H("waypoint | next", "nächsten Fundort oder nächsten Routenpunkt markieren"),
 	H("save", "das Vorkommen unter der Maus auf die Karte setzen"),
 	H("status | errors", "was geladen wurde und was schiefging"),
-	H("refresh", "alles neu einlesen"),
-	H("options", "die Optionen des AddOns öffnen"),
+	H("options | refresh", "die Optionen des AddOns öffnen / alles neu einlesen"),
+	H("guide [3-12] | skip | stop", "Führung starten, Ziel überspringen oder Führung beenden"),
 	H("help", "diese Liste. Die spanischen Wörter funktionieren auch"),
 }

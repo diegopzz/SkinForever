@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s 已就緒：共有 %d 個草藥採集點，分布於 %d 個區域。輸入 /herbf 查看選項。"
 L.firstRun = "第一次使用：開啟地圖，點擊位於其左側邊緣的草藥按鈕即可開啟設定；單獨輸入 |cff6ed1ff/herbf|r 也可以。/herbf where 寧神花 可告訴你草藥在哪裡。"
 -- 對上次使用舊版本的玩家說一次。每個版本都會重寫。
-L.updated = "已更新至 %s。即使地圖已關閉，也能使用 /herbf next 標記路線上的下一站。"
+L.updated = "已更新至 %s。使用 /herbf guide 5 查看各站編號，抵達後會自動標記下一站。"
 L.zonesUnresolved = "這些區域在此用戶端上不存在，因此其採集點不會顯示：%s"
 
 L.noSkill = "尚未學習草藥學"
@@ -101,7 +101,7 @@ L.help = {
 	H("waypoint | next", "標記最近的地點或路線上的下一站"),
 	H("save", "把滑鼠下的草藥標到地圖上"),
 	H("status | errors", "載入了什麼，哪裡出了問題"),
-	H("refresh", "重新讀取全部資料"),
-	H("options", "開啟插件的設定"),
+	H("options | refresh", "開啟插件的設定 / 重新讀取全部資料"),
+	H("guide [3-12] | skip | stop", "開始路線導引、略過一站或結束導引"),
 	H("help", "這份列表。西班牙語的單字同樣有效"),
 }

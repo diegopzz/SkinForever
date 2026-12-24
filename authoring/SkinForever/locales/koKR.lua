@@ -14,7 +14,7 @@ ns.Locales.koKR = {
 	zonesUnresolved = "이 지역들은 이 클라이언트에 없어서 해당 장소가 표시되지 않습니다: %s",
 	noLibrary = "지도 라이브러리(HereBeDragons-Pins)가 로드되지 않았습니다. 애드온을 다시 설치할 때까지 아이콘이 나오지 않습니다.",
 	-- 지난번에 이전 버전으로 플레이한 사람에게 한 번 말합니다. 버전마다 새로 씁니다.
-	updated = "%s 버전으로 업데이트되었습니다. 지도를 닫은 상태에서도 /skinf next 명령어로 경로의 다음 지점을 표시할 수 있습니다.",
+	updated = "%s 버전으로 업데이트되었습니다. /skinf guide 5 명령어로 지점 번호를 표시하고 다음 지점으로 표식을 자동 이동하세요.",
 	switchedOff = "아이콘이 꺼져 있습니다. 지도의 무두질 버튼을 오른쪽 클릭하거나 |cff6ed1ff/skinf|r show를 입력하면 다시 켜집니다.",
 
 	skill = "무두질",
@@ -49,6 +49,11 @@ ns.Locales.koKR = {
 	spotHint = "왼쪽 클릭: 세부 정보    오른쪽 클릭: 표식    Shift + 오른쪽 클릭: 공유",
 	waypoint = "표식",
 	waypointSet = "표식 설정: %s (%d, %d)",
+	guideDone = "경로를 완료했습니다.",
+	guideStopped = "경로 안내를 종료했습니다.",
+	guideIdle = "안내 중인 경로가 없습니다.",
+	guideWait = "경로 안내가 일시 중지되었습니다. 잠시 후 다시 시도하세요.",
+	guideUsage = "지점 수를 3~12개로 설정하세요.",
 	waypointArrived = "표식 해제됨: 도착했습니다.",
 	waypointUnavailable = "이 클라이언트에서는 애드온이 지도에 표식을 설정할 수 없습니다.",
 
@@ -209,8 +214,8 @@ ns.Locales.koKR = {
 		H("waypoint | next", "가장 가까운 지점 또는 경로의 다음 지점 표시"),
 		H("discover", "선택한 야수를 지도에 표시"),
 		H("status | errors", "로드된 것과 잘못된 것"),
-		H("refresh", "모두 다시 읽기"),
-		H("options", "애드온 설정 열기"),
+		H("options | refresh", "애드온 설정 열기 / 모두 다시 읽기"),
+		H("guide [3-12] | skip | stop", "경로 안내 시작, 지점 건너뛰기 또는 안내 종료"),
 		H("help", "이 목록. 스페인어 단어도 사용할 수 있습니다"),
 	},
 

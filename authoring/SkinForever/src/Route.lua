@@ -166,7 +166,7 @@ end
 -- The spots a route should consider in `zone`, best first. A "skill" route prefers the hardest
 -- creatures the character can skin, since those are the ones most likely to raise the skill; a
 -- "leather" route prefers spots with the most creatures of that leather.
-function ns.RouteCandidates(zone, mode, tier, startX, startY, previous)
+function ns.RouteCandidates(zone, mode, tier, startX, startY, previous, limit)
 	if not startX then
 		startX, startY = ns.RouteStart(zone.mapID)
 	end
@@ -217,7 +217,7 @@ function ns.RouteCandidates(zone, mode, tier, startX, startY, previous)
 	end)
 	-- Only the best few are worth a detour; the rest of the zone is left out of the route.
 	local shortlist = {}
-	for index = 1, math.min(#candidates, math.max(ns.db.routeStops * 2, 6)) do
+	for index = 1, math.min(#candidates, math.max((limit or ns.db.routeStops) * 2, 6)) do
 		shortlist[#shortlist + 1] = candidates[index].spot
 	end
 	return shortlist, #candidates
@@ -245,7 +245,8 @@ end
 -- `before`, the route drawn before in this zone, mode and leather, its areas keep their order:
 -- planned again at every change of the skill, the line would jump about the map. An area the
 -- character stands in is reached, and is left out of the route unless there is no other.
-function ns.BuildRoute(mapID, before, requestedMode)
+function ns.BuildRoute(mapID, before, requestedMode, limit)
+	limit = limit or ns.db.routeStops
 	local mode = requestedMode or ns.db.routeMode
 	local zone = mapID and ns.zones[mapID]
 	if mode == "off" or not zone then
@@ -257,7 +258,7 @@ function ns.BuildRoute(mapID, before, requestedMode)
 	end
 	local startX, startY, here = ns.RouteStart(mapID)
 	local same = before and before.mapID == mapID and before.mode == mode and before.tier == tier
-	local candidates, total = ns.RouteCandidates(zone, mode, tier, startX, startY, same and before.stops)
+	local candidates, total = ns.RouteCandidates(zone, mode, tier, startX, startY, same and before.stops, limit)
 	if #candidates == 0 then
 		return nil
 	end
@@ -270,14 +271,14 @@ function ns.BuildRoute(mapID, before, requestedMode)
 	local allReached = #open == 0
 	local stops
 	if not allReached and same then
-		stops = KeepOrder(before.stops, open, ns.db.routeStops)
+		stops = KeepOrder(before.stops, open, limit)
 	end
 	if not stops then
-		stops = ns.OrderRoute(allReached and candidates or open, startX, startY, ns.db.routeStops)
+		stops = ns.OrderRoute(allReached and candidates or open, startX, startY, limit)
 	end
 	return {
 		mapID = mapID, mode = mode, tier = tier, total = total,
-		startX = startX, startY = startY, allReached = allReached,
+		startX = startX, startY = startY, here = here, allReached = allReached,
 		stops = stops,
 	}
 end
@@ -293,7 +294,7 @@ end
 -- own way. Placed instead from the scroll container's scroll, the lines came out of place on
 -- OpenMap's map: the start ring stood a good way from the character it marks.
 local window, overlay, startMarker
-local lines, knots = {}, {}
+local lines, knots, labels = {}, {}, {}
 -- The knots are the library's under a name of their own, apart from the icons.
 local KNOTS = ADDON .. "Route"
 -- The start is tied anew once the character has come this far, as a share of the map.
@@ -370,6 +371,9 @@ local function Follow()
 	local count = #route.stops
 	for index, line in ipairs(lines) do
 		local on = index <= count and knots[index]:IsShown() and knots[index + 1]:IsShown()
+		if labels[index] then
+			labels[index]:SetShown(on and route == ns.guide)
+		end
 		for _, segment in ipairs(line) do
 			segment:SetShown(on)
 		end
@@ -394,6 +398,17 @@ local function Tie()
 		end
 	end
 	for index = 1, #route.stops do
+		if route == ns.guide then
+			local label = labels[index]
+			if not label then
+				label = overlay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+				labels[index] = label
+			end
+			label:ClearAllPoints()
+			label:SetPoint("BOTTOM", Knot(index + 1), "TOP", 0, ns.IconSize() / 2 + 4)
+			label:SetText(tostring(route.index + index - 1))
+			label:SetTextColor(1, index == 1 and 0.82 or 1, index == 1 and 0.2 or 1)
+		end
 		local line = lines[index]
 		if not line then
 			local outer = overlay:CreateLine("BACKGROUND")
@@ -450,7 +465,7 @@ ns.Script(updater, "OnUpdate", function(self, delta)
 	checked, elapsed = checked + elapsed, 0
 	if checked >= CHECK_EVERY then
 		checked = 0
-		if RouteReached() ~= route.allReached then
+		if route ~= ns.guide and RouteReached() ~= route.allReached then
 			ns.UpdateRoute()
 			return
 		end
@@ -471,10 +486,14 @@ function ns.UpdateRoute(anew)
 		window:Hide()
 	end
 	Untie()
-	if ns.db.routeMode == "off" or not (ns.db.enabled and ns.db.mapIcons) then
+	if not (ns.db.enabled and ns.db.mapIcons) then
 		return
 	end
-	route = ns.BuildRoute(ns.viewedMapID, before)
+	if ns.guide and ns.guide.mapID == ns.viewedMapID then
+		route = ns.guide
+	elseif ns.db.routeMode ~= "off" then
+		route = ns.BuildRoute(ns.viewedMapID, before)
+	end
 	if not route then
 		return
 	end
@@ -491,6 +510,7 @@ end
 -- Switches the route mode and says in chat what is drawn now. The commands and the settings
 -- page both come through here; the route is then planned anew.
 function ns.SetRouteMode(mode)
+	ns.StopGuide(true)
 	ns.db.routeMode = mode
 	ns.UpdateRoute(true)
 	local L = ns.L
@@ -512,7 +532,7 @@ ns.OnMessage("ViewedMapChanged", function()
 end)
 
 ns.OnMessage("SpotsChanged", function()
-	if ns.db.routeMode ~= "off" then
+	if ns.guide or ns.db.routeMode ~= "off" then
 		ns.UpdateRoute()
 	end
 end)

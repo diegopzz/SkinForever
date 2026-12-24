@@ -13,7 +13,7 @@ ns.Locales.esES = {
 	zonesUnresolved = "Estas zonas no existen en este cliente, así que no se muestran sus áreas: %s",
 	noLibrary = "No se cargó la biblioteca de mapas (HereBeDragons-Pins). Los iconos permanecen apagados hasta reinstalar el addon.",
 	-- Se dice una vez a quien jugó por última vez con una versión anterior. Se reescribe en cada versión.
-	updated = "Actualizado a %s. Usa /skinf siguiente para marcar la siguiente parada de la ruta incluso con el mapa cerrado.",
+	updated = "Actualizado a %s. Prueba /skinf guia 5 para ver las paradas numeradas y actualizar el marcador al llegar.",
 	switchedOff = "Los iconos están apagados. Pulsa con el clic derecho en el botón de Desuello del mapa, o escribe |cff6ed1ff/skinf|r show, y vuelven.",
 
 	skill = "Desollar",
@@ -48,6 +48,11 @@ ns.Locales.esES = {
 	spotHint = "Clic izquierdo: ficha    Clic derecho: marcador    Mayús + clic derecho: compartir",
 	waypoint = "Marcador",
 	waypointSet = "Marcador puesto: %s (%d, %d)",
+	guideDone = "Ruta completada.",
+	guideStopped = "Guía detenida.",
+	guideIdle = "No hay ninguna ruta guiada activa.",
+	guideWait = "Guía en pausa. Vuelve a intentarlo en unos instantes.",
+	guideUsage = "Elige entre 3 y 12 paradas.",
 	waypointArrived = "Marcador quitado: has llegado.",
 	waypointUnavailable = "Este cliente no permite que los addons pongan marcadores en el mapa.",
 
@@ -209,8 +214,8 @@ ns.Locales.esES = {
 		H("marcador | siguiente", "marca el punto más cercano o la siguiente parada de la ruta"),
 		H("descubrir", "pon en el mapa la bestia que tienes seleccionada"),
 		H("estado | errores", "qué se cargó y qué falló"),
-		H("actualizar", "vuelve a leerlo todo"),
-		H("opciones", "abrir los ajustes del addon"),
+		H("opciones | actualizar", "abrir los ajustes del addon / vuelve a leerlo todo"),
+		H("guia [3-12] | saltar | parar", "inicia una ruta guiada, salta una parada o termina la guía"),
 		H("ayuda", "esta lista. Las palabras en inglés también valen"),
 	},
 
