@@ -29,6 +29,7 @@ end
 
 -- The leather the settings and the commands choose: a By leather route follows it.
 function ns.SetLeather(leather)
+	ns.StopGuide(true)
 	ns.db.routeLeather = leather
 	ns.UpdateRoute()
 	if ns.route then
@@ -239,7 +240,7 @@ local function NextStop()
 	local mode = ns.db.routeMode
 	local plan = ns.BuildRoute(ns.playerMapID, ns.route, mode == "off" and "skill" or mode)
 	if plan and not plan.allReached and plan.stops[1] then
-		ns.SetWaypoint(plan.stops[1])
+		ns.SetWaypoint(plan.stops[1], plan)
 	else
 		ns.Print(L.routeNone)
 	end
@@ -398,6 +399,12 @@ SlashCmdList.SKINFOREVER = ns.Guard("command", function(message)
 		ns.SetRouteMode(ROUTES[argument] or ns.Step(ROUTE_CYCLE, ns.db.routeMode))
 	elseif command == "leather" or command == "cuero" then
 		ns.SetLeather(LEATHERS[argument] or ns.Step(LEATHER_CYCLE, ns.db.routeLeather))
+	elseif command == "guide" or command == "guia" then
+		ns.StartGuide(argument)
+	elseif command == "skip" or command == "saltar" then
+		ns.SkipGuide()
+	elseif command == "stop" or command == "parar" then
+		ns.StopGuide()
 	elseif command == "next" or command == "siguiente" then
 		NextStop()
 	elseif command == "waypoint" or command == "marcador" then

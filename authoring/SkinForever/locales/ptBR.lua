@@ -14,7 +14,7 @@ ns.Locales.ptBR = {
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s. Use /skinf next para marcar a próxima parada da rota mesmo com o mapa fechado.",
+	updated = "Atualizado para %s. Use /skinf guide 5 para numerar as paradas e atualizar o marcador automaticamente.",
 	switchedOff = "Os ícones estão desligados. Clique com o direito no botão de Esfolamento do mapa, ou digite |cff6ed1ff/skinf|r show, e eles voltam.",
 
 	skill = "Esfolamento",
@@ -49,6 +49,11 @@ ns.Locales.ptBR = {
 	spotHint = "Clique esquerdo: ficha    Clique direito: marcador    Shift + clique direito: compartilhar",
 	waypoint = "Marcador",
 	waypointSet = "Marcador colocado: %s (%d, %d)",
+	guideDone = "Rota concluída.",
+	guideStopped = "Navegação encerrada.",
+	guideIdle = "Nenhuma rota guiada ativa.",
+	guideWait = "Navegação pausada. Tente de novo em instantes.",
+	guideUsage = "Escolha de 3 a 12 paradas.",
 	waypointArrived = "Marcador removido: você chegou.",
 	waypointUnavailable = "Este cliente não deixa os addons colocarem marcadores no mapa.",
 
@@ -210,8 +215,8 @@ ns.Locales.ptBR = {
 		H("waypoint | next", "marcar o local mais próximo ou a próxima parada da rota"),
 		H("discover", "põe no mapa a fera que você selecionou"),
 		H("status | errors", "o que foi carregado e o que deu errado"),
-		H("refresh", "lê tudo de novo"),
-		H("options", "abre as opções do addon"),
+		H("options | refresh", "abre as opções do addon / lê tudo de novo"),
+		H("guide [3-12] | skip | stop", "iniciar a rota guiada, pular uma parada ou encerrar"),
 		H("help", "esta lista. As palavras em espanhol também funcionam"),
 	},
 

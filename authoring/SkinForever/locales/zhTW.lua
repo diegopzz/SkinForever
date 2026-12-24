@@ -14,7 +14,7 @@ ns.Locales.zhTW = {
 	zonesUnresolved = "這些區域不存在於此用戶端，因此其剝皮區已隱藏：%s",
 	noLibrary = "地圖函式庫（HereBeDragons-Pins）未載入。在重新安裝插件之前，圖示將保持關閉。",
 	-- 只對上次遊玩時使用舊版的角色說一次。每個版本都會重新改寫。
-	updated = "已更新至 %s。即使地圖已關閉，也能使用 /skinf next 標記路線上的下一站。",
+	updated = "已更新至 %s。使用 /skinf guide 5 查看各站編號，抵達後會自動標記下一站。",
 	switchedOff = "圖示已關閉。在地圖上右鍵點擊剝皮按鈕，或輸入 |cff6ed1ff/skinf|r show，即可重新開啟。",
 
 	skill = "剝皮",
@@ -49,6 +49,11 @@ ns.Locales.zhTW = {
 	spotHint = "左鍵點擊：詳細資訊    右鍵點擊：導航點    Shift+右鍵點擊：分享",
 	waypoint = "導航點",
 	waypointSet = "導航點已設置：%s (%d, %d)",
+	guideDone = "路線已完成。",
+	guideStopped = "路線導引已停止。",
+	guideIdle = "目前沒有正在導引的路線。",
+	guideWait = "導引已暫停，請稍後再試。",
+	guideUsage = "請選擇 3 到 12 個站點。",
 	waypointArrived = "導航點已移除：你已抵達。",
 	waypointUnavailable = "此用戶端不允許插件在地圖上設置導航點。",
 
@@ -211,8 +216,8 @@ ns.Locales.zhTW = {
 		H("waypoint | next", "標記最近的地點或路線上的下一站"),
 		H("discover", "把你目前選取的野獸標記到地圖上"),
 		H("status | errors", "載入了什麼，以及出了什麼錯"),
-		H("refresh", "重新讀取所有資料"),
-		H("options", "開啟插件的設定"),
+		H("options | refresh", "開啟插件的設定 / 重新讀取所有資料"),
+		H("guide [3-12] | skip | stop", "開始路線導引、略過一站或結束導引"),
 		H("help", "顯示此列表。英文指令也可以使用"),
 	},
 

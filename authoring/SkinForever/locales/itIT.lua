@@ -14,7 +14,7 @@ ns.Locales.itIT = {
 	zonesUnresolved = "Queste zone non esistono su questo client, quindi le loro aree non sono mostrate: %s",
 	noLibrary = "La libreria delle mappe (HereBeDragons-Pins) non è stata caricata. Le icone restano spente finché non reinstalli l'addon.",
 	-- Detto una volta a chi ha giocato per ultimo con una versione precedente. Riscritto a ogni versione.
-	updated = "Aggiornato alla versione %s. Usa /skinf next per segnare la prossima tappa anche con la mappa chiusa.",
+	updated = "Aggiornato alla versione %s. Usa /skinf guide 5 per numerare le tappe e aggiornare automaticamente il segnaposto.",
 	switchedOff = "Le icone sono spente. Clic destro sul pulsante di Scuoiatura della mappa, oppure digita |cff6ed1ff/skinf|r show, e tornano.",
 
 	-- I gradi della Scuoiatura non sono ripetuti qui: il gioco stesso li nomina per primo.
@@ -50,6 +50,11 @@ ns.Locales.itIT = {
 	spotHint = "Clic sinistro: dettagli    Clic destro: segnalino    Maiusc + clic destro: condividi",
 	waypoint = "Segnalino",
 	waypointSet = "Segnalino impostato: %s (%d, %d)",
+	guideDone = "Percorso completato.",
+	guideStopped = "Guida interrotta.",
+	guideIdle = "Nessun percorso guidato attivo.",
+	guideWait = "Guida in pausa. Riprova tra poco.",
+	guideUsage = "Scegli da 3 a 12 tappe.",
 	waypointArrived = "Segnalino rimosso: sei arrivato.",
 	waypointUnavailable = "Questo client non permette agli addon di mettere segnalini sulla mappa.",
 
@@ -204,8 +209,8 @@ ns.Locales.itIT = {
 		H("waypoint | next", "segna il punto più vicino o la prossima tappa"),
 		H("discover", "metti sulla mappa la bestia che hai selezionato"),
 		H("status | errors", "cosa è stato caricato e cosa è andato storto"),
-		H("refresh", "rileggi tutto"),
-		H("options", "apri le opzioni dell'addon"),
+		H("options | refresh", "apri le opzioni dell'addon / rileggi tutto"),
+		H("guide [3-12] | skip | stop", "avvia la guida, salta una tappa o termina la guida"),
 		H("help", "questo elenco. Valgono anche le parole spagnole"),
 	},
 

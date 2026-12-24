@@ -22,7 +22,7 @@
 ## Title-zhTW: Ore Forever
 ## Notes-zhTW: 在世界地圖和小地圖上標出礦脈：每個礦脈能採到什麼、礦脈在哪裡、去哪裡提升技能、去哪裡學習下一個階級。
 ## Author: Ore Forever contributors
-## Version: 1.1.0
+## Version: 1.2.0
 ## Category: Map
 ## IconTexture: Interface\AddOns\OreForever\assets\icon.tga
 ## X-License: GPL-3.0-or-later

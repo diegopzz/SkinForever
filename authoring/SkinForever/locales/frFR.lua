@@ -14,7 +14,7 @@ ns.Locales.frFR = {
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mise à jour vers %s. Utilisez /skinf next pour marquer la prochaine étape, même si la carte est fermée.",
+	updated = "Mise à jour vers %s. Utilisez /skinf guide 5 pour numéroter les étapes et actualiser les repères automatiquement.",
 	switchedOff = "Les icônes sont éteintes. Clic droit sur le bouton de Dépeçage de la carte, ou tapez |cff6ed1ff/skinf|r show, et elles reviennent.",
 
 	skill = "Dépeçage",
@@ -49,6 +49,11 @@ ns.Locales.frFR = {
 	spotHint = "Clic gauche : fiche    Clic droit : marqueur    Maj + clic droit : partager",
 	waypoint = "Marqueur",
 	waypointSet = "Marqueur posé : %s (%d, %d)",
+	guideDone = "Itinéraire terminé.",
+	guideStopped = "Guidage arrêté.",
+	guideIdle = "Aucun guidage en cours.",
+	guideWait = "Guidage en pause. Réessayez dans un instant.",
+	guideUsage = "Choisissez entre 3 et 12 étapes.",
 	waypointArrived = "Marqueur retiré : vous êtes arrivé.",
 	waypointUnavailable = "Ce client ne laisse pas les addons poser de marqueurs sur la carte.",
 
@@ -210,8 +215,8 @@ ns.Locales.frFR = {
 		H("waypoint | next", "marquer le lieu le plus proche ou la prochaine étape"),
 		H("discover", "met sur la carte la bête que vous visez"),
 		H("status | errors", "ce qui a été chargé et ce qui a mal tourné"),
-		H("refresh", "relit tout"),
-		H("options", "ouvre les options de l'addon"),
+		H("options | refresh", "ouvre les options de l'addon / relit tout"),
+		H("guide [3-12] | skip | stop", "démarrer le guidage, passer une étape ou arrêter"),
 		H("help", "cette liste. Les mots espagnols marchent aussi"),
 	},
 

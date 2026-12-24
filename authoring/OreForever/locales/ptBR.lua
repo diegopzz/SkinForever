@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s pronto: %d nós de minério em %d zonas. Digite /oref para ver as opções."
 L.firstRun = "Primeira vez: abra o mapa e clique no botão de minério na borda esquerda dele para ver as opções; só |cff6ed1ff/oref|r também as abre. /oref where Filão de estanho diz onde fica um filão."
 -- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-L.updated = "Atualizado para %s. Use /oref next para marcar a próxima parada da rota mesmo com o mapa fechado."
+L.updated = "Atualizado para %s. Use /oref guide 5 para numerar as paradas e atualizar o marcador automaticamente."
 L.zonesUnresolved = "Estas zonas não existem neste cliente, então seus nós não aparecem: %s"
 
 L.noSkill = "Mineração não aprendida"
@@ -101,7 +101,7 @@ L.help = {
 	H("waypoint | next", "marcar o local mais próximo ou a próxima parada da rota"),
 	H("save", "ponha no mapa o filão sob o mouse"),
 	H("status | errors", "o que carregou e o que deu errado"),
-	H("refresh", "leia tudo de novo"),
-	H("options", "abrir as opções do addon"),
+	H("options | refresh", "abrir as opções do addon / leia tudo de novo"),
+	H("guide [3-12] | skip | stop", "iniciar a rota guiada, pular uma parada ou encerrar"),
 	H("help", "esta lista. As palavras em espanhol também funcionam"),
 }

@@ -131,6 +131,21 @@ The button joins the stack those add-ons keep their round buttons in when the li
 stacks them is loaded (it comes with Questie and with RareScanner), and stands just under the
 map's own pin button when it is not.
 
+## Follow a route with the map closed
+
+Type `/oref guide 5` to replace your current waypoint with the first stop. The guide uses the
+route type you selected. If routes are off, it plans a skill trip without changing your settings.
+With map icons enabled, the map numbers the stops and highlights the current number in gold.
+
+Travel to the marker yourself. Within 20 yards, the arrow moves to the next stop. Chat shows
+your progress, such as `[2/5]`. The route ends after the last stop. If a location is inaccessible,
+use `/oref skip`. Use `/oref stop` to end the trip early. Neither command changes a separate
+waypoint you placed yourself.
+
+Guidance pauses in combat and on flights. Changing zones or route type, choosing a one-off
+waypoint, or replacing the marker ends the trip. Only one waypoint can be active across add-ons.
+The itinerary lasts for this session. After a reload, a remaining marker acts as a single waypoint.
+
 ## Commands
 
 `/oref` on its own opens the add-on's page in the game's options. `/oreforever` is the same
@@ -150,6 +165,9 @@ command. English and Spanish words both work, on a client in any language.
 | `/oref minimap` · `/oref minimapa` | toggle minimap icons |
 | `/oref waypoint` · `/oref marcador` | waypoint to the nearest patch in your zone that you are not standing in |
 | `/oref next` · `/oref siguiente` | mark the next stop in your current zone, even with the map closed. With routes off, plan one skill stop without changing settings |
+| `/oref guide 5` · `/oref guia 5` | start a guided trip with up to five stops. Choose 3–12 or omit the number for your usual route length |
+| `/oref skip` · `/oref saltar` | move the marker to the next stop |
+| `/oref stop` · `/oref parar` | end this trip and clear its marker |
 | `/oref save` · `/oref guardar` | put the vein under the mouse on the map |
 | `/oref where tin ore` · `/oref donde mineral de estaño` | where mining gives an item |
 | `/oref where tin vein` · `/oref donde filón de estaño` | where a vein stands |
@@ -251,10 +269,10 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 
 1. In the list of add-ons, Ore Forever has its own icon, an ore crystal in a ring of four
    colours, and its notes in the client's language. After logging in, the chat says
-   `Ore Forever: 1.1.0 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
+   `Ore Forever: 1.2.0 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.1.0 brings. `/oref status` begins `Version 1.1.0, client locale
-   enUS` (on a Spanish client, `Versión 1.1.0, idioma del cliente esES`), says
+   one line more says what 1.2.0 brings. `/oref status` begins `Version 1.2.0, client locale
+   enUS` (on a Spanish client, `Versión 1.2.0, idioma del cliente esES`), says
    `Zones: 42 loaded with 5129 patches, 0 not found on this client`, lists the switches, four
    libraries, each with a version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click

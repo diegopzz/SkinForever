@@ -15,7 +15,7 @@ ns.Locales.deDE = {
 	zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Gebiete sind daher verborgen: %s",
 	noLibrary = "Die Kartenbibliothek (HereBeDragons-Pins) wurde nicht geladen. Die Symbole bleiben aus, bis das AddOn neu installiert wird.",
 	-- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-	updated = "Auf %s aktualisiert. Mit /skinf next markiert Ihr auch bei geschlossener Karte den nächsten Routenpunkt.",
+	updated = "Aktualisiert auf %s. Mit /skinf guide 5 werden Ziele nummeriert und Wegpunkte automatisch gesetzt.",
 	switchedOff = "Die Symbole sind ausgeschaltet. Rechtsklick auf die Kürschnerei-Schaltfläche der Karte oder |cff6ed1ff/skinf|r show, und sie sind wieder da.",
 
 	skill = "Kürschnerei",
@@ -50,6 +50,11 @@ ns.Locales.deDE = {
 	spotHint = "Linksklick: Details    Rechtsklick: Wegpunkt    Shift + Rechtsklick: teilen",
 	waypoint = "Wegpunkt",
 	waypointSet = "Wegpunkt gesetzt: %s (%d, %d)",
+	guideDone = "Route abgeschlossen.",
+	guideStopped = "Routenführung beendet.",
+	guideIdle = "Keine Routenführung aktiv.",
+	guideWait = "Routenführung pausiert. Versucht es gleich erneut.",
+	guideUsage = "Wählt 3 bis 12 Ziele.",
 	waypointArrived = "Wegpunkt entfernt: Ihr seid angekommen.",
 	waypointUnavailable = "Dieser Client erlaubt AddOns nicht, Wegpunkte auf der Karte zu setzen.",
 
@@ -211,8 +216,8 @@ ns.Locales.deDE = {
 		H("waypoint | next", "nächsten Fundort oder nächsten Routenpunkt markieren"),
 		H("discover", "die Bestie, die Ihr anvisiert habt, auf die Karte setzen"),
 		H("status | errors", "was geladen wurde und was schiefging"),
-		H("refresh", "alles neu einlesen"),
-		H("options", "die Optionen des AddOns öffnen"),
+		H("options | refresh", "die Optionen des AddOns öffnen / alles neu einlesen"),
+		H("guide [3-12] | skip | stop", "Führung starten, Ziel überspringen oder Führung beenden"),
 		H("help", "diese Liste. Die spanischen Wörter funktionieren auch"),
 	},
 

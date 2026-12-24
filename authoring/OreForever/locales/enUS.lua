@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s ready: %d ore patches in %d zones. Type /oref for options."
 L.firstRun = "First time here: open the map and press the ore button at its left edge for the settings; /oref alone opens them too. /oref where tin vein says where a vein is found."
 -- Said once to a character that last played an earlier version. Rewritten with every version.
-L.updated = "Updated to %s. Use /oref next to mark the next route stop, even with the map closed."
+L.updated = "Updated to %s. Try /oref guide 5 for numbered stops and automatic waypoint updates."
 L.zonesUnresolved = "These zones are not on this client, so their patches are hidden: %s"
 
 L.noSkill = "Mining not learned"
@@ -101,7 +101,7 @@ L.help = {
 	H("waypoint | next", "mark the nearest spot or the next route stop"),
 	H("save", "put the vein under the mouse on the map"),
 	H("status | errors", "what loaded, and what went wrong"),
-	H("refresh", "read everything in again"),
-	H("options", "open the add-on's settings"),
+	H("options | refresh", "open the add-on's settings / read everything in again"),
+	H("guide [3-12] | skip | stop", "start a guided route, skip a stop or end guidance"),
 	H("help", "this list. The Spanish words work too"),
 }

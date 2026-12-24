@@ -1,5 +1,20 @@
 # Changes
 
+## 2.13.0
+
+### Guided routes
+
+- Start a numbered trip with `/skinf guide 5`. The waypoint advances on arrival, including
+  with the world map closed. Use `/skinf skip` or `/skinf stop` to control the trip.
+- Choose up to 12 stops for one trip without changing your settings. The map and chat keep
+  the original stop numbers as you progress.
+- Guidance pauses in combat and on flights. Replacing the marker ends the guide.
+
+### Fixes
+
+- Waypoints for a specific resource now name that target at mixed stops.
+- Same-zone arrival checks also work when the client cannot project a zone onto a continent.
+
 ## 2.12.0
 
 ### Added

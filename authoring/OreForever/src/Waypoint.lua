@@ -82,6 +82,14 @@ end
 local function YardsTo(mapID, x, y)
 	local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
 	local px, py = ns.SplitPosition(here and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(here, "player"))
+	-- For a local trip, map dimensions suffice even when the client cannot
+	-- project this zone onto a continent.
+	if px and py and here == mapID then
+		local width, height = ns.ZoneSize(mapID)
+		if width then
+			return (((x - px) * width) ^ 2 + ((y - py) * height) ^ 2) ^ 0.5
+		end
+	end
 	local hc, hx, hy
 	if px then
 		hc, hx, hy = WorldOf(here, px, py)
@@ -157,6 +165,159 @@ local function Watch(marker)
 	watcher:Show()
 end
 
+-- A guide owns only the current waypoint. The remaining stops live in memory
+-- so a UI reload cannot restart a trip or replace a marker set during login.
+local pendingClear = false
+
+local function InCombat()
+	return InCombatLockdown and InCombatLockdown()
+end
+
+local function EndGuide()
+	if ns.guide then
+		ns.guide = nil
+		ns.UpdateRoute(true)
+	end
+end
+
+local function ReleaseMarker()
+	pendingClear = false
+	Forget()
+	watcher:Hide()
+end
+
+local function ClearVerified()
+	ReleaseMarker()
+	Remove()
+end
+
+-- Stop the itinerary immediately. A deferred clear must pass the same ownership
+-- check again after combat or after the client makes the marker readable.
+function ns.StopGuide(quiet)
+	if not ns.guide then
+		if not quiet then
+			ns.Print(L.guideIdle)
+		end
+		return
+	end
+	EndGuide()
+	local owned = StillOurs(ours)
+	if owned == false then
+		ReleaseMarker()
+	elseif owned and not InCombat() then
+		ClearVerified()
+	else
+		pendingClear = true
+	end
+	if not quiet then
+		ns.Print(L.guideStopped)
+	end
+end
+
+local function RouteTarget(spot, plan)
+	if plan and plan.kind then
+		for _, row in ipairs(spot.rows) do
+			if row.status == "ok" and row.node.id == plan.kind then
+				return row.node
+			end
+		end
+		return nil
+	end
+	return spot.best
+end
+
+local function Underfoot(spot)
+	local yards = YardsTo(spot.mapID, spot.x, spot.y)
+	return yards and yards <= ARRIVE
+end
+
+local function MarkNext(plan)
+	-- Nearby patches may overlap. Never set a waypoint that cannot trigger
+	-- arrival without walking away and back first.
+	while plan.stops[1] and (not RouteTarget(plan.stops[1], plan) or Underfoot(plan.stops[1])) do
+		table.remove(plan.stops, 1)
+	end
+	if not plan.stops[1] then
+		return false
+	end
+	return ns.SetWaypoint(plan.stops[1], plan, true)
+end
+
+function ns.StartGuide(argument)
+	local limit
+	if argument and argument ~= "" then
+		limit = tonumber(argument)
+		if not limit or limit < 3 or limit > 12 or limit % 1 ~= 0 then
+			ns.Print(L.guideUsage)
+			return
+		end
+	end
+	if not (C_Map and C_Map.GetUserWaypoint and C_Map.ClearUserWaypoint) then
+		ns.Print(L.waypointUnavailable)
+		return
+	end
+	if Current() == false or InCombat() or (UnitOnTaxi and UnitOnTaxi("player")) then
+		ns.Print(L.guideWait)
+		return
+	end
+	local mode = ns.db.routeMode
+	local plan = ns.BuildRoute(ns.playerMapID, ns.route, mode == "off" and "skill" or mode, limit)
+	if plan and not plan.here then
+		ns.Print(L.guideWait)
+		return
+	end
+	if not plan or plan.allReached then
+		ns.Print(L.routeNone)
+		return
+	end
+	plan.count = #plan.stops
+	if not MarkNext(plan) and not plan.stops[1] then
+		ns.Print(L.routeNone)
+	end
+end
+
+-- Called on verified arrival or explicit skip. Preserve the plan's order
+-- instead of rebuilding it around the player and reintroducing visited stops.
+local function Advance()
+	local plan = ns.guide
+	table.remove(plan.stops, 1)
+	if MarkNext(plan) then
+		return
+	end
+	local finished = not plan.stops[1]
+	ns.StopGuide(true)
+	ns.Print(finished and L.guideDone or L.guideStopped)
+end
+
+function ns.SkipGuide()
+	if not ns.guide then
+		ns.Print(L.guideIdle)
+		return
+	end
+	local owned = StillOurs(ours)
+	if owned == false then
+		ReleaseMarker()
+		EndGuide()
+		ns.Print(L.guideStopped)
+	elseif not owned or InCombat() or (UnitOnTaxi and UnitOnTaxi("player")) then
+		ns.Print(L.guideWait)
+	else
+		Advance()
+	end
+end
+
+ns.OnMessage("PlayerZoneChanged", function(mapID)
+	if ns.guide and mapID and mapID ~= ns.guide.mapID then
+		ns.StopGuide(true)
+	end
+end)
+
+ns.OnMessage("SpotsChanged", function()
+	if ns.guide and not RouteTarget(ns.guide.stops[1], ns.guide) then
+		ns.StopGuide(true)
+	end
+end)
+
 ns.Script(watcher, "OnUpdate", function(_, elapsed)
 	waited = waited + elapsed
 	if waited < CHECK_EVERY then
@@ -168,8 +329,14 @@ ns.Script(watcher, "OnUpdate", function(_, elapsed)
 		return
 	end
 	if not owned then
-		Forget()
-		watcher:Hide()
+		ReleaseMarker()
+		EndGuide()
+		return
+	end
+	if pendingClear then
+		if not InCombat() then
+			ClearVerified()
+		end
 		return
 	end
 	-- On a flight the character passes over places without reaching them.
@@ -184,13 +351,15 @@ ns.Script(watcher, "OnUpdate", function(_, elapsed)
 		beenFar = true
 	elseif beenFar then
 		-- In a fight the client does not let add-ons move its map: it waits for the fight's end.
-		if InCombatLockdown and InCombatLockdown() then
+		if InCombat() then
 			return
 		end
-		Forget()
-		watcher:Hide()
-		Remove()
-		ns.Print(L.waypointArrived)
+		if ns.guide then
+			Advance()
+		else
+			ClearVerified()
+			ns.Print(L.waypointArrived)
+		end
 	end
 end)
 
@@ -199,7 +368,7 @@ end)
 -- ---------------------------------------------------------------------------------------------
 -- Puts the client's own waypoint marker on a patch, when the client offers that to add-ons, and
 -- has the arrow follow it.
-function ns.SetWaypoint(spot)
+function ns.SetWaypoint(spot, plan, guided)
 	if not (C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates) then
 		ns.Print(L.waypointUnavailable)
 		return false
@@ -212,11 +381,21 @@ function ns.SetWaypoint(spot)
 	-- followed, a quest most often, or goes from one quest to another as the character moves, and
 	-- the marker leads nowhere. So the game is asked to follow it, as it is when the player
 	-- clicks a marker of their own.
+	pendingClear = false
 	Follow(true)
 	Watch({ mapID = spot.mapID, x = spot.x, y = spot.y })
-	local names = ns.SpotKinds(spot)
-	local name = names[1] or ns.ZoneDisplayName(spot.mapID)
-	ns.Print(L.waypointSet:format(name, spot.x * 100 + 0.5, spot.y * 100 + 0.5))
+	local target = plan and RouteTarget(spot, plan)
+	local name = target and ns.NodeName(target) or ns.SpotKinds(spot)[1] or ns.ZoneDisplayName(spot.mapID)
+	local message = L.waypointSet:format(name, spot.x * 100 + 0.5, spot.y * 100 + 0.5)
+	if guided then
+		ns.guide = plan
+		plan.index = plan.count - #plan.stops + 1
+		message = ("[%d/%d] "):format(plan.index, plan.count) .. message
+		ns.UpdateRoute(true)
+	else
+		EndGuide()
+	end
+	ns.Print(message)
 	return true
 end
 
