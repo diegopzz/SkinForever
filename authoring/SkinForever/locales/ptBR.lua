@@ -14,7 +14,7 @@ ns.Locales.ptBR = {
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s. Use /skinf guide 5 para numerar as paradas e atualizar o marcador automaticamente.",
+	updated = "Atualizado para %s. Sete áreas a mais: em Montanhas de Alterac, Terras Pestilentas Orientais e Contraforte de Eira dos Montes.",
 	switchedOff = "Os ícones estão desligados. Clique com o direito no botão de Esfolamento do mapa, ou digite |cff6ed1ff/skinf|r show, e eles voltam.",
 
 	skill = "Esfolamento",

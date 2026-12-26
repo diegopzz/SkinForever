@@ -1,5 +1,18 @@
 # Changes
 
+## 2.14.0
+
+### Data
+
+- Seven herd areas more, from 35 spawn points more: two of the Elder Gray Bear in Alterac
+  Mountains, three more among the plague beasts of Eastern Plaguelands and two more among the
+  bears of Hillsbrad Foothills. The areas of these three zones are laid out anew around them.
+- Their places come from the creatures' own pages in Wowhead's database, read on 2026-12-23. The
+  tables of 2.12.0 were built without the last two pages read that day, those of the Elder Gray
+  Bear and of the Plaguehound Runt; both are in from this version.
+- What a skin of the Plaguehound Runt gives is read from its own page: Rugged Leather 50%,
+  Thick Leather 41%, Rugged Hide 4%, Thick Hide 3%, Pristine Hide 2%. Before, Skin to Win's
+  estimate stood in: 49%, 40%, 5%, 4% and 2%.
 ## 2.13.0
 
 ### Guided routes
@@ -35,7 +48,8 @@
 
 ### Fixed
 
-- Reopening the same map resumes the route from the current position. Closing the map releases its pins.
+- Reopening the same map resumes the route from the current position. Closing the map releases its
+  pins.
 - A waypoint that belongs to the player is left alone while the client cannot identify it.
   The add-on checks again before clearing its own marker on arrival.
 - Arriving within half a second of setting a waypoint now counts. A marker placed underfoot stays.

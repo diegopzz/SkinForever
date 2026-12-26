@@ -66,9 +66,9 @@ TEST("login places every zone and reports the totals", function()
 			EQUAL(spot.mapID, zone.mapID, "spot carries its map ID")
 		end
 	end
-	EQUAL(spots, 1836, "spots")
+	EQUAL(spots, 1843, "spots")
 	CHECK(WOW_STUB.chat[1]:find(WOW_STUB.version, 1, true), "version in the loaded message")
-	CHECK(WOW_STUB.chat[1]:find("1836 skinning areas in 44 zones", 1, true), "counts in the loaded message")
+	CHECK(WOW_STUB.chat[1]:find("1843 skinning areas in 44 zones", 1, true), "counts in the loaded message")
 	EQUAL(ns.playerMapID, 1411, "player's zone tracked")
 	CHECK(_G.SkinForeverDetails == nil, "the details window is only built on first use")
 end)

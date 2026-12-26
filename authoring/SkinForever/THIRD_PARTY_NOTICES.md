@@ -27,10 +27,10 @@ be tamed: the 168 of them that cannot be skinned in WoW Forever were left out in
   the 21 creatures that no other source has. Wowhead's pages in each language gave the first
   reading of the names of the five leathers, of Skinning and of its four ranks, on 2026-12-16.
 - The pages, on Wowhead's database for WoW: Forever (<https://www.wowhead.com/forever>), read
-  on 2026-12-18 and 2026-12-19 and again from 2026-12-21 to 2026-12-23: where 169 creatures
+  on 2026-12-18 and 2026-12-19 and again from 2026-12-21 to 2026-12-23: where 171 creatures
   stand, from players' own counts, where no other source has them, among them 70 beasts in
   Mount Hyjal, Zephras Isle, Riverglades and Shen'dralas and in places of the older zones; the
-  points a page shows beyond every area the other sources have; and, for 60 creatures,
+  points a page shows beyond every area the other sources have; and, for 62 creatures,
   the list each page makes for its Skinning tab, which says what a skin gives. Its list of the
   trainers of Skinning in WoW: Forever, read on 2026-12-19, says who teaches and which side
   each serves; the pages of those new in Forever say where they stand and what ranks they

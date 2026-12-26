@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s 已就緒：共有 %d 個礦脈採集點，分布於 %d 個區域。輸入 /oref 查看選項。"
 L.firstRun = "第一次使用：開啟地圖，點擊位於其左側邊緣的礦石按鈕即可開啟設定；單獨輸入 |cff6ed1ff/oref|r 也可以。/oref where 錫礦 可告訴你礦脈在哪裡。"
 -- 對上次使用舊版本的玩家說一次。每個版本都會重寫。
-L.updated = "已更新至 %s。使用 /oref guide 5 查看各站編號，抵達後會自動標記下一站。"
+L.updated = "已更新至 %s：地圖上新增了兩種先前缺少的礦脈。"
 L.zonesUnresolved = "這些區域在此用戶端上不存在，因此其採集點不會顯示：%s"
 
 L.noSkill = "尚未學習採礦"
