@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s ready: %d herb patches in %d zones. Type /herbf for options."
 L.firstRun = "First time here: open the map and press the herb button at its left edge for the settings; /herbf alone opens them too. /herbf where dreamfoil says where a herb is found."
 -- Said once to a character that last played an earlier version. Rewritten with every version.
-L.updated = "Updated to %s. Try /herbf guide 5 for numbered stops and automatic waypoint updates."
+L.updated = "Updated to %s: herbs are no longer named in brackets in some languages of the game."
 L.zonesUnresolved = "These zones are not on this client, so their patches are hidden: %s"
 
 L.noSkill = "Herbalism not learned"

@@ -1,5 +1,32 @@
 # Changes
 
+## 1.3.0
+
+### Added
+
+- **Two veins that were missing are on the map: Fool's Gold Vein and Greater Moonstone
+  Formation.** Neither Wowhead's list of the game's objects nor the classic server's database
+  names them; GatherLite's node list does, and each has a page in Wowhead's database for WoW:
+  Forever, now read. Fool's Gold Vein takes Mining 175 and stands in Ashenvale; Greater
+  Moonstone Formation takes Mining 245 and stands in Feralas. Of what mining either gives
+  nothing is on record yet: each is on the map with its line saying so, as Cold Iron Deposit and
+  Starsilver Vein are, and an ore of the like stands in for its icon, as GatherLite gives it:
+  Gold Ore's for one, Silver Ore's for the other. Their names in each language of the game come
+  from their pages there. That makes 28 kinds and 5,152 patches in 42 zones, from 11,036 spawn
+  points.
+
+### Changed
+
+- The pages of the veins of which nothing is on record yet of what mining gives were read again
+  on Wowhead's database for WoW: Forever; none has a table of results yet.
+
+### Fixed
+
+- Seven veins were named in brackets in some languages of the game, as "[Starsilver Vein]" in
+  Portuguese and "[Cold Iron Deposit]" in Russian, Korean and Chinese: Wowhead shows a name in
+  brackets where it has no translation for it, and that was taken for the name. Where no source
+  has the name in that language, the English name stands now, without brackets.
+
 ## 1.2.0
 
 ### Guided routes
@@ -35,7 +62,8 @@
 
 ### Fixed
 
-- Reopening the same map resumes the route from the current position. Closing the map releases its pins.
+- Reopening the same map resumes the route from the current position. Closing the map releases its
+  pins.
 - A waypoint that belongs to the player is left alone while the client cannot identify it.
   The add-on checks again before clearing its own marker on arrival.
 - Arriving within half a second of setting a waypoint now counts. A marker placed underfoot stays.

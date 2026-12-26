@@ -35,7 +35,8 @@
 
 ### Fixed
 
-- Reopening the same map resumes the route from the current position. Closing the map releases its pins.
+- Reopening the same map resumes the route from the current position. Closing the map releases its
+  pins.
 - A waypoint that belongs to the player is left alone while the client cannot identify it.
   The add-on checks again before clearing its own marker on arrival.
 - Arriving within half a second of setting a waypoint now counts. A marker placed underfoot stays.

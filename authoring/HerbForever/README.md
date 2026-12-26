@@ -257,10 +257,12 @@ The interface speaks every language of the game: English, German, Spanish (of Sp
 Mexico), French, Italian, Korean, Portuguese, Russian and Chinese, Simplified and Traditional.
 Names come from the game first: an herb is named as the client names it, an item as the client
 names it, the profession and its ranks as the client names their spells. Where the client does
-not answer, the add-on's own names stand in: for eight languages it carries the names of 38 to 42
+not answer, the add-on's own names stand in: for eight languages it carries the names of 34 to 42
 of its herbs and of its 22 trainers, from Wowhead's lists and pfQuest; the 9 new in Forever keep
 their English name there. Italian takes English names, for no source has the names of the herbs
-in Italian; Mexican Spanish takes those of the Spanish of Spain.
+in Italian; Mexican Spanish takes those of the Spanish of Spain. Where no source has an herb's
+name in a language, its English name stands: Wowhead shows a name in brackets where it has no
+translation for it.
 
 ## Trying it in game
 
@@ -269,10 +271,10 @@ anything that goes wrong is worth a report with `/herbf status` and what the gam
 
 1. In the list of add-ons, Herb Forever has its own icon, a leaf in a ring of four colours, and
    its notes in the client's language. After logging in, the chat says
-   `Herb Forever: 1.2.0 ready: 9252 herb patches in 42 zones. Type /herbf for options.`, and
+   `Herb Forever: 1.2.1 ready: 9252 herb patches in 42 zones. Type /herbf for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.2.0 brings. `/herbf status` begins `Version 1.2.0, client locale
-   enUS` (on a Spanish client, `Versión 1.2.0, idioma del cliente esES`), says
+   one line more says what 1.2.1 brings. `/herbf status` begins `Version 1.2.1, client locale
+   enUS` (on a Spanish client, `Versión 1.2.1, idioma del cliente esES`), says
    `Zones: 42 loaded with 9252 patches, 0 not found on this client`, lists the switches, four
    libraries, each with a version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click

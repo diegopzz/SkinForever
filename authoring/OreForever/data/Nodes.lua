@@ -1,4 +1,4 @@
--- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Ore Forever 1.0.2.
+-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Ore Forever 1.3.0.
 -- Where each node stands, the skill it takes and what gathering it gives: players' own counts as
 -- Wowhead's WoW Forever database keeps them, every object of a node's, with what the table the
 -- GatherLite add-on ships (MIT) adds; where no page was read, pfQuest (MIT) and the classic
@@ -21,11 +21,13 @@ ns.Nodes = {
 	[1735] = { "Iron Deposit", 125, { 1735 } },
 	[1734] = { "Gold Vein", 155, { 1734, 150080, 181109 } },
 	[73941] = { "Ooze Covered Gold Vein", 155, { 73941 } },
+	[439628] = { "Fool's Gold Vein", 175, { 439628 } },
 	[2040] = { "Mithril Deposit", 175, { 2040, 150079, 176645 } },
 	[123310] = { "Ooze Covered Mithril Deposit", 175, { 123310 } },
 	[165658] = { "Dark Iron Deposit", 230, { 165658 } },
 	[123309] = { "Ooze Covered Truesilver Deposit", 230, { 123309 } },
 	[2047] = { "Truesilver Deposit", 230, { 2047, 150081, 181108 } },
+	[439815] = { "Greater Moonstone Formation", 245, { 439815 } },
 	[123848] = { "Ooze Covered Thorium Vein", 245, { 123848 } },
 	[324] = { "Small Thorium Vein", 245, { 324, 150082, 176643 } },
 	[439778] = { "Starsilver Vein", 245, { 439778 } },
