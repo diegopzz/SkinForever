@@ -31,13 +31,13 @@ No other add-on is needed. It can be installed next to Skin Forever and Herb For
 
 ## What it does
 
-- **Every vein of WoW: Forever that stands on a map.** 26 kinds, from Copper Vein to those of
+- **Every vein of WoW: Forever that stands on a map.** 28 kinds, from Copper Vein to those of
   the newest zones, each with the Mining skill it takes, read from Wowhead's database for WoW:
-  Forever. For the two newest, Cold Iron Deposit and Starsilver Vein, nothing is on record yet of
-  what mining gives: they are on the map, and their line says "nothing on record" instead of
-  guessing.
-- **One icon per patch, wearing the ore's own icon.** 5,129 patches across 42 zones, from
-  11,012 spawn points, each with every vein found there. A patch is the spawn points within 1.2%
+  Forever. For the four newest, Cold Iron Deposit, Fool's Gold Vein, Greater Moonstone Formation
+  and Starsilver Vein, nothing is on record yet of what mining gives: they are on the map, and
+  their line says "nothing on record" instead of guessing.
+- **One icon per patch, wearing the ore's own icon.** 5,152 patches across 42 zones, from
+  11,036 spawn points, each with every vein found there. A patch is the spawn points within 1.2%
   of its map, about what one icon covers, so an icon stands for one place and the map shows
   about as many places as GatherLite's, which draws every spawn point recorded. Inside each ring
   is the icon the game gives the ore itself, Copper Ore's, Truesilver Ore's and so on; where
@@ -238,11 +238,13 @@ A gathering recorded twice, within half a percent of the map of another of the s
 once. The spawn points were grouped into patches so that each one sits within 1.2% of its map of
 its icon: veins stand still, so a patch is far finer than a skinning area, about what one icon
 covers at the usual size, so that two icons never stand for one place. Where the classic
-tables and Forever's disagree on what mining gives, Forever's own record, Wowhead's, wins. Three
-veins of the classic game are left out, for no source has a spawn point of them on a map of this
-client: Hakkari Thorium Vein, Indurium Mineral Vein and Ooze Covered Iron Deposit; and one of
-Forever's own, Gem-Encrusted Thorium Vein, has neither a spawn point nor a record of what it gives
-yet. See `THIRD_PARTY_NOTICES.md`.
+tables and Forever's disagree on what mining gives, Forever's own record, Wowhead's, wins. Two of
+Forever's veins that neither Wowhead's list of objects nor the classic tables name, Fool's Gold
+Vein and Greater Moonstone Formation, are named by GatherLite's node list; each stands where its
+own page in Wowhead's database has it. Three veins of the classic game are left out, for no
+source has a spawn point of them on a map of this client: Hakkari Thorium Vein, Indurium Mineral
+Vein and Ooze Covered Iron Deposit; and one of Forever's own, Gem-Encrusted Thorium Vein, has
+neither a spawn point nor a record of what it gives yet. See `THIRD_PARTY_NOTICES.md`.
 
 The trainers are 22, those on Wowhead's list of the trainers of Mining in WoW: Forever. Each
 is by the side the list says it serves: the Alliance, the Horde or both. The 13 the classic
@@ -257,10 +259,12 @@ The interface speaks every language of the game: English, German, Spanish (of Sp
 Mexico), French, Italian, Korean, Portuguese, Russian and Chinese, Simplified and Traditional.
 Names come from the game first: a vein is named as the client names it, an item as the client
 names it, the profession and its ranks as the client names their spells. Where the client does
-not answer, the add-on's own names stand in: for eight languages it carries the names of its 26
-veins and of its 13 trainers, from Wowhead's lists and pfQuest; the 9 new in Forever keep their
-English name there. Italian takes English names, for no source has the names of the veins in
-Italian; Mexican Spanish takes those of the Spanish of Spain.
+not answer, the add-on's own names stand in: for eight languages it carries the names of 24 to
+28 of its veins and of its 13 trainers, from Wowhead's lists, from the pages in each language of
+the two veins its lists leave out, and from pfQuest; the 9 new in Forever keep their English name
+there. Italian takes English names, for no source has the names of the veins in Italian; Mexican
+Spanish takes those of the Spanish of Spain. Where no source has a vein's name in a language,
+its English name stands: Wowhead shows a name in brackets where it has no translation for it.
 
 ## Trying it in game
 
@@ -269,11 +273,11 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 
 1. In the list of add-ons, Ore Forever has its own icon, an ore crystal in a ring of four
    colours, and its notes in the client's language. After logging in, the chat says
-   `Ore Forever: 1.2.0 ready: 5129 ore patches in 42 zones. Type /oref for options.`, and
+   `Ore Forever: 1.3.0 ready: 5152 ore patches in 42 zones. Type /oref for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.2.0 brings. `/oref status` begins `Version 1.2.0, client locale
-   enUS` (on a Spanish client, `Versión 1.2.0, idioma del cliente esES`), says
-   `Zones: 42 loaded with 5129 patches, 0 not found on this client`, lists the switches, four
+   one line more says what 1.3.0 brings. `/oref status` begins `Version 1.3.0, client locale
+   enUS` (on a Spanish client, `Versión 1.3.0, idioma del cliente esES`), says
+   `Zones: 42 loaded with 5152 patches, 0 not found on this client`, lists the switches, four
    libraries, each with a version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the veins, right-click for a waypoint on the patch: the arrow at the top of
