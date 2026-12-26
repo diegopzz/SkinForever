@@ -2,6 +2,7 @@
 # line of its .toc changes on main.
 # Pushes that do not change the version are checked but not uploaded.
 # A pull request is checked and packaged too, but never uploaded: its archive is kept with the run.
+# Every pull request to main is, whatever it touches.
 # A pull request, and a push about to upload, ask CurseForge whether the token works and the game version is there.
 # "Run workflow" on the Actions tab uploads the current version of each add-on on demand, as the
 # type chosen there.
@@ -23,13 +24,8 @@ on:
       - '.github/workflows/curseforge.yml'
   pull_request:
     branches: [main]
-    paths:
-      - 'authoring/SkinForever/**'
-      - 'authoring/HerbForever/**'
-      - 'authoring/OreForever/**'
-      - 'authoring/_gather/**'
-      - 'tools/**'
-      - '.github/workflows/curseforge.yml'
+    # Every pull request to main, whatever it touches: main is to require this check before a
+    # merge, and a check that does not run would keep a pull request from ever merging.
   workflow_dispatch:
     inputs:
       release_type:
