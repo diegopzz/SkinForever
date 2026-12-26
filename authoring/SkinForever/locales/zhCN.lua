@@ -14,7 +14,7 @@ ns.Locales.zhCN = {
 	zonesUnresolved = "这些区域不存在于此客户端，因此其剥皮区已隐藏：%s",
 	noLibrary = "地图库（HereBeDragons-Pins）未加载。在重新安装插件之前，图标将保持关闭。",
 	-- 只对上次游玩时使用旧版本的角色说一次。每个版本都会重新改写。
-	updated = "已更新至 %s。使用 /skinf guide 5 查看各站编号，并在到达后自动标记下一站。",
+	updated = "已更新至 %s。新增 7 个剥皮区：奥特兰克山脉、东瘟疫之地和希尔斯布莱德丘陵。",
 	switchedOff = "图标已关闭。在地图上右键点击剥皮按钮，或输入 |cff6ed1ff/skinf|r show，即可重新开启。",
 
 	skill = "剥皮",

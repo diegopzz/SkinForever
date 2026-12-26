@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.13.0.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.14.0.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -29,7 +29,7 @@ skin gives.
 
 ### What it does
 
-- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,836 areas across
+- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,843 areas across
   44 zones, each checked against what can be skinned in Forever.
 - **Coloured rings.** The ring around an icon is the leather you can skin there right now: pale
   for Light, green for Medium, blue for Heavy, orange for Thick, red for Rugged. Grey and dimmed is
@@ -122,6 +122,19 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
 each skin gives, where a leather comes from, where a beast lives, and where to learn the next rank.
 In every language of the game.
+
+### 2.14.0
+
+#### Data
+
+- Seven herd areas more, from 35 spawn points more: two of the Elder Gray Bear in Alterac
+  Mountains, three more among the plague beasts of Eastern Plaguelands and two more among the
+  bears of Hillsbrad Foothills. The areas of these three zones are laid out anew around them.
+- Their places come from the creatures' own pages in Wowhead's database, read on 2026-12-23; the
+  tables of 2.12.0 were built without the last two pages read that day.
+- What a skin of the Plaguehound Runt gives is read from its own page: Rugged Leather 50%,
+  Thick Leather 41%, Rugged Hide 4%, Thick Hide 3%, Pristine Hide 2% (before, Skin to Win's
+  estimate: 49%, 40%, 5%, 4% and 2%).
 
 ### 2.13.0
 

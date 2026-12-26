@@ -15,7 +15,7 @@ ns.Locales.deDE = {
 	zonesUnresolved = "Diese Zonen gibt es auf diesem Client nicht, ihre Gebiete sind daher verborgen: %s",
 	noLibrary = "Die Kartenbibliothek (HereBeDragons-Pins) wurde nicht geladen. Die Symbole bleiben aus, bis das AddOn neu installiert wird.",
 	-- Einmal gesagt zu einem Charakter, der zuletzt eine frühere Version gespielt hat. In jeder Version neu geschrieben.
-	updated = "Aktualisiert auf %s. Mit /skinf guide 5 werden Ziele nummeriert und Wegpunkte automatisch gesetzt.",
+	updated = "Aktualisiert auf %s. Sieben Gebiete mehr: im Alteracgebirge, in den Östlichen Pestländern und im Vorgebirge von Hillsbrad.",
 	switchedOff = "Die Symbole sind ausgeschaltet. Rechtsklick auf die Kürschnerei-Schaltfläche der Karte oder |cff6ed1ff/skinf|r show, und sie sind wieder da.",
 
 	skill = "Kürschnerei",

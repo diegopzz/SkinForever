@@ -75,7 +75,7 @@ TEST("login says so in the language, and nothing goes wrong", function()
 	end
 	EQUAL(WOW_STUB.chat[1], SAID .. L.loaded:format(ns.version, spots, zones), "the line on loading")
 	EQUAL(#ns.zoneIDs, W.zonesWithData, "every zone of the data is on the map")
-	EQUAL(spots, 1836, "areas")
+	EQUAL(spots, 1843, "areas")
 end)
 
 TEST("the help is whole and short in the language", function()
