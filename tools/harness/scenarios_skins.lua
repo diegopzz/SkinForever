@@ -222,7 +222,7 @@ TEST("a place's line says what players' skins gave there, leaving out what canno
 		places = places + #ns.zones[mapID].spots
 	end
 	EQUAL(checked, places, "every place was compared")
-	EQUAL(places, 1836 + 2, "the data's 1836 places and the two the session discovered")
+	EQUAL(places, 1843 + 2, "the data's 1843 places and the two the session discovered")
 	CHECK(withLine > 1500, "most places have a line")
 	skill(before)
 end)

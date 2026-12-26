@@ -149,7 +149,7 @@ TEST("on a client that calls itself Classic the map library still places every i
 		end
 	end
 	EQUAL(checked, total, "every spot has its icon")
-	EQUAL(total, 1836 - 13, "Searing Gorge's spots are not among them")
+	EQUAL(total, 1843 - 13, "Searing Gorge's spots are not among them")
 	local onMinimap = 0
 	for _ in pairs(ns.Pins.minimapPins) do
 		onMinimap = onMinimap + 1
