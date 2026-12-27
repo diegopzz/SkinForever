@@ -1,0 +1,10 @@
+# The actions the release workflow runs on are looked at every week: when one has a new version,
+# a pull request comes, checked like any other, and merged with the owner's word.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "The workflow's actions"
