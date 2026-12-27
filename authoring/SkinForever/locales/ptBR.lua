@@ -14,7 +14,7 @@ ns.Locales.ptBR = {
 	zonesUnresolved = "Estas zonas não existem neste cliente, então suas áreas não aparecem: %s",
 	noLibrary = "A biblioteca de mapas (HereBeDragons-Pins) não foi carregada. Os ícones ficam desligados até reinstalar o addon.",
 	-- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-	updated = "Atualizado para %s. Cada ícone usa o ícone de Esfolamento do jogo, e as capitais têm áreas próprias.",
+	updated = "Atualizado para %s. Mais áreas, a partir das páginas das próprias criaturas no banco de dados do Wowhead.",
 	switchedOff = "Os ícones estão desligados. Clique com o direito no botão de Esfolamento do mapa, ou digite |cff6ed1ff/skinf|r show, e eles voltam.",
 
 	skill = "Esfolamento",

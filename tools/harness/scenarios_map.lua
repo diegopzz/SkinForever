@@ -293,7 +293,7 @@ TEST("every icon sits at its spot's own coordinates", function()
 			end
 		end
 	end
-	EQUAL(checked, 1910, "all spots were placed")
+	EQUAL(checked, 1923, "all spots were placed")
 end)
 
 TEST("every icon wears the game's own icon of Skinning, on the map and on the minimap", function()

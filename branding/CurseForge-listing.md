@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.15.0.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.16.0.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -29,7 +29,7 @@ skin gives.
 
 ### What it does
 
-- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,910 areas across
+- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,923 areas across
   48 zones, each checked against what can be skinned in Forever.
 - **Coloured rings.** The ring around an icon is the leather you can skin there right now: pale
   for Light, green for Medium, blue for Heavy, orange for Thick, red for Rugged. Grey and dimmed is
@@ -122,6 +122,15 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
 each skin gives, where a leather comes from, where a beast lives, and where to learn the next rank.
 In every language of the game.
+
+### 2.16.0
+
+#### Data
+
+- **13 herd areas more, from 209 spawn points more**: Redridge Mountains 9
+  areas more, Duskwood 4; the Rockhide Boar stands in Stormwind now. From 28 more
+  creature pages read in Wowhead's database.
+- That makes **1,923 areas across 48 zones, from 26,790 spawn points**.
 
 ### 2.15.0
 
