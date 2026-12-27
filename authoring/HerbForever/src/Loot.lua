@@ -69,7 +69,7 @@ end
 
 -- The icon the client gives the item that stands for `node`: the herb or the ore itself, where
 -- gathering gives it; a kind of the like where nothing is on record yet (see ns.KindItem). Nothing
--- where neither is. Told once, it is kept: every icon on the map asks for it.
+-- where neither is. Told once, it is kept: the details window lists each kind with it.
 function ns.NodeIcon(node)
 	local icon = nodeIcons[node.id]
 	if icon then
@@ -83,29 +83,14 @@ function ns.NodeIcon(node)
 	return icon
 end
 
--- The texture for the icon of `spot`: that of its best kind of node, the one the ring's colour
--- speaks of; where the client has none, that of the next; and the add-on's own marker where it
--- has none of any. Says as well whether it is a node's own.
-function ns.SpotIcon(spot)
-	for _, row in ipairs(spot.rows or {}) do
-		local icon = ns.NodeIcon(row.node)
-		if icon then
-			return icon, true
-		end
-	end
-	return ns.MARKER, false
-end
-
-local MARKER_INSET, ICON_INSET = 0.06, 0.07 -- as a share of the texture's side, cut off on every side
--- Gives the `icon` texture of a pin with `spot` its face: the plant's or the ore's own icon in its
--- ring, as the map and the minimap draw it. An icon of the client's has a border of its own, cut
--- off with a wider margin than the marker's. Asked again for the same face, nothing is set again.
-function ns.SetIconFace(pin, spot)
-	local texture, own = ns.SpotIcon(spot)
-	if pin.face ~= texture then
-		pin.face = texture
-		local inset = own and ICON_INSET or MARKER_INSET
-		pin.icon:SetTexture(texture)
+-- Gives the `icon` texture of a pin its face, the game's own icon of the profession in its ring
+-- (ns.PinFace), as the map and the minimap draw it. Asked again for the same face, nothing is set
+-- again.
+function ns.SetIconFace(pin)
+	local face, inset = ns.PinFace()
+	if pin.face ~= face then
+		pin.face = face
+		pin.icon:SetTexture(face)
 		pin.icon:SetTexCoord(inset, 1 - inset, inset, 1 - inset)
 	end
 end

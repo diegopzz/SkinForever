@@ -12,8 +12,10 @@ is Wowhead's own list of it: the creatures on that list that nothing else added 
 the sixth as well, the creatures whose pages of Wowhead's database for WoW Forever are saved there,
 one file to a creature, get the spawn points those pages show in the zones nothing else had them in
 (the zones new in Forever), and, in a zone they were already in, the page's points that lie beyond
-an area's reach of every point there. What a skin gives is the page's list for its Skinning tab
-for every creature whose page was read, and Skin to Win's for the others.
+an area's reach of every point there. In the capital cities nothing stands but what those pages
+place there: the odd stray point the other sources put inside one is dropped. What a skin gives is
+the page's list for its Skinning tab for every creature whose page was read, and Skin to Win's for
+the others.
 
 <wago-dir> holds UiMapAssignment.csv and AreaTable.<locale>.csv exported from wago.tools for
 <client-build> (for example 1.60.1.70205).
@@ -61,7 +63,7 @@ SOURCES_TEXT = chr(10).join((
 # Said with the lines above when the pages of Wowhead's database for WoW Forever were read too.
 PAGES_TEXT = chr(10).join((
     '-- Spawn points of the creatures whose pages were read in Wowhead' + chr(39) + 's database for WoW Forever:',
-    '-- in the zones new in Forever, and in the others where no point of theirs stood.',
+    '-- in the zones new in Forever, where else no point of theirs stood, and in the capital cities.',
     '-- What a skin gives where the creature' + chr(39) + 's page was read: the list for its Skinning tab,',
     '-- the counts Skin to Win' + chr(39) + 's tables are built from, as they stand today.',
 )) + chr(10)
@@ -238,6 +240,10 @@ def main(addon, wago_dir, output, build='unknown', *extra_paths):
         if extra['pages']:
             print("spawn points from the pages of %d creatures in Wowhead's database for WoW Forever: %d groups, and %d points where the other sources have none"
                   % (len(extra['pages']), report['fromPages'], report['beyondPages']))
+        if report.get('capitalKept') or report.get('capitalDropped'):
+            print('in the capital cities: %d creatures stand where their pages place them; %d stray groups of the other sources dropped, %d points'
+                  % (len(report['capitalKept']), len(report['capitalDropped']),
+                     sum(size for _, _, size in report['capitalDropped'])))
         print('what a skin gives: %d creatures, %d items' % (len(report['skins']), len(report['items'])))
         if report.get('skinsFromPages'):
             print("of them %d by the list for the Skinning tab of their page in Wowhead's database for WoW Forever, "

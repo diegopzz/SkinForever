@@ -1,6 +1,6 @@
 # What to put on Ore Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/OreForever-1.3.0.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/OreForever-1.4.0.zip`, which GitHub
 uploads by itself, as a beta, when a change merged to `main` changes the add-on's version (see
 "Release" in the root README); the project's number is in `tools/curseforge.json`.
 
@@ -30,8 +30,8 @@ map and the minimap, with the Mining skill each vein takes and what mining it gi
 - **Every vein of WoW: Forever that stands on a map.** 28 kinds in 5,152 patches across 42
   zones, each with the skill it takes. The newest ones, for which no table of results is on
   record yet, say "nothing on record" instead of guessing.
-- **The ore's own icon.** Inside its ring, every icon on the map and on the minimap wears the
-  icon the game gives the ore: Copper Ore's, Truesilver Ore's. One icon for each place they stand.
+- **The game's own icon of Mining.** Inside its ring, every icon on the map and on the minimap
+  wears the icon the game gives Mining. One icon for each place the veins stand.
 - **Coloured rings.** The ring around an icon is the rank of the vein you can mine there right
   now: pale for Apprentice, green for Journeyman, blue for Expert, orange for Artisan. Grey and
   dimmed is above your skill. The settings say what each colour stands for.
@@ -74,8 +74,10 @@ No other add-on is needed. It is the sibling of
 [Skin Forever](https://www.curseforge.com/wow/addons/skinforever), on the engine written for it,
 and can be installed next to it.
 
-**Not yet tried in the real game.** It is checked against a stand-in for the game client, in
-every language; a report of anything that goes wrong in game, with `/oref status`, is welcome.
+**Checked offline, and loaded in the real game (1.0.7 on 2026-12-21) with no error on record.**
+It is checked against a stand-in for the game client, in every language; its checklist is still
+to be gone through in game, and a report of anything that goes wrong there, with `/oref status`,
+is welcome.
 
 ### Commands
 
@@ -126,6 +128,17 @@ GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.m
 Ore Forever shows every ore vein of WoW: Forever on the world map and the minimap: what mining
 each gives, where an item comes from, where a vein stands, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.4.0
+
+### 1.4.0
+
+#### Changed
+
+- Every icon on the world map and on the minimap wears the game's own icon of Mining, the one
+  the button by the map wears. Before, each wore its vein's own icon; those still stand by each
+  vein's line in the details window.
+
 
 ### 1.3.0
 

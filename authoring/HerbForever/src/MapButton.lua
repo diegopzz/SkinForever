@@ -56,14 +56,32 @@ local function StandAlone(self)
 	end
 end
 
--- The game's own icon for the profession's first rank; the add-on's own icon where the client
--- names none.
-function ns.ButtonIcon()
+-- The game's own icon for the profession's first rank; nothing where the client names none. The
+-- icons on the map wear it too.
+function ns.ProfessionIcon()
 	local path = ns.SpellTexture and ns.SpellTexture(ns.profession.spell)
 	if type(path) == "string" and path ~= "" then
 		return path
 	end
-	return "Interface\\AddOns\\" .. ADDON .. "\\assets\\icon.tga"
+	return nil
+end
+
+-- The button's icon: the game's own icon for the profession's first rank; the add-on's own icon
+-- where the client names none.
+function ns.ButtonIcon()
+	return ns.ProfessionIcon() or "Interface\\AddOns\\" .. ADDON .. "\\assets\\icon.tga"
+end
+
+-- The face of every icon on the maps and on the minimap, with the share of the texture's side to
+-- cut off on every side: the game's own icon of the profession, the flower of Herbalism or the
+-- pick of Mining, its border taken off; the add-on's marker, with its own margin, where the
+-- client names none.
+function ns.PinFace()
+	local icon = ns.ProfessionIcon()
+	if icon then
+		return icon, 0.07
+	end
+	return ns.MARKER, 0.06
 end
 
 -- Builds the button once the world map is available.

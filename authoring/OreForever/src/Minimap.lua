@@ -76,8 +76,8 @@ function ns.RefreshMinimapPins()
 			end
 			pin.spot = spot
 			ApplySize(pin)
-			-- The herb's or the ore's own icon, as on the map.
-			ns.SetIconFace(pin, spot)
+			-- The game's own icon of the profession, as on the map.
+			ns.SetIconFace(pin)
 			-- As on the map: the opacity setting, and a patch entirely above the skill dimmer.
 			pin:SetAlpha(spot.ring == "locked" and ns.db.iconAlpha * 0.55 or ns.db.iconAlpha)
 			local colour = ns.BAND_COLORS[spot.ring] or ns.BAND_COLORS.unknown

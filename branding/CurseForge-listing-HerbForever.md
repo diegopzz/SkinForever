@@ -1,6 +1,6 @@
 # What to put on Herb Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/HerbForever-1.2.1.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/HerbForever-1.3.0.zip`, which GitHub
 uploads by itself, as a beta, when a change merged to `main` changes the add-on's version (see
 "Release" in the root README); the project's number is in `tools/curseforge.json`.
 
@@ -30,8 +30,8 @@ and the minimap, with the Herbalism skill each herb takes and what gathering it 
 - **Every herb of WoW: Forever.** 45 kinds in 9,252 patches across 42 zones, each with the skill
   it takes. The newest ones, for which no table of results is on record yet, say "nothing on
   record" instead of guessing.
-- **The herb's own icon.** Inside its ring, every icon on the map and on the minimap wears the
-  icon the game gives the herb: Peacebloom's, Dreamfoil's. One icon for each place they grow.
+- **The game's own icon of Herbalism.** Inside its ring, every icon on the map and on the
+  minimap wears the icon the game gives Herbalism. One icon for each place the herbs grow.
 - **Coloured rings.** The ring around an icon is the rank of the herb you can pick there right
   now: pale for Apprentice, green for Journeyman, blue for Expert, orange for Artisan. Grey and
   dimmed is above your skill. The settings say what each colour stands for.
@@ -74,8 +74,10 @@ No other add-on is needed. It is the sibling of
 [Skin Forever](https://www.curseforge.com/wow/addons/skinforever), on the engine written for it,
 and can be installed next to it.
 
-**Not yet tried in the real game.** It is checked against a stand-in for the game client, in
-every language; a report of anything that goes wrong in game, with `/herbf status`, is welcome.
+**Checked offline, and loaded in the real game (1.2.1 on 2026-12-27) with no error on record.**
+It is checked against a stand-in for the game client, in every language; its checklist is still
+to be gone through in game, and a report of anything that goes wrong there, with `/herbf status`,
+is welcome.
 
 ### Commands
 
@@ -126,6 +128,17 @@ GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.m
 Herb Forever shows every herb of WoW: Forever on the world map and the minimap: what gathering
 each gives, where an item comes from, where a herb grows, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.3.0
+
+### 1.3.0
+
+#### Changed
+
+- Every icon on the world map and on the minimap wears the game's own icon of Herbalism, the one
+  the button by the map wears. Before, each wore its herb's own icon; those still stand by each
+  herb's line in the details window.
+
 
 ### 1.2.1
 

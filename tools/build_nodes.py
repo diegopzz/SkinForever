@@ -487,12 +487,10 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
             unplaced.append(kind['name'])
             del kinds[kind_id]
 
-    toc = os.path.join(addon, spec['file'] + '.toc')
-    with open(toc, encoding='utf-8') as handle:
-        found = re.search(r'^##\s*Version:\s*(\S+)', handle.read(), re.M)
-    version = found.group(1) if found else '?'
+    # The header names the add-on and not its version: a version there goes stale the moment the
+    # .toc's is changed for a release that alters no table.
     head = [
-        '-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for %s %s.' % (spec['title'], version),
+        '-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for %s.' % spec['title'],
         '-- Where each node stands, the skill it takes and what gathering it gives: players\' own counts as',
         '-- Wowhead\'s WoW Forever database keeps them, every object of a node\'s, with what the table the',
         '-- GatherLite add-on ships (MIT) adds; where no page was read, pfQuest (MIT) and the classic',
@@ -575,7 +573,7 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
     sizes['Zones.lua'] = (write(os.path.join(data, 'Zones.lua'), lines), len(wanted))
 
     # The trainers: the lines of Trainers.lua, and who they are, for their names in other languages.
-    trainer_lines, trainers, _ = trainer_table(dump, units, wago, spec, set(zone_by_name.values()), version, listed)
+    trainer_lines, trainers, _ = trainer_table(dump, units, wago, spec, set(zone_by_name.values()), listed)
     sizes['Trainers.lua'] = (write(os.path.join(data, 'Trainers.lua'), trainer_lines), len(trainers))
 
     # The names of the nodes and of the trainers in every language but English: Wowhead's index in
@@ -643,7 +641,7 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
     return 0
 
 
-def trainer_table(dump, units, wago, spec, zones, version, listed=None):
+def trainer_table(dump, units, wago, spec, zones, listed=None):
     """The lines of data/Trainers.lua: the ranks of the profession, and who teaches it and where.
 
     The ranks, their costs and what they ask for are the game's rule for every profession, as the
@@ -729,7 +727,7 @@ def trainer_table(dump, units, wago, spec, zones, version, listed=None):
         head += ['-- The trainers are Wowhead\'s list of those of the profession in WoW: Forever as well, each by the',
                  '-- side the list says it serves; a trainer no table has stands where the page saved for him has him.']
     head[-1] += ' See THIRD_PARTY_NOTICES.md.'
-    lines = ['-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for %s %s.' % (spec['title'], version)] + head + [
+    lines = ['-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for %s.' % spec['title']] + head + [
         'local ADDON, ns = ...',
         '',
         '-- The ranks of the profession, the lowest first: the spell that is learned, what the lesson costs in copper,',

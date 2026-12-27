@@ -1,6 +1,6 @@
 # What to put on the add-on's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/SkinForever-2.14.0.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/SkinForever-2.15.0.zip`, which GitHub
 uploads by itself once a change is merged to `main` (see "Release" in the root README). (The
 first upload was 2.6.2; for a new file only the changelog at the end is needed, and the
 description if you want the page to show what is new.)
@@ -29,8 +29,8 @@ skin gives.
 
 ### What it does
 
-- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,843 areas across
-  44 zones, each checked against what can be skinned in Forever.
+- **Every skinnable beast of WoW: Forever, and only those.** 991 creatures in 1,910 areas across
+  48 zones, each checked against what can be skinned in Forever.
 - **Coloured rings.** The ring around an icon is the leather you can skin there right now: pale
   for Light, green for Medium, blue for Heavy, orange for Thick, red for Rugged. Grey and dimmed is
   above your skill. The settings say what each colour stands for.
@@ -122,6 +122,24 @@ are in the package, in `THIRD_PARTY_NOTICES.md`.
 Skin Forever shows every skinning area of WoW: Forever on the world map and the minimap: what
 each skin gives, where a leather comes from, where a beast lives, and where to learn the next rank.
 In every language of the game.
+
+### 2.15.0
+
+#### Icons
+
+- Every icon on the world map and on the minimap wears the game's own icon of Skinning, the one
+  the button by the map wears. Before, each wore a pelt of the add-on's own.
+
+#### Data
+
+- The capital cities are on the map. Stormwind has 35 areas (the Royal Guards, the Sewer Beast,
+  Teremus the Devourer), Darnassus 14, Undercity 10 and Thunder Bluff 7; Orgrimmar and Ironforge
+  have none. A route inside a city begins where you stand.
+- Twelve more creature pages read in Wowhead's database: among them the Plaguebat, with 61 spawn
+  points more in Eastern Plaguelands, and the Elder Plainstrider, with one area more in Mulgore.
+  What a skin gives comes from its page for 74 creatures (62).
+- That makes **1,910 areas across 48 zones, from 26,581 spawn points** (2.14.0: 1,843 areas, 44
+  zones, 26,218 spawn points).
 
 ### 2.14.0
 

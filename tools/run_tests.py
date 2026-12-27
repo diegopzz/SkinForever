@@ -8,6 +8,9 @@ Usage: python -I run_tests.py <addon-folder>
 
 The folder is any add-on of this repository: its own .toc says which it is, and its scenarios
 are chosen by the engine it runs on (the .toc's "X-Engine" line).
+
+The README says how many scenarios run the add-on; once nothing else is wrong, that figure is
+held to the number that ran.
 """
 import os
 import re
@@ -108,6 +111,17 @@ def shared_engine(addon):
     with open(os.path.join(addon, addon_name(addon) + '.toc'), encoding='utf-8') as handle:
         found = re.search(r'^##\s*X-Engine:\s*(\S+)', handle.read(), re.M)
     return found.group(1) if found else None
+
+
+# The README's figure, "281 scenarios run the add-on against a stand-in for the game client".
+README_SCENARIOS = re.compile(r'\b(\d+) scenarios run the add-on')
+
+
+def readme_scenarios(addon):
+    """How many scenarios the add-on's README says run the add-on; None where it says none."""
+    with open(os.path.join(addon, 'README.md'), encoding='utf-8') as handle:
+        found = README_SCENARIOS.search(handle.read())
+    return int(found.group(1)) if found else None
 
 
 def string_report(addon):
@@ -236,7 +250,7 @@ GATHERING = [
 def main(addon):
     # A language's own words reach the console: tell it to take them, whatever its code page.
     sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
-    total = 0
+    total, ran = 0, 0
     # Of a session: its title, the client's language, whether the client calls itself Classic,
     # the scenario files, the library of the button stack, the settings window, and the stand-in
     # of another add-on the session is about.
@@ -291,7 +305,9 @@ def main(addon):
         print('== %s ==' % title)
         try:
             lua = session(addon, locale, classic, scenarios, stack, window, False, stand_in[0] if stand_in else None)
-            total += lua.globals().RUN_TESTS()
+            count = lua.globals().RUN_TESTS()
+            total += count
+            ran += len(lua.globals().TESTS)
         except lua51.LuaError as error:
             total += 1
             print('  ERROR while loading or running: %s' % error)
@@ -299,6 +315,13 @@ def main(addon):
     for problem in missing:
         print('  ERROR ' + problem)
     total += len(missing)
+    print('SCENARIOS: %d ran' % ran)
+    # The README's figure is held to what ran once nothing else is wrong: a session that stops
+    # early leaves the number short, and that is said already.
+    stated = readme_scenarios(addon)
+    if stated is not None and total == 0 and stated != ran:
+        print('  ERROR the README says %d scenarios run the add-on; %d ran' % (stated, ran))
+        total += 1
     print('TOTAL FAILURES: %d' % total)
     return 0 if total == 0 else 1
 

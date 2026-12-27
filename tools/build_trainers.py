@@ -153,9 +153,6 @@ def main(dump, units, units_es, wago, addon, trainers_dir=None):
             zone_names[int(row['ID'])] = row['AreaName_lang']
     with open(os.path.join(addon, 'data', 'Zones.lua'), encoding='utf-8') as handle:
         named = {int(value) for value in re.findall(r'^\t\[(\d+)\] = \{', handle.read(), re.M)}
-    with open(os.path.join(addon, 'SkinForever.toc'), encoding='utf-8') as handle:
-        found = re.search(r'^##\s*Version:\s*(\S+)', handle.read(), re.M)
-    version = found.group(1) if found else '?'
 
     spanish, points_of = pfquest.names(units_es, 'esES'), pfquest.load(units)
     trainers_out, problems, notes, by_page = [], [], [], 0
@@ -238,7 +235,9 @@ def main(dump, units, units_es, wago, addon, trainers_dir=None):
                  '-- side the list says it serves; a trainer no table has stands where the page saved for him has him, and teaches the',
                  '-- ranks the tab of the spells on that page has him teach.']
     head[-1] += ' Spanish names: pfQuest\'s localisation. See THIRD_PARTY_NOTICES.md.'
-    lines = ['-- GENERATED FILE: do not edit by hand. Produced by tools/build_trainers.py for Skin Forever %s.' % version] + head + [
+    # The header names the add-on and not its version: a version there goes stale the moment the
+    # .toc's is changed for a release that alters no table.
+    lines = ['-- GENERATED FILE: do not edit by hand. Produced by tools/build_trainers.py for Skin Forever.'] + head + [
         'local ADDON, ns = ...',
         '',
         '-- The ranks of Skinning, the lowest first: the spell that is learned, what the lesson costs in copper,',
