@@ -1,4 +1,5 @@
--- Icons on the world map: one per skinning spot, ringed in the colour of the leather it gives.
+-- Icons on the world map: one per skinning spot, each wearing the game's own icon of Skinning,
+-- ringed in the colour of the leather it gives.
 -- Zoomed out to a continent or to the world, the same spots appear as small dots of that colour.
 local ADDON, ns = ...
 
@@ -15,7 +16,6 @@ local SHOW_WORLD = HBD_PINS_WORLDMAP_SHOW_WORLD or 3
 -- Only what is on screen owns anything, so a session never holds more than one view's worth.
 local active, pool = {}, {} -- the icons of a single zone
 local dots, dotPool = {}, {} -- the dots of a continent or of the world map
-local ICON = "Interface\\AddOns\\" .. ADDON .. "\\assets\\skinning-marker.tga"
 local RING = "Interface\\AddOns\\" .. ADDON .. "\\assets\\tier-ring.tga"
 local DOT = "Interface\\AddOns\\" .. ADDON .. "\\assets\\tier-dot.tga"
 local DOT_SIZE = { continent = 12, world = 9 }
@@ -159,7 +159,7 @@ end
 local function CreatePin()
 	local pin = NewFrame()
 
-	-- Three layers: a dark rim, the tinted ring for the leather tier and the outlined marker.
+	-- Three layers: a dark rim, the tinted ring for the leather tier and the game's icon of Skinning.
 	pin.ringShadow = pin:CreateTexture(nil, "BORDER")
 	pin.ringShadow:SetTexture(RING)
 	pin.ringShadow:SetVertexColor(0, 0, 0, 0.85)
@@ -168,8 +168,11 @@ local function CreatePin()
 	pin.ring:SetTexture(RING)
 	pin.ring:SetPoint("CENTER")
 	pin.icon = pin:CreateTexture(nil, "OVERLAY")
-	pin.icon:SetTexture(ICON)
-	pin.icon:SetTexCoord(0.06, 0.94, 0.06, 0.94)
+	-- The face of every icon is the game's own icon of Skinning, the one the button by the map
+	-- wears; the add-on's marker where the client names none.
+	local face, inset = ns.PinFace()
+	pin.icon:SetTexture(face)
+	pin.icon:SetTexCoord(inset, 1 - inset, inset, 1 - inset)
 	pin.icon:SetPoint("CENTER")
 
 	WireUp(pin, 1.2)

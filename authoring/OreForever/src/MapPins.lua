@@ -1,6 +1,6 @@
--- Icons on the world map: one per patch, the herb's or the ore's own icon in a ring of the colour
--- of its band of skill. Zoomed out to a continent or to the world, the same patches appear as
--- small dots of that colour.
+-- Icons on the world map: one per patch, the game's own icon of the profession in a ring of the
+-- colour of its band of skill. Zoomed out to a continent or to the world, the same patches appear
+-- as small dots of that colour.
 local ADDON, ns = ...
 
 local L, C = ns.L, ns.C
@@ -152,8 +152,8 @@ end
 local function CreatePin()
 	local pin = NewFrame()
 
-	-- Three layers: a dark rim, the tinted ring for the band of skill and, inside it, the icon of
-	-- what the patch gives, a herb's or an ore's own where the client has it (ns.SetIconFace).
+	-- Three layers: a dark rim, the tinted ring for the band of skill and, inside it, the game's
+	-- own icon of the profession (ns.SetIconFace).
 	pin.ringShadow = pin:CreateTexture(nil, "BORDER")
 	pin.ringShadow:SetTexture(ns.RING)
 	pin.ringShadow:SetVertexColor(0, 0, 0, 0.85)
@@ -183,7 +183,7 @@ local function StylePin(pin)
 	local texture = pin.dot or pin.ring
 	texture:SetVertexColor(colour[1], colour[2], colour[3])
 	if pin.icon then
-		ns.SetIconFace(pin, pin.spot)
+		ns.SetIconFace(pin)
 	end
 	-- A patch entirely above the character's skill is only on screen because "show all" is on.
 	pin:SetAlpha(pin.spot.ring == "locked" and ns.db.iconAlpha * 0.55 or ns.db.iconAlpha)

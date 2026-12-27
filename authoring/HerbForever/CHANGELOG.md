@@ -1,5 +1,17 @@
 # Changes
 
+## 1.3.0
+
+### Changed
+
+- Every icon on the world map and on the minimap wears the game's own icon of Herbalism, the one
+  the button by the map wears. Before, each wore its herb's own icon; those still stand by each
+  herb's line in the details window.
+- The README said 202 scenarios run the add-on; 240 do, and the suite holds that figure to what
+  runs from now on. The README and the CurseForge page said too that nothing of the add-on had
+  been tried in the real game: it has been loaded there, 1.2.1 on 2026-12-27, with no error on
+  record, and both say so now.
+
 ## 1.2.1
 
 ### Fixed

@@ -8,7 +8,7 @@ ELcomePiedrasVolador, built on its data, added to from three more sources, and k
 same licence (GPL-3.0-or-later).
 
 **Status: checked offline.** Every file is compiled with Lua 5.1, the version the game uses, and
-241 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
+281 scenarios run the add-on against a stand-in for the game client: loading, the map icons and
 where they sit on zone, continent and world maps and on the seamless map of OpenMap, routes, the
 minimap, discoveries, tooltips, the settings page and what each setting says to the mouse, the
 commands, what a skin gives, the lookups of a leather, a beast and a zone, the line said on
@@ -39,13 +39,13 @@ conflict, and the discoveries that one had saved are carried over the first time
   the add-on grew from were a hunter's, of beasts that can be tamed: their 77 spiders, 31 vultures
   and buzzards, 25 crabs, 14 owls and hawks and 21 more cannot be skinned in Forever, and are gone.
   21 creatures that the old lists lacked are in, six Frenzy fish and 12 creatures new in Forever
-  among them. 849 of the 991 have spawn points; the others are in instances or where the spawn
+  among them. 851 of the 991 have spawn points; the others are in instances or where the spawn
   data has nothing, and still answer to a mouse-over.
-- **One icon per herd area.** 1,843 areas across 44 zones, from 26,218 spawn points, each with
-  every creature found there. The icons are small by default, a 14-pixel marker in a 20-pixel
-  ring, and the settings' size setting scales them from 65% to 230%. At 140% they are the size
-  they had up to 2.5.0. The pelt inside the ring is the first marker's, lightened and rimmed more
-  widely, so that it stands out on dark ground and on tan.
+- **One icon per herd area.** 1,910 areas across 48 zones, from 26,581 spawn points, each with
+  every creature found there. The icons are small by default, 14 pixels in a 20-pixel ring, and
+  the settings' size setting scales them from 65% to 230%. At 140% they are the size they had up
+  to 2.5.0. Inside the ring is the game's own icon of Skinning, the one the button by the map
+  wears.
 - **Coloured rings.** The ring around an icon is the leather you can skin there right now: pale
   for Light, green Medium, blue Heavy, orange Thick, red Rugged. A grey, dimmed icon sits
   entirely above your skill. The tooltip of the settings' first switch tells these colours.
@@ -77,8 +77,10 @@ conflict, and the discoveries that one had saved are carried over the first time
   panned; zoomed out far enough they are dots, where the dots are switched on.
 - **Routes.** A skill-up route joins the hardest creatures you can skin; a leather route joins the
   areas of one leather. The line begins where you are standing and follows you as you walk, or
-  begins at the city's gate when you are in a capital. An area you reach leaves the route, which
-  goes on to the next ones in their order: a skill point does not make the line jump. Typing
+  begins at the city's gate when you are in a capital. Stormwind, Darnassus, Undercity and
+  Thunder Bluff have areas of their own in Forever, and routes of their own on their maps. An area
+  you reach leaves the route, which goes on to the next ones in their order: a skill point does
+  not make the line jump. Typing
   the route command again plans it anew from where you stand, and it never leads into the
   area you are standing in. It is drawn as a real line that follows pans and zooms, between the
   places the icons are at, on the client's map and on OpenMap's; switched off with them, since the
@@ -254,11 +256,11 @@ Six sources are joined, creature by creature and point by point:
   creature is checked against, and 21 creatures that no other source has, with their levels and
   zones.
 - **Wowhead's** pages of the creatures in WoW Forever: read on 2026-12-18 and 2026-12-19, and
-  again from 2026-12-21 to 2026-12-23, now 171 of them. They say where a beast stands where no
+  again from 2026-12-21 to 2026-12-27, now 177 of them. They say where a beast stands where no
   other source has it: in Mount Hyjal, Zephras Isle, Riverglades and Shen'dralas and in places of
   the older zones, from players' own counts; where a page shows a beast beyond every area the
   other sources have, there too. And the list each page makes for its Skinning tab says what a
-  skin gives for the 62 creatures whose page was read, whole and as it stands today.
+  skin gives for the 74 creatures whose page was read, whole and as it stands today.
 - **pfQuest**: spawn coordinates per zone, the names of its creatures and trainers in eight
   languages, and where each trainer of Skinning that the classic game had stands.
 - **cMaNGOS classic-db** and the Forever client's own tables (build 1.60.1.70205): levels, ranks,
@@ -314,10 +316,10 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
    colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
-   2.14.0 ready: 1843 skinning areas in 44 zones. Type /skinf for options.`, and nothing about
+   2.15.0 ready: 1910 skinning areas in 48 zones. Type /skinf for options.`, and nothing about
    zones that were not found; on a character that last played an earlier version, one line more
-   says what 2.14.0 brings. `/skinf status` begins `Version 2.14.0, client locale enUS` (on a
-   Spanish client, `Versión 2.14.0, idioma del cliente esES`), lists four libraries, each with a
+   says what 2.15.0 brings. `/skinf status` begins `Version 2.15.0, client locale enUS` (on a
+   Spanish client, `Versión 2.15.0, idioma del cliente esES`), lists four libraries, each with a
    version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area: the
@@ -338,7 +340,8 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
    a question no add-on had asked it before, so it is the first thing to look at.
 6. Skin a beast that is not in the data: the chat names it as discovered, and an icon appears.
    Change a setting, then `/reload`: the setting and the discovery are still there.
-7. In a capital city, open the map: it stays on the city. With a route switched on, that of the
+7. In a capital city, open the map: it stays on the city. Stormwind, Darnassus, Undercity and
+   Thunder Bluff show their own areas, and a route inside; with a route switched on, that of the
    zone outside is drawn when that zone's map opens, from the city's gate.
 8. On the map's left edge, in the column of round buttons, there is one more, with the game's
    icon for Skinning, and nothing else of the add-on. Hovering it names the add-on, your Skinning
@@ -373,8 +376,8 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
     its window, then press Escape: the window closes and the map stays. On a character without
     Skinning, the rings are still in the colours of the leathers, the tooltips say "Skinning not
     learned", and the map's button says "N areas, for when you learn Skinning".
-15. A zone map with tan ground, the Barrens or Durotar: the pelt inside each icon is lighter than
-    the ground, with a dark rim.
+15. A zone map with tan ground, the Barrens or Durotar: the game's icon of Skinning stands out
+    inside each ring.
 16. `/skinf` on its own: the game's options open on the add-on's page, and nothing is printed.
     `/skinf help` still prints the list.
 17. `/skinf where boar`: the chat names the beasts found and lists the zones with the most areas

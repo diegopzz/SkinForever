@@ -5,8 +5,8 @@ map and the minimap, with the Mining skill each vein takes and what mining it gi
 sibling of [Skin Forever](https://www.curseforge.com/wow/addons/skinforever), on the engine
 written for it, with data of its own; **Herb Forever** does the same for Herbalism.
 
-**Status: checked offline, never yet in the game.** Every file is compiled with Lua 5.1, the
-version the game uses, and 202 scenarios run the add-on against a stand-in for the game client:
+**Status: checked offline, and loaded in the game.** Every file is compiled with Lua 5.1, the
+version the game uses, and 240 scenarios run the add-on against a stand-in for the game client:
 loading, the map icons and where they sit on zone, continent and world maps and on the seamless
 map of OpenMap, the tooltips, the window a click opens, routes, the minimap, zoomed-out maps, what
 the mouse finds, the settings page and what each setting says to the mouse, the commands, the
@@ -16,8 +16,8 @@ place, a client that calls itself Classic and has a zone renumbered and another 
 and the error log, in English; then a session on a client in each of the ten other languages of
 the game, that every word comes from that language and that the lookups, the page and the
 commands work in it. None of that is the real game, and the stand-in lays nothing out on screen.
-Nothing of this add-on has been tried in the real game yet: the checklist at the end is for the
-first time it is.
+The add-on has been loaded in the real game (1.0.7 on 2026-12-21) with no error on record; the
+checklist at the end is still to be gone through there.
 
 ## Install
 
@@ -36,14 +36,13 @@ No other add-on is needed. It can be installed next to Skin Forever and Herb For
   Forever. For the four newest, Cold Iron Deposit, Fool's Gold Vein, Greater Moonstone Formation
   and Starsilver Vein, nothing is on record yet of what mining gives: they are on the map, and
   their line says "nothing on record" instead of guessing.
-- **One icon per patch, wearing the ore's own icon.** 5,152 patches across 42 zones, from
-  11,036 spawn points, each with every vein found there. A patch is the spawn points within 1.2%
-  of its map, about what one icon covers, so an icon stands for one place and the map shows
+- **One icon per patch, wearing the game's own icon of Mining.** 5,152 patches across 42 zones,
+  from 11,036 spawn points, each with every vein found there. A patch is the spawn points within
+  1.2% of its map, about what one icon covers, so an icon stands for one place and the map shows
   about as many places as GatherLite's, which draws every spawn point recorded. Inside each ring
-  is the icon the game gives the ore itself, Copper Ore's, Truesilver Ore's and so on; where
-  nothing is on record yet of what mining gives, an ore of the like stands in. The icons are
-  small by default, 14 pixels in a 20-pixel ring, and the settings' size setting scales them
-  from 65% to 230%.
+  is the icon the game gives Mining, the one the button by the map wears; each vein's own icon is
+  in the details window. The icons are small by default, 14 pixels in a 20-pixel ring, and the
+  settings' size setting scales them from 65% to 230%.
 - **Coloured rings.** The ring around an icon is the rank of the vein you can mine there right
   now: pale for Apprentice (skill 1–49), green for Journeyman (50–124), blue for Expert
   (125–199), orange for Artisan (200 and more). A grey, dimmed icon sits entirely above your
@@ -273,10 +272,10 @@ anything that goes wrong is worth a report with `/oref status` and what the game
 
 1. In the list of add-ons, Ore Forever has its own icon, an ore crystal in a ring of four
    colours, and its notes in the client's language. After logging in, the chat says
-   `Ore Forever: 1.3.0 ready: 5152 ore patches in 42 zones. Type /oref for options.`, and
+   `Ore Forever: 1.4.0 ready: 5152 ore patches in 42 zones. Type /oref for options.`, and
    nothing about zones that were not found; on a character that last played an earlier version,
-   one line more says what 1.3.0 brings. `/oref status` begins `Version 1.3.0, client locale
-   enUS` (on a Spanish client, `Versión 1.3.0, idioma del cliente esES`), says
+   one line more says what 1.4.0 brings. `/oref status` begins `Version 1.4.0, client locale
+   enUS` (on a Spanish client, `Versión 1.4.0, idioma del cliente esES`), says
    `Zones: 42 loaded with 5152 patches, 0 not found on this client`, lists the switches, four
    libraries, each with a version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click

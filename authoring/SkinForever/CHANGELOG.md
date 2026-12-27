@@ -1,5 +1,29 @@
 # Changes
 
+## 2.15.0
+
+### Icons
+
+- Every icon on the world map and on the minimap wears the game's own icon of Skinning, the one
+  the button by the map wears. Before, each wore a pelt of the add-on's own.
+
+### Data
+
+- The capital cities are on the map. The builder left them out, for the old lists put stray points
+  inside them; from now on a capital keeps what the pages of Wowhead's database place there, and
+  drops the rest. Stormwind has 35 areas (the Royal Guards, the Sewer Beast, Teremus the
+  Devourer), Darnassus 14, Undercity 10 and Thunder Bluff 7; Orgrimmar and Ironforge have none.
+- Twelve more creature pages read in Wowhead's database, on 2026-12-26 and 2026-12-27: among them
+  the Plaguebat, with 61 spawn points more in Eastern Plaguelands, and the Elder Plainstrider,
+  with one area more in Mulgore. What a skin gives comes from its page for 74 creatures (62).
+- That makes 1,910 areas across 48 zones, from 26,581 spawn points (2.14.0: 1,843 areas, 44
+  zones, 26,218 spawn points).
+
+### Texts
+
+- The README said 241 scenarios run the add-on; 281 do. The suite holds that figure to what runs
+  from now on, so it cannot fall behind again.
+
 ## 2.14.0
 
 ### Data
@@ -13,6 +37,7 @@
 - What a skin of the Plaguehound Runt gives is read from its own page: Rugged Leather 50%,
   Thick Leather 41%, Rugged Hide 4%, Thick Hide 3%, Pristine Hide 2%. Before, Skin to Win's
   estimate stood in: 49%, 40%, 5%, 4% and 2%.
+
 ## 2.13.0
 
 ### Guided routes

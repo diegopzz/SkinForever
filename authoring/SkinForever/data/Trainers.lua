@@ -1,4 +1,4 @@
--- GENERATED FILE: do not edit by hand. Produced by tools/build_trainers.py for Skin Forever 2.9.1.
+-- GENERATED FILE: do not edit by hand. Produced by tools/build_trainers.py for Skin Forever.
 -- Who teaches Skinning and what each rank asks: the trainer and creature tables of cMaNGOS classic-db
 -- (GPL-3.0). Where each trainer stands: pfQuest (MIT), each point checked against the database.
 -- The trainers are on Wowhead's list of those of Skinning in WoW: Forever as well, each by the

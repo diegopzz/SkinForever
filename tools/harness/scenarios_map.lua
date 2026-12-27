@@ -293,7 +293,47 @@ TEST("every icon sits at its spot's own coordinates", function()
 			end
 		end
 	end
-	EQUAL(checked, 1843, "all spots were placed")
+	EQUAL(checked, 1910, "all spots were placed")
+end)
+
+TEST("every icon wears the game's own icon of Skinning, on the map and on the minimap", function()
+	local face, inset = ns.PinFace()
+	EQUAL(face, C_Spell.GetSpellTexture(8613), "the icon the client gives Skinning")
+	EQUAL(inset, 0.07, "cut to take off the border of an icon of the client's")
+	local cut = table.concat({ inset, 1 - inset, inset, 1 - inset }, ",")
+	local mapID = ns.zoneIDs[1]
+	W.player.skill = 400
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	OPEN_MAP(mapID)
+	local seen = 0
+	for _, pin in ipairs(WorldMapFrame.pins) do
+		if pin.icon and pin.icon.spot then
+			seen = seen + 1
+			EQUAL(pin.icon.icon:GetTexture(), face, "the face is Skinning's own icon")
+			EQUAL(table.concat(pin.icon.icon.texCoord, ","), cut, "cut to its margin")
+		end
+	end
+	CHECK(seen > 1, "icons on the map")
+	-- The minimap's icons wear the same face.
+	ns.db.minimap = true
+	WOW_STUB.Zone(mapID, 0.5, 0.5)
+	seen = 0
+	for icon, data in pairs(ns.Pins.minimapPins) do
+		if data.uiMapID == mapID then
+			seen = seen + 1
+			EQUAL(icon.icon:GetTexture(), face, "on the minimap too")
+			EQUAL(table.concat(icon.icon.texCoord, ","), cut, "cut to the same margin")
+		end
+	end
+	CHECK(seen > 0, "icons on the minimap")
+	ns.db.minimap = false
+	-- Where the client names none, the add-on's marker stands in, at its own margin.
+	local named = C_Spell.GetSpellTexture
+	C_Spell.GetSpellTexture = function() return nil end
+	local marker, markerInset = ns.PinFace()
+	C_Spell.GetSpellTexture = named
+	EQUAL(marker, "Interface\\AddOns\\SkinForever\\assets\\skinning-marker.tga", "the marker where the client names none")
+	EQUAL(markerInset, 0.06, "at its own margin")
 end)
 
 TEST("a zone the client files as an orphan map, such as Alterac Valley, is kept", function()

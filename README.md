@@ -52,7 +52,7 @@ Then, from the root of the repository, for each of `authoring/SkinForever`,
 `authoring/HerbForever` and `authoring/OreForever`:
 
     python -I tools/lint_lua.py <addon>            # every file compiles as Lua 5.1, and the add-on's own rules hold
-    python -I tools/run_tests.py <addon>           # the scenarios against the stand-in client, in every language of the game
+    python -I tools/run_tests.py <addon>           # the scenarios against the stand-in client, in every language of the game; the README's figure for them is held to the number that ran
     python -I tools/check_strings.py <addon>       # every translation is whole, in its own words, with its placeholders in order
     python -I tools/check_apis.py <addon>           # every function of the client the add-on calls is one it has, one that may hand back a secret value is read through a guard, and every call is given the arguments the client's documentation asks for
     python -I tools/package.py <addon> dist/<Name>-<version>.zip

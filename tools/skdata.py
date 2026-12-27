@@ -23,7 +23,9 @@ import pfquest
 
 SEED_GLOBALS = 'PelteriaPorZona_HunterSeed'
 
-# Cities hold no skinning route; the odd stray point inside them is dropped.
+# The other sources put the odd stray point inside a city, a rabbit in Darnassus. In a capital
+# only what the pages of Wowhead's database place there is kept, the Royal Guards of Stormwind
+# among them; nothing else stands in one.
 CAPITALS = {'Orgrimmar', 'Stormwind City', 'Ironforge', 'Darnassus', 'Thunder Bluff', 'Undercity'}
 
 FLAG_RARE, FLAG_ELITE, FLAG_NEW_IN_FOREVER = 1, 2, 4
@@ -294,17 +296,27 @@ def build(seed_path, loc_path, zone_maps, radius=CLUSTER_RADIUS, clean=True, see
             for key in [key for key in dropped if key[1] == creature_id]:
                 del dropped[key]
             unskinnable.append((creature_id, creature['name'], creature['family'], len(gone)))
+    # In a capital only what the pages of Wowhead's database place there stands; the stray points
+    # of the other sources inside a city are dropped, and said so in the report.
+    placed_by_pages = {(zone, creature_id) for creature_id, coords in ((extra or {}).get('pages') or {}).items()
+                       for zone, _, _ in coords}
+    capitals_kept, capitals_dropped = [], []
     by_zone = collections.defaultdict(lambda: collections.defaultdict(list))
     for (zone, cid), coords in points.items():
-        if zone in CAPITALS:
+        if zone in CAPITALS and (zone, cid) not in placed_by_pages:
+            capitals_dropped.append((zone, cid, len(coords)))
             continue
+        if zone in CAPITALS:
+            capitals_kept.append((zone, cid))
         by_zone[zone][cid].extend(coords)
     spots_by_zone = {zone: cluster_zone(groups, radius) for zone, groups in by_zone.items()}
     shown = {cid for spots in spots_by_zone.values() for spot in spots for cid in spot['creatures']}
-    kept_points = {(zone, cid): coords for (zone, cid), coords in points.items() if zone not in CAPITALS}
+    kept_points = {(zone, cid): coords for (zone, cid), coords in points.items()
+                   if zone not in CAPITALS or (zone, cid) in placed_by_pages}
     return {
         'creatures': creatures, 'spots': spots_by_zone, 'dropped': dropped, 'bands': bands,
         'loc': loc, 'zoneMaps': zone_maps, 'shown': shown, 'points': kept_points,
+        'capitalKept': capitals_kept, 'capitalDropped': capitals_dropped,
         'joined': sorted(joined), 'listed': sorted(listed), 'refreshed': refreshed,
         'fromPages': from_pages, 'beyondPages': beyond_pages,
         'unskinnable': unskinnable,

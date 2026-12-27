@@ -510,6 +510,55 @@ TEST("in a capital the map stays put, and the route outside is drawn when that z
 	WOW_STUB.Slash("route off")
 end)
 
+TEST("a capital with areas of its own, Stormwind, shows them and keeps its route inside the city", function()
+	-- Which capitals have areas follows from the tables: the pages of Wowhead's database place
+	-- beasts in Stormwind, and the builder keeps what the pages place in a capital.
+	local withAreas = {}
+	for id in pairs(ns.CapitalExits) do
+		if ns.zones[id] and #ns.zones[id].spots > 0 then
+			withAreas[#withAreas + 1] = id
+		end
+	end
+	table.sort(withAreas)
+	EQUAL(table.concat(withAreas, ","), "1453,1456,1457,1458", "Stormwind, Thunder Bluff, Darnassus and Undercity; not Orgrimmar nor Ironforge")
+	local capital, exit = 1453, ns.CapitalExits[1453]
+	CHECK(exit ~= nil and exit[1] == 1429, "Stormwind opens onto Elwynn Forest")
+	W.player.skill = 400
+	WOW_STUB.Fire("SKILL_LINES_CHANGED")
+	WOW_STUB.Zone(capital, 0.1, 0.1)
+	WOW_STUB.Slash("route off")
+	OPEN_MAP(capital)
+	EQUAL(WorldMapFrame:GetMapID(), capital, "the map stays on the city")
+	local placed = 0
+	for _, pin in ipairs(WorldMapFrame.pins) do
+		if pin.icon and pin.icon.spot then
+			placed = placed + 1
+			EQUAL(pin.icon.spot.mapID, capital, "every icon belongs to the city")
+		end
+	end
+	EQUAL(placed, #ns.zones[capital].spots, "one icon for each of the city's areas")
+	CHECK(placed > 10, "the city has areas of its own: " .. placed)
+	-- The route on the city's map is the city's, planned from where the character stands.
+	WOW_STUB.Slash("route skill")
+	CHECK(ns.route ~= nil, "a route inside the city")
+	EQUAL(ns.route and ns.route.mapID, capital, "the city's")
+	CHECK(same(ns.route.startX, ns.route.startY, 0.1, 0.1), "planned from where the character stands, not from a gate")
+	for _, stop in ipairs(ns.route.stops) do
+		EQUAL(stop.mapID, capital, "every stop is in the city")
+	end
+	-- So is the next stop of the closed-map command.
+	WOW_STUB.Slash("siguiente")
+	EQUAL(ns.db.waypoint and ns.db.waypoint.mapID, capital, "the waypoint is in the city")
+	WOW_STUB.Slash("parar")
+	WOW_STUB.Slash("route off")
+	-- The zone outside opens as any zone does; its route begins at the city's gate, as before.
+	CHECK(ns.OpenZone(1429), "the zone outside opens")
+	WOW_STUB.Slash("route skill")
+	CHECK(ns.route ~= nil and ns.route.mapID == 1429, "the route of that zone is drawn")
+	CHECK(ns.route ~= nil and same(ns.route.startX, ns.route.startY, exit[2], exit[3]), "beginning at the city's gate")
+	WOW_STUB.Slash("route off")
+end)
+
 TEST("minimap icons show the spots of the zone the character stands in", function()
 	W.player.skill = 100
 	WOW_STUB.Fire("SKILL_LINES_CHANGED")

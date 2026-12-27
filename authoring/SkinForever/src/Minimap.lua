@@ -7,7 +7,6 @@ local active, pool = {}, {}
 local function ApplySize(pin)
 	pin:SetSize(ns.IconSize(), ns.IconSize())
 end
-local ICON = "Interface\\AddOns\\" .. ADDON .. "\\assets\\skinning-marker.tga"
 local RING = "Interface\\AddOns\\" .. ADDON .. "\\assets\\tier-ring.tga"
 
 local function CreatePin()
@@ -20,8 +19,10 @@ local function CreatePin()
 	pin.ring:SetPoint("TOPLEFT", -3, 3)
 	pin.ring:SetPoint("BOTTOMRIGHT", 3, -3)
 	pin.icon = pin:CreateTexture(nil, "OVERLAY")
-	pin.icon:SetTexture(ICON)
-	pin.icon:SetTexCoord(0.06, 0.94, 0.06, 0.94)
+	-- The same face as on the maps: the game's own icon of Skinning.
+	local face, inset = ns.PinFace()
+	pin.icon:SetTexture(face)
+	pin.icon:SetTexCoord(inset, 1 - inset, inset, 1 - inset)
 	pin.icon:SetAllPoints(pin)
 
 	ns.Script(pin, "OnEnter", function(self)
