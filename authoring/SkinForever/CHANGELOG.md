@@ -1,5 +1,23 @@
 # Changes
 
+## 2.16.0
+
+### Data
+
+- 13 herd areas more, from 209 spawn points more, in five zones: Redridge Mountains has 9 more
+  (31 to 40) and Duskwood 4 (52 to 56); Elwynn Forest, Stranglethorn Vale and Stormwind City
+  keep their count and are laid out anew around new points. The Rockhide Boar stands in
+  Stormwind now, where its page places it.
+- Their places come from 28 more creature pages read in Wowhead's database, on 2026-12-27: the
+  Black Dragon Whelp of Redridge Mountains, with 267 spawn points; the Nightbane Dark Runner,
+  the Nightbane Shadow Weaver and Fenros of Duskwood, with 139, 84 and 141; the Shadowmaw
+  Panther of Stranglethorn Vale, with 111; the Mangy Wolf, the Timber Wolf, the Stonetusk Boar
+  and the Young Wolf of Elwynn Forest, among others. 205 pages place a creature now.
+- What a skin gives comes from its page for 114 creatures (74): among them the Blue Dragonspawn,
+  the Nightbane Vile Fang and Princess.
+- That makes 1,923 areas across 48 zones, from 26,790 spawn points (2.15.0: 1,910 areas, 48
+  zones, 26,581 spawn points).
+
 ## 2.15.0
 
 ### Icons

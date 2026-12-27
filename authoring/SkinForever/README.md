@@ -41,7 +41,7 @@ conflict, and the discoveries that one had saved are carried over the first time
   21 creatures that the old lists lacked are in, six Frenzy fish and 12 creatures new in Forever
   among them. 851 of the 991 have spawn points; the others are in instances or where the spawn
   data has nothing, and still answer to a mouse-over.
-- **One icon per herd area.** 1,910 areas across 48 zones, from 26,581 spawn points, each with
+- **One icon per herd area.** 1,923 areas across 48 zones, from 26,790 spawn points, each with
   every creature found there. The icons are small by default, 14 pixels in a 20-pixel ring, and
   the settings' size setting scales them from 65% to 230%. At 140% they are the size they had up
   to 2.5.0. Inside the ring is the game's own icon of Skinning, the one the button by the map
@@ -256,11 +256,11 @@ Six sources are joined, creature by creature and point by point:
   creature is checked against, and 21 creatures that no other source has, with their levels and
   zones.
 - **Wowhead's** pages of the creatures in WoW Forever: read on 2026-12-18 and 2026-12-19, and
-  again from 2026-12-21 to 2026-12-27, now 177 of them. They say where a beast stands where no
+  again from 2026-12-21 to 2026-12-27, now 205 of them. They say where a beast stands where no
   other source has it: in Mount Hyjal, Zephras Isle, Riverglades and Shen'dralas and in places of
   the older zones, from players' own counts; where a page shows a beast beyond every area the
   other sources have, there too. And the list each page makes for its Skinning tab says what a
-  skin gives for the 74 creatures whose page was read, whole and as it stands today.
+  skin gives for the 114 creatures whose page was read, whole and as it stands today.
 - **pfQuest**: spawn coordinates per zone, the names of its creatures and trainers in eight
   languages, and where each trainer of Skinning that the classic game had stands.
 - **cMaNGOS classic-db** and the Forever client's own tables (build 1.60.1.70205): levels, ranks,
@@ -316,10 +316,10 @@ anything that goes wrong is worth a report with `/skinf status` and what the gam
 
 1. In the list of add-ons, Skin Forever has its own icon, a skinning knife in a ring of five
    colours, and its notes in the client's language. After logging in, the chat says `Skin Forever:
-   2.15.0 ready: 1910 skinning areas in 48 zones. Type /skinf for options.`, and nothing about
+   2.16.0 ready: 1923 skinning areas in 48 zones. Type /skinf for options.`, and nothing about
    zones that were not found; on a character that last played an earlier version, one line more
-   says what 2.15.0 brings. `/skinf status` begins `Version 2.15.0, client locale enUS` (on a
-   Spanish client, `Versión 2.15.0, idioma del cliente esES`), lists four libraries, each with a
+   says what 2.16.0 brings. `/skinf status` begins `Version 2.16.0, client locale enUS` (on a
+   Spanish client, `Versión 2.16.0, idioma del cliente esES`), lists four libraries, each with a
    version number, and `Errors on record: 0, 0 of them from this version`.
 2. Open the map of the zone you are in. Icons carry coloured rings. Hover for a tooltip, left-click
    for the window with the creatures and their models, right-click for a waypoint on the area: the
