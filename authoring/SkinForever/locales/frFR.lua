@@ -14,7 +14,7 @@ ns.Locales.frFR = {
 	zonesUnresolved = "Ces zones n'existent pas sur ce client, leurs secteurs ne sont donc pas montrés : %s",
 	noLibrary = "La bibliothèque de cartes (HereBeDragons-Pins) ne s'est pas chargée. Les icônes restent éteintes jusqu'à réinstaller l'addon.",
 	-- Dit une fois à qui a joué pour la dernière fois avec une version antérieure. Réécrit à chaque version.
-	updated = "Mise à jour vers %s. Utilisez /skinf guide 5 pour numéroter les étapes et actualiser les repères automatiquement.",
+	updated = "Mise à jour vers %s. Sept secteurs de plus : dans les Montagnes d'Alterac, les Maleterres de l'Est et les Contreforts de Hautebrande.",
 	switchedOff = "Les icônes sont éteintes. Clic droit sur le bouton de Dépeçage de la carte, ou tapez |cff6ed1ff/skinf|r show, et elles reviennent.",
 
 	skill = "Dépeçage",
