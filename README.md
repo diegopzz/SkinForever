@@ -80,7 +80,8 @@ Ore Forever are released from their own repositories, where their projects are n
 are checked and packaged, and not uploaded. Their token is asked about all the same, on a pull
 request, so that whether it works is known before there is a project to upload to. A run started
 by hand on the Actions tab uploads the current version as the type chosen there. The upload needs
-the repository secret `CF_API_TOKEN`.
+the repository secret `CF_API_TOKEN`. Every pull request to `main` is checked, whatever it touches,
+and `main` takes a change only by a pull request whose check has passed.
 
 ## Licence
 
