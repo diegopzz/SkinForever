@@ -1,4 +1,4 @@
--- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.0.2.
+-- GENERATED FILE: do not edit by hand. Produced by tools/build_nodes.py for Herb Forever 1.2.1.
 -- Where each node stands, the skill it takes and what gathering it gives: players' own counts as
 -- Wowhead's WoW Forever database keeps them, every object of a node's, with what the table the
 -- GatherLite add-on ships (MIT) adds; where no page was read, pfQuest (MIT) and the classic

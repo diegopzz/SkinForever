@@ -64,7 +64,7 @@ SAME_PLACE = 0.005  # two spawn points of one kind closer than this, as a share 
 STAND_IN = {
     'Dreamroot': 'Earthroot', 'Moonroot': 'Dreamfoil', 'Star Lotus': 'Black Lotus', 'Nightmare Moss': 'Grave Moss',
     'Tomb Weed': 'Grave Moss', 'Hyjal Silphium': 'Peacebloom', 'Cold Iron Deposit': 'Copper Vein',
-    'Starsilver Vein': 'Truesilver Deposit',
+    'Starsilver Vein': 'Truesilver Deposit', "Fool's Gold Vein": 'Gold Vein', 'Greater Moonstone Formation': 'Silver Vein',
 }
 LOOT_CHANCE_MINIMUM = 1  # percent below which a result is not named
 LOOT_RESULTS = 6
@@ -150,6 +150,21 @@ def read_page(wowhead, object_id):
     with open(path, encoding='utf-8') as handle:
         page = json.load(handle)
     return page if page.get('object') else None
+
+
+def read_pages(wowhead, locale):
+    """The objects whose page in `locale` was saved, by number: what the page says of each, its name in
+    that language among it. The index of a language lists its first thousand objects by popularity; a
+    page read names one the index leaves out."""
+    out = {}
+    for name in os.listdir(wowhead):
+        found = re.match(r'object-%s-(\d+)\.json$' % locale, name)
+        if found:
+            with open(os.path.join(wowhead, name), encoding='utf-8') as handle:
+                page = json.load(handle)
+            if page.get('object'):
+                out[int(found.group(1))] = page['object']
+    return out
 
 
 def page_points(page, maps):
@@ -572,6 +587,7 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
         units_of_locale = next((path for path in (os.path.join(pf_names, source, 'units.lua'), os.path.join(os.path.dirname(units), 'units-%s.lua' % source))
                                 if pf_names and os.path.exists(path)), None)
         localized = read_index(wowhead, source)
+        localized.update(read_pages(wowhead, source))
         node_names = pfquest.names(os.path.join(pf_objects, source, 'objects.lua'), source) if pf_names else {}
         trainer_names = pfquest.names(units_of_locale, source) if units_of_locale else {}
         out = [
@@ -585,7 +601,9 @@ def main(profession, wowhead, wago, addon, dump, pf_objects, pf_names, units, lo
         named = 0
         for kind_id in sorted(kinds):
             kind = kinds[kind_id]
-            name = next((localized[entry]['name'] for entry in kind['entries'] if entry in localized), None)
+            # A name Wowhead shows in brackets is the English one, which it has no translation for.
+            name = next((localized[entry]['name'] for entry in kind['entries']
+                         if entry in localized and not str(localized[entry]['name']).startswith('[')), None)
             name = name or next((node_names[entry].strip() for entry in kind['entries'] if entry in node_names), None)
             if name and name != kind['name']:
                 out.append('\t[%d] = %s,' % (kind_id, lua_string(name)))

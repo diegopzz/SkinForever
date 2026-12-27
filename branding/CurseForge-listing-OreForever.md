@@ -1,6 +1,6 @@
 # What to put on Ore Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/OreForever-1.0.7.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/OreForever-1.3.0.zip`, which GitHub
 uploads by itself, as a beta, when a change merged to `main` changes the add-on's version (see
 "Release" in the root README); the project's number is in `tools/curseforge.json`.
 
@@ -27,7 +27,7 @@ map and the minimap, with the Mining skill each vein takes and what mining it gi
 
 ### What it does
 
-- **Every vein of WoW: Forever that stands on a map.** 26 kinds in 5,129 patches across 42
+- **Every vein of WoW: Forever that stands on a map.** 28 kinds in 5,152 patches across 42
   zones, each with the skill it takes. The newest ones, for which no table of results is on
   record yet, say "nothing on record" instead of guessing.
 - **The ore's own icon.** Inside its ring, every icon on the map and on the minimap wears the
@@ -126,6 +126,62 @@ GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.m
 Ore Forever shows every ore vein of WoW: Forever on the world map and the minimap: what mining
 each gives, where an item comes from, where a vein stands, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.3.0
+
+- Added: two veins that were missing, Fool's Gold Vein (Mining 175, in Ashenvale) and Greater
+  Moonstone Formation (Mining 245, in Feralas). Of what mining either gives, nothing is on record
+  yet: their line says so.
+- Fixed: seven veins were named in brackets in some languages of the game, as "[Starsilver Vein]"
+  in Portuguese. The English name stands now where no translation is on record.
+
+### 1.2.0
+
+#### Guided routes
+
+- Start a numbered trip with `/oref guide 5`. The waypoint advances on arrival, including with the
+  world map closed. Use `/oref skip` or `/oref stop` to control the trip.
+- Choose up to 12 stops for one trip without changing your settings. The map and chat keep the
+  original stop numbers as you progress.
+- Guidance pauses in combat and on flights. Replacing the marker ends the guide.
+
+#### Fixes
+
+- Waypoints for a specific resource now name that target at mixed stops.
+- Same-zone arrival checks also work when the client cannot project a zone onto a continent.
+
+### 1.1.0
+
+#### Added
+
+- Use `/oref next` or `/oref siguiente` to mark the next route stop in your current zone. With the
+  map closed it plans from your position. With routes off it suggests one skill stop and leaves the
+  route setting alone.
+
+#### Navigation
+
+- The nearest waypoint and route planner now account for the width and height of each zone. When
+  skill and density tie, nearby stops take priority over distant ones.
+- Route planning reads your position once for the whole plan.
+- A rejected waypoint gives a single message explaining the failure.
+- The waypoint search checks the zone size once and visits each visible spot once.
+
+### 1.0.8
+
+#### Fixed
+
+- Reopening the same map resumes the route from the current position. Closing the map releases its
+  pins.
+- A waypoint that belongs to the player is left alone while the client cannot identify it. The
+  add-on checks again before clearing its own marker on arrival.
+- Arriving within half a second of setting a waypoint now counts. A marker placed underfoot stays.
+- Invalid saved discoveries are skipped without deleting them.
+- Restricted tooltip text is ignored before matching a node name.
+- Invalid saved switches return to their defaults. Valid switches keep their settings.
+
+#### Performance
+
+- Repeated skill notifications skip rebuilding the maps when the effective skill is unchanged.
 
 ### 1.0.7
 

@@ -26,9 +26,10 @@ ns.NodeNames.esES = {
 	[181068] = "Trozo pequeño de obsidiano",
 	[181069] = "Trozo de Obsidiano grande",
 	[439558] = "Depósito de hierro frío",
+	[439628] = "Filón de oro falso",
 	[439778] = "Filón de plataestelar",
+	[439815] = "Formación de piedra lunar superior",
 	[562111] = "Filón de cobre pobre",
-	[566779] = "[Heavy Thorium Vein]",
 	[656332] = "Trozo de ámbar",
 	[656333] = "Trozo de ámbar grande",
 }

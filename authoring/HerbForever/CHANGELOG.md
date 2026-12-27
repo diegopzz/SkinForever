@@ -1,5 +1,14 @@
 # Changes
 
+## 1.2.1
+
+### Fixed
+
+- Five herbs were named in brackets in some languages of the game, as "[Demonsage]", "[Marefoil]"
+  and "[Hyjal Silphium]" in Spanish: Wowhead shows a name in brackets where it has no translation
+  for it, and that was taken for the name. Where no source has the name in that language, the
+  English name stands now, without brackets.
+
 ## 1.2.0
 
 ### Guided routes
@@ -35,7 +44,8 @@
 
 ### Fixed
 
-- Reopening the same map resumes the route from the current position. Closing the map releases its pins.
+- Reopening the same map resumes the route from the current position. Closing the map releases its
+  pins.
 - A waypoint that belongs to the player is left alone while the client cannot identify it.
   The add-on checks again before clearing its own marker on arrival.
 - Arriving within half a second of setting a waypoint now counts. A marker placed underfoot stays.

@@ -41,9 +41,6 @@ ns.NodeNames.esES = {
 	[176753] = "Apocalíseas",
 	[439762] = "Loto estelar",
 	[439810] = "Raíz lunar",
-	[566786] = "[Demonsage]",
-	[566788] = "[Marefoil]",
-	[654624] = "[Hyjal Silphium]",
 	[656160] = "Flor de paz marchita",
 	[656161] = "Hojaplata atrofiada",
 }

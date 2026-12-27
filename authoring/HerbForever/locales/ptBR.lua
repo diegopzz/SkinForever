@@ -27,7 +27,7 @@ L.title = "Herb Forever"
 L.loaded = "%s pronto: %d nós de ervas em %d zonas. Digite /herbf para ver as opções."
 L.firstRun = "Primeira vez: abra o mapa e clique no botão de ervas na borda esquerda dele para ver as opções; só |cff6ed1ff/herbf|r também as abre. /herbf where Flor da paz diz onde fica uma erva."
 -- Dito uma vez a quem jogou por último com uma versão anterior. Reescrito a cada versão.
-L.updated = "Atualizado para %s. Use /herbf guide 5 para numerar as paradas e atualizar o marcador automaticamente."
+L.updated = "Atualizado para %s: as ervas não aparecem mais entre colchetes em alguns idiomas do jogo."
 L.zonesUnresolved = "Estas zonas não existem neste cliente, então seus nós não aparecem: %s"
 
 L.noSkill = "Herborismo não aprendido"

@@ -10,17 +10,21 @@ minimap, the discoveries, the settings page, the commands and the error log are 
 ## Data
 
 - **Wowhead**'s database for WoW: Forever (<https://www.wowhead.com/forever>): the pages of the
-  game's veins, read on 2026-12-16, 2026-12-17 and 2026-12-18, which keep players' own counts of
-  where each stands on every map and of what mining it gives, with how likely each result is;
-  and its lists of objects in each language for the names of the veins and of the trainers; and
-  its list of the trainers of Mining in WoW: Forever, for who teaches and which side each
-  serves, with the pages of those new in Forever for where they stand.
+  game's veins, read on 2026-12-16, 2026-12-17 and 2026-12-18 and again from 2026-12-23 to
+  2026-12-26, which keep players' own counts of where each stands on every map and of what
+  mining it gives, with how likely each result is; and its lists of objects in each language for
+  the names of the veins and of the trainers; and the pages of Fool's Gold Vein and Greater
+  Moonstone Formation in each language of the game, which its lists leave out; and its list of
+  the trainers of Mining in WoW: Forever, for who teaches and which side each serves, with the
+  pages of those new in Forever for where they stand.
 - **GatherLite**, Copyright (c) 2019 Wuild (<https://www.curseforge.com/wow/addons/gatherlite>,
   <https://github.com/wuild/gatherlite>), MIT License: the table of spawn points of WoW: Forever
   that it ships in version 8.5.5, `forever.lua`, made from Wowhead's pages. Its points are in
   `data/Spots.lua` where a page read for this add-on did not show them; and for the veins of
   which nothing is on record yet of what mining gives, the vein whose icon it gives stands
-  for each in `data/Loot.lua`.
+  for each in `data/Loot.lua`. Its node list, `scripts/nodes.lua`, names two veins that no other
+  table names, Fool's Gold Vein and Greater Moonstone Formation: their pages in Wowhead's
+  database were read for where they stand, and their names in each language come from there.
 - **pfQuest**, Copyright (c) 2017-2021 Eric Mauser / Shagu (<https://github.com/shagu/pfQuest>),
   MIT License: where each trainer of Mining that the classic game had stands, and its
   localisation of the names of veins and trainers. The game's own names come first, as the client

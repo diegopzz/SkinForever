@@ -27,7 +27,7 @@ L.title = "Ore Forever"
 L.loaded = "%s ready: %d ore patches in %d zones. Type /oref for options."
 L.firstRun = "First time here: open the map and press the ore button at its left edge for the settings; /oref alone opens them too. /oref where tin vein says where a vein is found."
 -- Said once to a character that last played an earlier version. Rewritten with every version.
-L.updated = "Updated to %s. Try /oref guide 5 for numbered stops and automatic waypoint updates."
+L.updated = "Updated to %s: two veins that were missing are on the map, Fool's Gold Vein and Greater Moonstone Formation."
 L.zonesUnresolved = "These zones are not on this client, so their patches are hidden: %s"
 
 L.noSkill = "Mining not learned"

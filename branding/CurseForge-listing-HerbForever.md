@@ -1,6 +1,6 @@
 # What to put on Herb Forever's CurseForge page
 
-Everything on this page is ready to copy. The file is `dist/HerbForever-1.0.7.zip`, which GitHub
+Everything on this page is ready to copy. The file is `dist/HerbForever-1.2.1.zip`, which GitHub
 uploads by itself, as a beta, when a change merged to `main` changes the add-on's version (see
 "Release" in the root README); the project's number is in `tools/curseforge.json`.
 
@@ -126,6 +126,59 @@ GPL-3.0-or-later; the full notices are in the package, in `THIRD_PARTY_NOTICES.m
 Herb Forever shows every herb of WoW: Forever on the world map and the minimap: what gathering
 each gives, where an item comes from, where a herb grows, where to raise your skill and where to
 learn the next rank. In every language of the game.
+
+### 1.2.1
+
+- Fixed: five herbs were named in brackets in some languages of the game, as "[Demonsage]" in
+  Spanish. The English name stands now where no translation is on record.
+
+### 1.2.0
+
+#### Guided routes
+
+- Start a numbered trip with `/herbf guide 5`. The waypoint advances on arrival, including with the
+  world map closed. Use `/herbf skip` or `/herbf stop` to control the trip.
+- Choose up to 12 stops for one trip without changing your settings. The map and chat keep the
+  original stop numbers as you progress.
+- Guidance pauses in combat and on flights. Replacing the marker ends the guide.
+
+#### Fixes
+
+- Waypoints for a specific resource now name that target at mixed stops.
+- Same-zone arrival checks also work when the client cannot project a zone onto a continent.
+
+### 1.1.0
+
+#### Added
+
+- Use `/herbf next` or `/herbf siguiente` to mark the next route stop in your current zone. With the
+  map closed it plans from your position. With routes off it suggests one skill stop and leaves the
+  route setting alone.
+
+#### Navigation
+
+- The nearest waypoint and route planner now account for the width and height of each zone. When
+  skill and density tie, nearby stops take priority over distant ones.
+- Route planning reads your position once for the whole plan.
+- A rejected waypoint gives a single message explaining the failure.
+- The waypoint search checks the zone size once and visits each visible spot once.
+
+### 1.0.8
+
+#### Fixed
+
+- Reopening the same map resumes the route from the current position. Closing the map releases its
+  pins.
+- A waypoint that belongs to the player is left alone while the client cannot identify it. The
+  add-on checks again before clearing its own marker on arrival.
+- Arriving within half a second of setting a waypoint now counts. A marker placed underfoot stays.
+- Invalid saved discoveries are skipped without deleting them.
+- Restricted tooltip text is ignored before matching a node name.
+- Invalid saved switches return to their defaults. Valid switches keep their settings.
+
+#### Performance
+
+- Repeated skill notifications skip rebuilding the maps when the effective skill is unchanged.
 
 ### 1.0.7
 

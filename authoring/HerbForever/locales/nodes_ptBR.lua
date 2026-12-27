@@ -36,11 +36,7 @@ ns.NodeNames.ptBR = {
 	[176587] = "Pragônia",
 	[176588] = "Chapéu-de-gelo",
 	[176589] = "Lótus Preto",
-	[439762] = "[Star Lotus]",
 	[439810] = "Raiz-da-lua",
-	[566786] = "[Demonsage]",
-	[566788] = "[Marefoil]",
-	[654624] = "[Hyjal Silphium]",
 	[656160] = "Botão-da-paz Murcho",
 	[656161] = "Folha-prata Atrofiada",
 }
